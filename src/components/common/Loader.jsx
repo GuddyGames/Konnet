@@ -1,83 +1,25 @@
-import { useEffect, useState } from 'react';
-
 export default function Loader({ isLoading }) {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    let timer;
-    if (isLoading) {
-      timer = setTimeout(() => setShow(true), 300);
-    } else {
-      setShow(false);
-    }
-    return () => clearTimeout(timer);
-  }, [isLoading]);
-
-  if (!show) return null;
+  if (!isLoading) return null;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 99999,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(0, 0, 0, 0.6)',
-        backdropFilter: 'blur(4px)',
-        transition: 'opacity 0.3s ease',
-      }}
-    >
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <div
-          style={{
-            width: '14px',
-            height: '14px',
-            borderRadius: '50%',
-            background: 'white',
-            animation: 'bounce 1s ease-in-out infinite',
-            animationDelay: '-0.3s',
-          }}
-        />
-        <div
-          style={{
-            width: '14px',
-            height: '14px',
-            borderRadius: '50%',
-            background: 'white',
-            animation: 'bounce 1s ease-in-out infinite',
-            animationDelay: '-0.15s',
-          }}
-        />
-        <div
-          style={{
-            width: '14px',
-            height: '14px',
-            borderRadius: '50%',
-            background: 'white',
-            animation: 'bounce 1s ease-in-out infinite',
-            animationDelay: '0s',
-          }}
-        />
+    <div className="konnet-loading-screen" role="status" aria-label="Loading Konnet">
+      <div className="konnet-loading-brand">
+        <img src="/icons/konnet-icon.svg" alt="" />
+        <span>KONNET</span>
       </div>
-      <p
-        style={{
-          marginTop: '16px',
-          fontSize: '14px',
-          fontWeight: 500,
-          color: 'rgba(255,255,255,0.8)',
-          letterSpacing: '0.5px',
-        }}
-      >
-        Konnet
-      </p>
+      <span className="konnet-loading-caption">Closer, through connection.</span>
+      <div className="konnet-loading-track" aria-hidden="true"><span /></div>
       <style>{`
-        @keyframes bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-12px); }
-        }
+        .konnet-loading-screen{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 42%,rgba(255,77,85,.12),transparent 44%),#101014;color:white}
+        .konnet-loading-brand{display:flex;align-items:center;gap:12px;animation:konnetLoaderIn .7s ease both}
+        .konnet-loading-brand img{width:54px;height:54px;filter:drop-shadow(0 0 18px rgba(255,77,85,.25))}
+        .konnet-loading-brand span{font:800 27px/1 system-ui,sans-serif;letter-spacing:.15em;background:linear-gradient(100deg,#FF9A4D,#FF555D 58%,#E94482);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .konnet-loading-caption{font:500 11px system-ui,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.5)}
+        .konnet-loading-track{width:82px;height:3px;margin-top:22px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.13)}
+        .konnet-loading-track span{display:block;width:38%;height:100%;background:linear-gradient(90deg,#FF9A4D,#E94482);animation:konnetLoaderProgress 1.2s ease-in-out infinite}
+        @keyframes konnetLoaderIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes konnetLoaderProgress{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+        @media(prefers-reduced-motion:reduce){.konnet-loading-brand,.konnet-loading-track span{animation:none}}
       `}</style>
     </div>
   );
