@@ -99,7 +99,7 @@ export default function App() {
         {name === 'home' && <Home navigate={navigate} />}
         {name === 'explore' && <Explore navigate={navigate} />}
         {name === 'new-post' && <NewPost navigate={navigate} goBack={goBack} />}
-        {name === 'reels' && <Reels navigate={navigate} />}
+        {name === 'reels' && <Reels navigate={navigate} reelId={params.id} />}
         {name === 'profile' && <Profile username={params.id} navigate={navigate} />}
         {name === 'edit-profile' && <EditProfile navigate={navigate} goBack={goBack} />}
         {name === 'messages' && <Messages navigate={navigate} />}
