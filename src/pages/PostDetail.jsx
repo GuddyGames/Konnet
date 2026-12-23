@@ -44,7 +44,7 @@ export default function PostDetail({ postId, navigate }) {
       <header className="absolute left-0 right-0 top-0 z-30 flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-4 bg-gradient-to-b from-black/60 to-transparent">
         <button type="button" onClick={() => navigate('home')} aria-label="Back" className="text-3xl">‹</button>
         <span className="text-sm font-semibold">Post</span>
-        <button type="button" onClick={() => navigate('reels/' + postId)} className="rounded-full bg-white/15 px-3 py-2 text-xs font-semibold">Open Reels</button>
+        {post?.media?.some(item => item.media_type === 'video') ? <button type="button" onClick={() => navigate('reels/' + postId)} className="rounded-full bg-white/15 px-3 py-2 text-xs font-semibold">Open Reels</button> : <span />}
       </header>
       {!post && !error ? <div className="m-auto text-sm text-white/60">Loading post…</div>
         : error ? <div className="m-auto text-sm">{error}</div>
