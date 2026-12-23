@@ -780,3 +780,115 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .konnet-profile-page > .konnet-profile-hero,
 .konnet-profile-page > .konnet-profile-tabs,
 .konnet-profile-page > .konnet-profile-grid { flex-shrink: 0; }
+
+
+/* Konnet application palette A — blue and indigo.
+   The Connected K logo keeps its independent orange-coral-pink brand gradient. */
+:root {
+  color-scheme: light;
+  --konnet-primary: #2563EB;
+  --konnet-secondary: #4F46E5;
+  --konnet-accent: #818CF8;
+  --konnet-primary-soft: #E0E7FF;
+  --konnet-blue: #2563EB;
+  --konnet-purple: #4F46E5;
+  --konnet-soft-blue: #E0E7FF;
+  --konnet-lavender: #E0E7FF;
+  --konnet-deep: #1E3A8A;
+  --konnet-ink: #172033;
+  --konnet-muted: #77839B;
+  --konnet-canvas: #F5F7FB;
+  --konnet-surface: #FFFFFF;
+  --konnet-line: #E5EAF4;
+  --konnet-shadow-soft: 0 8px 28px rgba(30, 58, 138, .06);
+}
+.dark {
+  color-scheme: dark;
+  --konnet-primary: #60A5FA;
+  --konnet-secondary: #818CF8;
+  --konnet-accent: #A5B4FC;
+  --konnet-primary-soft: rgba(96, 165, 250, .16);
+  --konnet-blue: #60A5FA;
+  --konnet-purple: #818CF8;
+  --konnet-soft-blue: rgba(96, 165, 250, .16);
+  --konnet-lavender: rgba(129, 140, 248, .15);
+  --konnet-deep: #172554;
+  --konnet-ink: #F1F5F9;
+  --konnet-muted: #A5B4CC;
+  --konnet-canvas: #0B1020;
+  --konnet-surface: #111A2D;
+  --konnet-line: #293754;
+  --konnet-shadow-soft: none;
+}
+
+/* Shared interactive states */
+.gradient-bg { background: linear-gradient(120deg, var(--konnet-primary), var(--konnet-secondary)) !important; }
+.gradient-text { background-image: linear-gradient(100deg, var(--konnet-primary), var(--konnet-secondary)) !important; }
+.story-ring, .konnet-story-ring.has-story { background: linear-gradient(135deg, var(--konnet-primary), var(--konnet-secondary)); }
+.konnet-nav-item[aria-current="page"],
+.konnet-reference-nav-item[aria-current="page"] { color: var(--konnet-primary) !important; }
+.konnet-nav-item[aria-current="page"] .konnet-nav-icon { background: var(--konnet-primary-soft); }
+.konnet-reference-nav-item[aria-current="page"] { background: linear-gradient(180deg, transparent, var(--konnet-primary-soft)) !important; }
+.konnet-reference-create,
+.konnet-nav-create { background: linear-gradient(135deg, var(--konnet-primary), var(--konnet-secondary)) !important; box-shadow: 0 5px 16px color-mix(in srgb, var(--konnet-primary) 25%, transparent) !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline-color: var(--konnet-primary); }
+
+/* Home and content surfaces */
+.konnet-home-header, .konnet-home, .konnet-stories { background: var(--konnet-surface) !important; }
+.konnet-home-bell, .konnet-header-action { background: var(--konnet-primary-soft); color: var(--konnet-deep); }
+.konnet-discover-title { color: var(--konnet-ink); }
+.konnet-post-card { background: var(--konnet-surface); }
+.konnet-story-ring.has-story { border-color: var(--konnet-primary); }
+.konnet-story-ring.add-story { background: var(--konnet-primary-soft); color: var(--konnet-primary); }
+
+/* Profile surfaces — replace the previous purple hero and tab indicator. */
+.konnet-profile-topbar,
+.konnet-profile-hero { background: linear-gradient(145deg, var(--konnet-primary), var(--konnet-deep)) !important; }
+.konnet-profile-avatar > div { border-color: var(--konnet-accent); }
+.konnet-profile-tabs { background: var(--konnet-surface); }
+.konnet-profile-tabs button.active { color: var(--konnet-primary); }
+.konnet-profile-tabs button.active::after { background: var(--konnet-primary); }
+
+/* Messages and chat */
+.konnet-messages-page, .konnet-chat-page, .konnet-chat-thread { background: var(--konnet-canvas); color: var(--konnet-ink); }
+.konnet-messages-header, .konnet-chat-header, .konnet-conversation-list { background: var(--konnet-surface); border-color: var(--konnet-line); }
+.konnet-chat-add, .konnet-chat-send, .konnet-chat-call-placeholder,
+.konnet-chat-profile-button { background: linear-gradient(120deg, var(--konnet-primary), var(--konnet-secondary)); color: #fff; border-color: transparent; }
+.konnet-chat-empty-icon { background: var(--konnet-primary-soft); color: var(--konnet-primary); }
+.konnet-message-out { background: linear-gradient(120deg, var(--konnet-primary), var(--konnet-secondary)); color: #fff; }
+.konnet-message-in { background: #E8EDF8; color: #26334B; }
+.dark .konnet-message-in { background: #202D46; color: #F1F4FC; }
+.konnet-chat-search, .konnet-chat-input-wrap { background: var(--konnet-canvas); border-color: var(--konnet-line); }
+.konnet-chat-composer { background: color-mix(in srgb, var(--konnet-surface) 96%, transparent); border-color: var(--konnet-line); }
+
+/* Authentication and creation flow */
+.konnet-auth-page { background: var(--konnet-primary-soft); color: var(--konnet-ink); }
+.konnet-auth-art { background: linear-gradient(135deg, var(--konnet-primary), var(--konnet-secondary), #1E3A8A); }
+.konnet-auth-panel, .konnet-create-page, .konnet-create-sheet { background: var(--konnet-surface); color: var(--konnet-ink); }
+.konnet-auth-field input { background: var(--konnet-surface); color: var(--konnet-ink); border-color: var(--konnet-line); }
+.konnet-auth-field input:focus { border-color: var(--konnet-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--konnet-primary) 14%, transparent); }
+.konnet-auth-submit, .konnet-editor-publish,
+.konnet-editor-tools button.active { background: linear-gradient(110deg, var(--konnet-primary), var(--konnet-secondary)); border-color: var(--konnet-primary); color: #fff; }
+.konnet-format-icon, .konnet-share-link, .konnet-editor-avatar,
+.konnet-gallery-picker > span b, .konnet-upload-complete > b { color: var(--konnet-primary); }
+.konnet-format-icon, .konnet-editor-tools button.active { border-color: var(--konnet-primary); }
+.konnet-editor-avatar, .konnet-upload-complete > b { background: var(--konnet-primary-soft); }
+.konnet-upload-progress span { background: var(--konnet-primary-soft); }
+.konnet-upload-progress i { background: linear-gradient(90deg, var(--konnet-primary), var(--konnet-secondary)); }
+
+/* Explicit dark-theme surface and text pairings across shared screens. */
+.dark .app-shell, .dark .konnet-home, .dark .konnet-home-header,
+.dark .konnet-stories, .dark .konnet-profile-tabs,
+.dark .konnet-create-page { background: var(--konnet-canvas) !important; color: var(--konnet-ink) !important; }
+.dark .konnet-card, .dark .konnet-auth-panel, .dark .konnet-create-sheet,
+.dark .konnet-conversation-list { background: var(--konnet-surface); border-color: var(--konnet-line); color: var(--konnet-ink); }
+.dark .konnet-discover-title, .dark .konnet-story-item,
+.dark .konnet-create-header > button:first-child { color: var(--konnet-ink); }
+.dark .konnet-home-bell, .dark .konnet-header-action { background: var(--konnet-primary-soft); color: #C7D2FE; }
+.dark .konnet-auth-field span { color: #C7D2FE; }
+.dark .konnet-auth-field input, .dark .konnet-google-button { background: #17223A; color: #F1F5F9; border-color: var(--konnet-line); }
+.dark .konnet-chat-search, .dark .konnet-chat-input-wrap { background: #17223A; border-color: var(--konnet-line); }
+.dark .konnet-chat-back { color: #E7ECFA; }
+.dark .konnet-reference-nav { background: rgba(17, 26, 45, .97) !important; border-color: var(--konnet-line) !important; }
+.dark .app-bottom-nav.konnet-reference-nav::before { background: var(--konnet-surface); }
+.dark .konnet-reference-create { border-color: var(--konnet-surface) !important; }
