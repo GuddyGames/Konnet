@@ -15,6 +15,7 @@ import NewPost from './pages/NewPost';
 import NewStory from './pages/NewStory';
 import PostDetail from './pages/PostDetail';
 import Reels from './pages/Reels';
+import PhotoPosts from './pages/PhotoPosts';
 import Settings from './pages/Settings';
 import Loader from './components/common/Loader';
 import NotificationToast from './components/common/NotificationToast';
@@ -100,6 +101,7 @@ export default function App() {
         {name === 'explore' && <Explore navigate={navigate} />}
         {name === 'new-post' && <NewPost navigate={navigate} goBack={goBack} />}
         {name === 'reels' && <Reels navigate={navigate} reelId={params.id} />}
+        {name === 'photos' && <PhotoPosts navigate={navigate} postId={params.id} />}
         {name === 'profile' && <Profile username={params.id} navigate={navigate} />}
         {name === 'edit-profile' && <EditProfile navigate={navigate} goBack={goBack} />}
         {name === 'messages' && <Messages navigate={navigate} />}
