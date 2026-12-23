@@ -10,8 +10,8 @@
     "standalone"
   ],
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#2563EB",
+  "background_color": "#101014",
+  "theme_color": "#101014",
   "icons": [
     {
       "src": "/icons/konnet-icon.svg",
