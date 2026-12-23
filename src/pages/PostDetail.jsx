@@ -1,71 +1,67 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useUser } from '../context/UserContext';
 import { getPublicMediaUrl } from '../utils/supabaseMedia';
-import PostCard from '../components/feed/PostCard';
+import Avatar from '../components/common/Avatar';
 
 export default function PostDetail({ postId, navigate }) {
+  const { getUserById } = useUser();
   const [post, setPost] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [author, setAuthor] = useState(null);
+  const [index, setIndex] = useState(0);
   const [error, setError] = useState('');
 
-  const load = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const { data, error: postError } = await supabase
-        .from('posts')
-        .select('id, author_id, caption, created_at')
-        .eq('id', postId)
-        .maybeSingle();
-      if (postError) throw postError;
-      if (!data) { setPost(null); return; }
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const { data, error: postError } = await supabase.from('posts')
+          .select('id, author_id, caption, created_at').eq('id', postId).maybeSingle();
+        if (postError) throw postError;
+        if (!data) { if(active) setError('Post not found.'); return; }
+        const [{ data: media, error: mediaError }, profile] = await Promise.all([
+          supabase.from('post_media').select('id, storage_path, media_type, position')
+            .eq('post_id', postId).order('position', { ascending: true }),
+          getUserById(data.author_id)
+        ]);
+        if (mediaError) throw mediaError;
+        if (!active) return;
+        setAuthor(profile);
+        setPost({ ...data, media: (media || []).map(item => ({ ...item, url: getPublicMediaUrl('post-media', item.storage_path) })) });
+      } catch (err) {
+        console.error('Post viewer load failed:', err);
+        if(active) setError('Unable to load this post.');
+      }
+    })();
+    return () => { active = false; };
+  }, [postId]);
 
-      const { data: mediaRows, error: mediaError } = await supabase
-        .from('post_media')
-        .select('id, post_id, storage_path, media_type, position')
-        .eq('post_id', postId)
-        .order('position', { ascending: true });
-      if (mediaError) throw mediaError;
-
-      const media = (mediaRows || []).map(item => ({
-        ...item,
-        url: getPublicMediaUrl('post-media', item.storage_path),
-      }));
-      const primary = media[0] || null;
-      setPost({
-        id: data.id,
-        authorId: data.author_id,
-        caption: data.caption || '',
-        timestamp: data.created_at ? new Date(data.created_at).getTime() : Date.now(),
-        media,
-        image: primary?.media_type === 'image' ? primary.url : null,
-        video: primary?.media_type === 'video' ? primary.url : null,
-        mediaType: primary?.media_type || null,
-        likes: [],
-        comments: [],
-      });
-    } catch (err) {
-      console.error('Failed to load Supabase post:', err);
-      setError('We couldn’t load this post. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { load(); }, [postId]);
+  const items = post?.media || [];
+  const current = items[index];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900">
-      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-gray-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
-        <button type="button" onClick={() => navigate('home')} aria-label="Go back">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-gray-800 dark:text-gray-200" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
+    <div className="fixed inset-0 z-[100] flex h-[100dvh] flex-col bg-black text-white">
+      <header className="absolute left-0 right-0 top-0 z-30 flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-4 bg-gradient-to-b from-black/60 to-transparent">
+        <button type="button" onClick={() => navigate('home')} aria-label="Back" className="text-3xl">‹</button>
+        <span className="text-sm font-semibold">Post</span>
+        <button type="button" onClick={() => navigate('reels/' + postId)} className="rounded-full bg-white/15 px-3 py-2 text-xs font-semibold">Open Reels</button>
+      </header>
+      {!post && !error ? <div className="m-auto text-sm text-white/60">Loading post…</div>
+        : error ? <div className="m-auto text-sm">{error}</div>
+        : current ? <div className="relative flex min-h-0 flex-1 items-center justify-center">
+          {current.media_type === 'video'
+            ? <video key={current.id} src={current.url} controls autoPlay playsInline className="max-h-full w-full object-contain" />
+            : <img src={current.url} alt={post.caption || 'Post media'} className="max-h-full w-full object-contain" />}
+          {items.length > 1 && <div className="absolute bottom-28 flex gap-2">{items.map((item,i)=><button key={item.id} onClick={()=>setIndex(i)} aria-label={'Show media '+(i+1)} className={'h-2 w-2 rounded-full '+(i===index?'bg-white':'bg-white/40')}/>)}</div>}
+        </div> : <div className="m-auto text-sm text-white/60">No media attached to this post.</div>}
+      {post && <div className="z-20 bg-gradient-to-t from-black/90 to-black/20 px-5 pb-[calc(env(safe-area-inset-bottom)+22px)] pt-8">
+        <button type="button" onClick={()=>author?.username && navigate('profile/'+author.username)} className="mb-2 flex items-center gap-3 text-left">
+          {author && <Avatar user={author} size={38}/>}
+          <span className="text-sm font-semibold">{author?.name || author?.username || 'Konnet user'}</span>
         </button>
-        <h2 className="font-bold font-poppins text-gray-900 dark:text-white">Post</h2>
-      </div>
-      {loading ? <div className="flex justify-center py-20 text-gray-400">Loading...</div>
-        : error ? <div className="flex flex-col items-center gap-3 py-20 text-sm text-gray-500"><p>{error}</p><button type="button" onClick={load} className="rounded-xl bg-[#315DB4] px-4 py-2 text-white">Try again</button></div>
-        : post ? <PostCard post={post} navigate={navigate} onUpdate={load} />
-        : <div className="flex items-center justify-center py-20"><p className="text-gray-500">Post not found</p></div>}
+        <p className="text-sm leading-6 text-white/90">{post.caption}</p>
+        {items.some(item=>item.media_type==='video') && <button type="button" onClick={()=>navigate('reels/'+postId)} className="mt-3 rounded-full bg-[#F04438] px-4 py-2 text-sm font-semibold">Watch in Reels</button>}
+      </div>}
     </div>
   );
 }
