@@ -1,50 +1,59 @@
-import { useState } from 'react';
-import BottomNav from '../components/navigations/BottomNav';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { getPublicMediaUrl } from '../utils/supabaseMedia';
+import { useUser } from '../context/UserContext';
+import Avatar from '../components/common/Avatar';
 
-const REELS = [
-  { id: 1, user: 'amara.osei', caption: 'Building in public ', color: 'linear-gradient(135deg, #1a1a2e, #533483)', likes: 1240, comments: 89 },
-  { id: 2, user: 'lena.dev', caption: 'Design tip of the day ', color: 'linear-gradient(135deg, #2d6a4f, #95d5b2)', likes: 892, comments: 43 },
-  { id: 3, user: 'karanbuilds', caption: 'GuddyAi in action ✦', color: 'linear-gradient(135deg, #370617, #d62828)', likes: 3140, comments: 201 },
-];
+export default function Reels({ navigate, reelId }) {
+  const { getUserById } = useUser();
+  const [reels, setReels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeId, setActiveId] = useState(reelId || null);
 
-export default function Reels({ navigate }) {
-  const [index, setIndex] = useState(0);
-  const [liked, setLiked] = useState(false);
-  const reel = REELS[index];
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const { data: posts, error } = await supabase.from('posts')
+          .select('id, author_id, caption, created_at, post_type')
+          .eq('post_type', 'reel').order('created_at', { ascending: false }).limit(60);
+        if (error) throw error;
+        const ids = (posts || []).map(p=>p.id);
+        const { data: media, error: mediaError } = ids.length
+          ? await supabase.from('post_media').select('id,post_id,storage_path,media_type,position')
+              .in('post_id', ids).eq('media_type','video').order('position')
+          : { data: [], error: null };
+        if (mediaError) throw mediaError;
+        const mapped = (posts || []).map(p => {
+          const item = (media || []).find(m=>m.post_id===p.id);
+          return item ? { ...p, video: getPublicMediaUrl('post-media',item.storage_path) } : null;
+        }).filter(Boolean);
+        const authors = await Promise.all(mapped.map(p=>getUserById(p.author_id)));
+        if(active) setReels(mapped.map((p,i)=>({...p,author:authors[i]})));
+      } catch(err) { console.error('Could not load reels:',err); }
+      finally { if(active) setLoading(false); }
+    })();
+    return ()=>{active=false;};
+  }, []);
 
-  const next = () => {
-    setLiked(false);
-    setIndex(i => (i + 1) % REELS.length);
-  };
+  useEffect(() => {
+    if(!activeId || !reels.length) return;
+    const node=document.getElementById('konnet-reel-'+activeId);
+    node?.scrollIntoView({block:'start'});
+  }, [activeId,reels]);
 
   return (
-    <div className="fixed inset-0 bg-black" onClick={next}>
-      <div className="w-full h-full flex items-end pb-24" style={{ background: reel.color }}>
-        {/* Right actions */}
-        <div className="absolute right-4 bottom-32 flex flex-col gap-6 items-center" onClick={e => e.stopPropagation()}>
-          <button onClick={() => setLiked(l => !l)} className="flex flex-col items-center gap-1">
-            <span className="text-3xl">{liked ? '️' : ''}</span>
-            <span className="text-white text-xs">{(reel.likes + (liked ? 1 : 0)).toLocaleString()}</span>
-          </button>
-          <button className="flex flex-col items-center gap-1">
-            <span className="text-3xl"></span>
-            <span className="text-white text-xs">{reel.comments}</span>
-          </button>
-          <button className="flex flex-col items-center gap-1">
-            <span className="text-3xl">↗️</span>
-            <span className="text-white text-xs">Share</span>
-          </button>
-        </div>
-
-        {/* Bottom info */}
-        <div className="px-4 pb-6">
-          <p className="text-white font-bold font-poppins">@{reel.user}</p>
-          <p className="text-white/90 text-sm mt-1">{reel.caption}</p>
-          <p className="text-white/50 text-xs mt-2">Tap to next reel →</p>
-        </div>
-      </div>
-
-      <BottomNav activePage="reels" navigate={navigate} />
+    <div className="fixed inset-0 z-[90] h-[100dvh] overflow-y-auto snap-y snap-mandatory bg-black text-white">
+      <button type="button" onClick={()=>navigate('home')} aria-label="Back to home" className="fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-30 text-3xl">‹</button>
+      {loading ? <div className="flex h-full items-center justify-center text-white/60">Loading Reels…</div>
+        : reels.length ? reels.map(reel=><section id={'konnet-reel-'+reel.id} key={reel.id} className="relative h-[100dvh] w-full snap-start snap-always bg-black">
+          <video src={reel.video} autoPlay muted loop playsInline controls className="h-full w-full object-contain"/>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-5 pb-12 pt-24">
+            <div className="mb-2 flex items-center gap-2">{reel.author && <Avatar user={reel.author} size={34}/>}<span className="text-sm font-semibold">@{reel.author?.username || 'konnet'}</span></div>
+            <p className="text-sm">{reel.caption}</p>
+          </div>
+        </section>)
+        : <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center"><p className="font-semibold">No Reels yet</p><p className="text-sm text-white/60">Videos uploaded using the Reels format will appear here.</p><button onClick={()=>navigate('new-post')} className="rounded-full bg-[#F04438] px-5 py-2 text-sm font-semibold">Create a Reel</button></div>}
     </div>
   );
 }
