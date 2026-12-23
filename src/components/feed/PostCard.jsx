@@ -89,9 +89,11 @@ export default function PostCard({ post, navigate, onUpdate }) {
   return (
     <article className="konnet-post-card animate-fadeSlideIn">
       <div className="konnet-post-media relative w-full cursor-pointer overflow-hidden" onClick={handleDoubleTap}>
-        {post.image
-          ? <img src={post.image} alt="Post by user" className="h-full w-full object-cover" onError={event => { event.currentTarget.style.display = 'none'; }} />
-          : <div className="konnet-post-image-fallback" />}
+        {post.video
+          ? <video src={post.video} controls playsInline preload="metadata" className="h-full w-full object-cover" onClick={event => event.stopPropagation()} />
+          : post.image
+            ? <img src={post.image} alt="Post by user" className="h-full w-full object-cover" onError={event => { event.currentTarget.style.display = 'none'; }} />
+            : <div className="konnet-post-image-fallback" />}
         {showHeart && <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"><span className="text-8xl">❤️</span></div>}
         <div className="konnet-post-shade" />
         <div className="konnet-post-author">
