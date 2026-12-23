@@ -764,3 +764,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .konnet-reference-create { width:54px!important;height:54px!important;top:-27px!important; }
   .konnet-reference-nav-label { font-size:11px!important; }
 }
+
+
+/* Keep the entire profile surface vertically scrollable on mobile browsers and PWA. */
+.konnet-profile-page {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.konnet-profile-page > .konnet-profile-topbar { flex-shrink: 0; }
+.konnet-profile-page > .konnet-profile-hero,
+.konnet-profile-page > .konnet-profile-tabs,
+.konnet-profile-page > .konnet-profile-grid { flex-shrink: 0; }
