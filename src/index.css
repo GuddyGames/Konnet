@@ -678,3 +678,89 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .app-bottom-nav.konnet-reference-nav { height:92px!important; }
   .konnet-reference-create { width:72px!important;height:72px!important;margin-top:-31px!important; }
 }
+
+
+/* Bottom navigation: exact four-item layout and raised centre action from supplied reference. */
+.app-bottom-nav.konnet-reference-nav {
+  position: fixed!important;
+  left: 4%!important;
+  right: 4%!important;
+  bottom: calc(8px + var(--safe-bottom))!important;
+  width: 92%!important;
+  max-width: none!important;
+  height: 78px!important;
+  min-height: 78px!important;
+  display: grid!important;
+  grid-template-columns: repeat(4, minmax(0, 1fr))!important;
+  align-items: stretch!important;
+  gap: 0!important;
+  padding: 7px 8px calc(7px + var(--safe-bottom))!important;
+  overflow: visible!important;
+  border: 0!important;
+  border-radius: 34px!important;
+  background: #fff!important;
+  color: #85858A!important;
+  box-shadow: 0 5px 20px rgba(30,35,55,.10)!important;
+  backdrop-filter: none!important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
+  display: flex!important;
+  min-width: 0!important;
+  width: 100%!important;
+  height: 100%!important;
+  flex-direction: column!important;
+  align-items: center!important;
+  justify-content: center!important;
+  gap: 5px!important;
+  padding: 9px 0 0!important;
+  border: 0!important;
+  border-radius: 0!important;
+  background: transparent!important;
+  color: #89898E!important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item[aria-current="page"] {
+  color: #E94A3F!important;
+  background: linear-gradient(180deg,rgba(255,235,232,0) 0%,rgba(255,235,232,.72) 100%)!important;
+}
+.konnet-reference-nav-icon { width: 42px!important;height: 35px!important;display:grid!important;place-items:center!important; }
+.konnet-reference-nav-icon svg { width: 27px!important;height: 27px!important;stroke-width: 1.65!important; }
+.konnet-reference-nav-label { color: inherit!important;font-size: 12px!important;line-height: 1.1!important;font-weight: 500!important; }
+.app-bottom-nav.konnet-reference-nav::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -35px;
+  width: 84px;
+  height: 70px;
+  transform: translateX(-50%);
+  border-radius: 0 0 44px 44px;
+  background: #fff;
+  pointer-events: none;
+}
+.konnet-reference-create {
+  position: absolute!important;
+  z-index: 8!important;
+  left: 50%!important;
+  top: -30px!important;
+  transform: translateX(-50%)!important;
+  display: grid!important;
+  place-items: center!important;
+  width: 58px!important;
+  height: 58px!important;
+  margin: 0!important;
+  padding: 0!important;
+  border: 5px solid #fff!important;
+  border-radius: 50%!important;
+  background: #F04438!important;
+  color: #fff!important;
+  box-shadow: 0 4px 10px rgba(45,35,35,.22)!important;
+}
+.konnet-reference-create svg { width: 27px!important;height: 27px!important;stroke-width: 2!important; }
+.konnet-home { padding-bottom: calc(94px + var(--safe-bottom))!important; }
+@media (max-width: 380px) {
+  .app-bottom-nav.konnet-reference-nav { height: 72px!important;min-height:72px!important;border-radius:31px!important; }
+  .konnet-reference-nav-create { width:54px!important;height:54px!important;top:-27px!important; }
+  .konnet-reference-create { width:54px!important;height:54px!important;top:-27px!important; }
+  .konnet-reference-nav-label { font-size:11px!important; }
+}
