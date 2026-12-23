@@ -88,9 +88,9 @@ export default function PostCard({ post, navigate, onUpdate }) {
 
   return (
     <article className="konnet-post-card animate-fadeSlideIn">
-      <div className="konnet-post-media relative w-full cursor-pointer overflow-hidden" onClick={handleDoubleTap}>
+      <div className="konnet-post-media relative w-full cursor-pointer overflow-hidden" onClick={() => navigate(`post/${post.id}`)}>
         {post.video
-          ? <video src={post.video} controls playsInline preload="metadata" className="h-full w-full object-cover" onClick={event => event.stopPropagation()} />
+          ? <video src={post.video} playsInline muted preload="metadata" className="h-full w-full object-cover pointer-events-none" />
           : post.image
             ? <img src={post.image} alt="Post by user" className="h-full w-full object-cover" onError={event => { event.currentTarget.style.display = 'none'; }} />
             : <div className="konnet-post-image-fallback" />}
@@ -107,6 +107,7 @@ export default function PostCard({ post, navigate, onUpdate }) {
           <span className="konnet-post-time">{formatTime(post.timestamp)}</span>
         </div>
         {post.caption && <p className="konnet-post-caption">{post.caption}</p>}
+        {post.video && <button type="button" onClick={event => { event.stopPropagation(); navigate(`reels/${post.id}`); }} className="absolute left-4 top-4 z-20 rounded-full bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-sm">▶ Watch in Reels</button>}
         <div className="konnet-post-overlay">
           <button type="button" onClick={event => { event.stopPropagation(); toggleLike(); }} aria-label={liked ? 'Unlike post' : 'Like post'}>
             <Icon><path fill={liked ? 'currentColor' : 'none'} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></Icon><span>{likeCount}</span>
