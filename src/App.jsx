@@ -18,6 +18,7 @@ import Reels from './pages/Reels';
 import PhotoPosts from './pages/PhotoPosts';
 import Settings from './pages/Settings';
 import Loader from './components/common/Loader';
+import Splash from './components/common/Splash';
 import NotificationToast from './components/common/NotificationToast';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt';
 import './styles/animations.css';
@@ -27,6 +28,7 @@ export default function App() {
   const [page, setPage] = useState({ name: 'home', params: {} });
   const [history, setHistory] = useState([]);
   const [transitionDirection, setTransitionDirection] = useState('forward');
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -78,6 +80,8 @@ export default function App() {
     if (!currentUser) return;
     return startPresenceHeartbeat(currentUser.id);
   }, [currentUser?.id]);
+
+  if (showSplash) return <Splash onFinish={() => setShowSplash(false)} />;
 
   if (authLoading) {
     return (
