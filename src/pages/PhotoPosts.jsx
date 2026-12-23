@@ -12,9 +12,9 @@ function PhotoPostSlide({ post, navigate }) {
     <section id={'konnet-photo-' + post.id}
       className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden bg-black">
       <div className="flex h-full w-full overflow-x-auto snap-x snap-mandatory"
-        style={{ scrollbarWidth: 'none' }}>
+        style={{ scrollbarWidth: 'none' }} onScroll={event => setActivePhoto(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
         {photos.map((photo, index) => (
-          <div key={photo.id} className="relative flex h-full w-full shrink-0 snap-center items-center justify-center">
+          <div id={"konnet-photo-media-" + post.id + "-" + index} key={photo.id} className="relative flex h-full w-full shrink-0 snap-center items-center justify-center">
             <img src={photo.url} alt={(post.caption || 'Photo post') + ' — photo ' + (index + 1)}
               className="h-full w-full object-contain" loading={index === 0 ? 'eager' : 'lazy'}
               onError={event => { event.currentTarget.style.opacity = '0.25'; }} />
