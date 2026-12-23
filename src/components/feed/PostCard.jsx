@@ -88,7 +88,7 @@ export default function PostCard({ post, navigate, onUpdate }) {
 
   return (
     <article className="konnet-post-card animate-fadeSlideIn">
-      <div className="konnet-post-media relative w-full cursor-pointer overflow-hidden" onClick={() => navigate(`post/${post.id}`)}>
+      <div className="konnet-post-media relative w-full cursor-pointer overflow-hidden" onClick={() => navigate(post.image ? `photos/${post.id}` : `post/${post.id}`)}>
         {post.video
           ? <video src={post.video} playsInline muted preload="metadata" className="h-full w-full object-cover pointer-events-none" />
           : post.image
