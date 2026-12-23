@@ -1,4 +1,4 @@
-const CACHE_NAME = 'konnet-shell-v2';
+const CACHE_NAME = 'konnet-shell-v3-connected-k';
 const APP_SHELL = ['/'];
 
 self.addEventListener('install', (event) => {
