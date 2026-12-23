@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: {
         primary: '#2563EB',
-        secondary: '#7C3AED',
+        secondary: '#4F46E5',
         gold: '#F59E0B',
       },
       fontFamily: {
