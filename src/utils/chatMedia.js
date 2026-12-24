@@ -4,7 +4,7 @@ export const CHAT_MEDIA_PREFIX = 'KONNET_CHAT_MEDIA::';
 const MAX_CHAT_FILE_SIZE = 20 * 1024 * 1024;
 
 const MIME_GROUPS = {
-  image: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+  image: ['image/jpeg', 'image/png', 'image/webp'],
   video: ['video/mp4', 'video/webm'],
   audio: ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/aac'],
   document: [
@@ -22,9 +22,9 @@ const MIME_GROUPS = {
 
 export const getChatMediaKind = (file) => {
   const type = file?.type || '';
-  if (type.startsWith('image/')) return 'image';
-  if (type.startsWith('video/')) return 'video';
-  if (type.startsWith('audio/')) return 'audio';
+  if (MIME_GROUPS.image.includes(type)) return 'image';
+  if (MIME_GROUPS.video.includes(type)) return 'video';
+  if (MIME_GROUPS.audio.includes(type)) return 'audio';
   return Object.entries(MIME_GROUPS).find(([, types]) => types.includes(type))?.[0] || null;
 };
 
