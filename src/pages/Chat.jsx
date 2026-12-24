@@ -29,7 +29,6 @@ export default function Chat({ conversationId, navigate }) {
   const shouldStickToBottom = useRef(true);
   const [showLatestButton, setShowLatestButton] = useState(false);
   const fileInputRef = useRef(null);
-  const fileKindRef = useRef('document');
   const recorderRef = useRef(null);
   const recorderStreamRef = useRef(null);
   const peerRef = useRef(null);
@@ -81,6 +80,30 @@ export default function Chat({ conversationId, navigate }) {
       if (row.sender_id !== currentUser.id) markConversationRead(conversationId, currentUser.id).catch(err => console.error('Read receipt failed:', err));
     });
     return () => { active = false; unsubscribe(); };
+  }, [conversationId, currentUser?.id]);
+
+  useEffect(() => {
+    if (!conversationId || !currentUser?.id) return;
+    let active = true;
+    supabase.from('call_sessions').select('*')
+      .eq('conversation_id', conversationId)
+      .eq('callee_id', currentUser.id)
+      .eq('status', 'ringing')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data, error: callLookupError }) => {
+        if (callLookupError) {
+          console.warn('Could not check incoming calls:', callLookupError);
+          return;
+        }
+        if (active && data && !callRef.current) {
+          callRef.current = data;
+          setCall(data);
+          setCallStatus('Incoming ' + data.call_type + ' call');
+        }
+      });
+    return () => { active = false; };
   }, [conversationId, currentUser?.id]);
 
   useEffect(() => {
@@ -361,6 +384,12 @@ export default function Chat({ conversationId, navigate }) {
       }).subscribe();
     return () => { active = false; supabase.removeChannel(channel); };
   }, [conversationId, currentUser?.id, cleanupCall]);
+
+  useEffect(() => {
+    if (!call) return;
+    if (localVideoRef.current && localStreamRef.current) localVideoRef.current.srcObject = localStreamRef.current;
+    return () => {};
+  }, [call]);
 
   useEffect(() => () => {
     recorderStreamRef.current?.getTracks().forEach(track => track.stop());
