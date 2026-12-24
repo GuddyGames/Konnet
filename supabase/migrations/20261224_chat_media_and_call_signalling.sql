@@ -216,3 +216,25 @@ drop trigger if exists guard_konnet_call_session_update on public.call_sessions;
 create trigger guard_konnet_call_session_update
 before update on public.call_sessions
 for each row execute function public.guard_konnet_call_session_update();
+
+
+-- Expand the existing private message-media bucket to accept the chat
+-- document/video/voice-note formats used by the client. Preserve any
+-- existing allowed MIME types rather than overwriting bucket configuration.
+update storage.buckets
+set allowed_mime_types = (
+  select array_agg(distinct mime_type)
+  from unnest(coalesce(storage.buckets.allowed_mime_types, array[]::text[]) || array[
+    'image/jpeg','image/png','image/webp',
+    'video/mp4','video/webm',
+    'audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/wav','audio/aac',
+    'application/pdf','application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'text/plain','text/csv'
+  ]) as mime_type
+)
+where id = 'message-media';
