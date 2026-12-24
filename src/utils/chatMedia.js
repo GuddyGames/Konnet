@@ -22,6 +22,9 @@ const MIME_GROUPS = {
 
 export const getChatMediaKind = (file) => {
   const type = file?.type || '';
+  if (type.startsWith('image/')) return 'image';
+  if (type.startsWith('video/')) return 'video';
+  if (type.startsWith('audio/')) return 'audio';
   return Object.entries(MIME_GROUPS).find(([, types]) => types.includes(type))?.[0] || null;
 };
 
