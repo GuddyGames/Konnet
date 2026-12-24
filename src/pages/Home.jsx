@@ -5,7 +5,7 @@ import BottomNav from '../components/navigations/BottomNav';
 
 export default function Home({ navigate }) {
   return (
-    <div className="app-page-with-nav konnet-home min-h-[100dvh] bg-white dark:bg-[#0B1020]">
+    <div className="app-page-with-nav konnet-home min-h-[100dvh]">
       <TopNav navigate={navigate} />
       <h1 className="konnet-discover-title">Discover</h1>
       <StoriesBar navigate={navigate} />
