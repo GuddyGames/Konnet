@@ -170,3 +170,49 @@ begin
     end if;
   end if;
 end $$;
+
+
+-- Prevent participants from changing call identities or changing another
+-- participant's answer/status. Caller creates; callee accepts/rejects; either ends.
+create or replace function public.guard_konnet_call_session_update()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.id <> old.id
+     or new.conversation_id <> old.conversation_id
+     or new.caller_id <> old.caller_id
+     or new.callee_id <> old.callee_id
+     or new.call_type <> old.call_type
+     or new.created_at <> old.created_at then
+    raise exception 'Call identity fields cannot be changed.';
+  end if;
+
+  if auth.uid() = old.caller_id then
+    if new.answer is distinct from old.answer then
+      raise exception 'Only the receiving participant can submit a call answer.';
+    end if;
+    if new.status not in ('ringing', 'ended') then
+      raise exception 'Caller can only end an active call.';
+    end if;
+  elsif auth.uid() = old.callee_id then
+    if new.offer is distinct from old.offer then
+      raise exception 'Only the calling participant can submit a call offer.';
+    end if;
+    if new.status not in ('ringing', 'accepted', 'rejected', 'ended') then
+      raise exception 'Invalid call status transition.';
+    end if;
+  else
+    raise exception 'Only call participants can update a call.';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_konnet_call_session_update on public.call_sessions;
+create trigger guard_konnet_call_session_update
+before update on public.call_sessions
+for each row execute function public.guard_konnet_call_session_update();
