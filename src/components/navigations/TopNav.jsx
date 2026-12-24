@@ -11,7 +11,6 @@ export default function TopNav({ navigate }) {
       <header className="konnet-home-header">
         <button type="button" onClick={() => navigate('home')} className="konnet-home-brand" aria-label="Konnet home">
           <img src="/konnet-network-mark.svg" alt="" />
-          <span>KONNET</span>
         </button>
         <div className="konnet-home-actions">
           <button type="button" onClick={() => navigate('new-post')} aria-label="Create a post" className="konnet-home-action">
