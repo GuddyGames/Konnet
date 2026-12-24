@@ -34,6 +34,8 @@ export default function Chat({ conversationId, navigate }) {
   const peerRef = useRef(null);
   const localStreamRef = useRef(null);
   const remoteVideoRef = useRef(null);
+  const remoteAudioRef = useRef(null);
+  const localIceQueueRef = useRef([]);
   const localVideoRef = useRef(null);
   const callRef = useRef(null);
   const pendingIceRef = useRef([]);
@@ -211,6 +213,8 @@ export default function Chat({ conversationId, navigate }) {
     localStreamRef.current?.getTracks().forEach(track => track.stop());
     localStreamRef.current = null;
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
+    if (remoteAudioRef.current) remoteAudioRef.current.srcObject = null;
+    localIceQueueRef.current = [];
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     pendingIceRef.current = [];
     callRef.current = null;
@@ -250,6 +254,9 @@ export default function Chat({ conversationId, navigate }) {
       if (['failed', 'disconnected'].includes(pc.connectionState)) setCallStatus('Connection interrupted');
     };
     if (isCaller) {
+      pc.onicecandidate = event => {
+        if (event.candidate) localIceQueueRef.current.push(event.candidate.toJSON());
+      };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       return { pc, offer: pc.localDescription.toJSON() };
@@ -277,7 +284,11 @@ export default function Chat({ conversationId, navigate }) {
       const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
       peerRef.current = pc;
       stream.getTracks().forEach(track => pc.addTrack(track, stream));
-      pc.ontrack = event => { if (remoteVideoRef.current) remoteVideoRef.current.srcObject = event.streams[0]; };
+      pc.ontrack = event => {
+        const remoteStream = event.streams[0];
+        if (type === 'video' && remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+        if (type === 'voice' && remoteAudioRef.current) remoteAudioRef.current.srcObject = remoteStream;
+      };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       const { data, error: insertError } = await supabase.from('call_sessions').insert({ ...sessionBase, offer: pc.localDescription.toJSON() }).select('*').single();
@@ -289,6 +300,11 @@ export default function Chat({ conversationId, navigate }) {
         const { error: iceError } = await supabase.from('call_ice_candidates').insert({ call_id: data.id, sender_id: currentUser.id, candidate: event.candidate.toJSON() });
         if (iceError) console.error('Could not send call network candidate:', iceError);
       };
+      const queuedCandidates = localIceQueueRef.current.splice(0);
+      if (queuedCandidates.length) {
+        const { error: queuedIceError } = await supabase.from('call_ice_candidates').insert(queuedCandidates.map(candidate => ({ call_id: data.id, sender_id: currentUser.id, candidate })));
+        if (queuedIceError) console.error('Could not send queued call candidates:', queuedIceError);
+      }
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected') setCallStatus('Connected');
         if (['failed', 'disconnected'].includes(pc.connectionState)) setCallStatus('Connection interrupted');
@@ -312,6 +328,11 @@ export default function Chat({ conversationId, navigate }) {
           } else pendingIceRef.current.push(payload.new.candidate);
         }).subscribe();
       iceChannelRef.current = iceChannel;
+      const { data: currentCall } = await supabase.from('call_sessions').select('status,answer').eq('id', data.id).maybeSingle();
+      if (currentCall?.status === 'accepted' && currentCall.answer && !pc.remoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(currentCall.answer));
+        await addPendingIce(pc);
+      }
       const { data: existingIce } = await supabase.from('call_ice_candidates').select('candidate,sender_id').eq('call_id', data.id);
       (existingIce || []).filter(row => row.sender_id !== currentUser.id).forEach(row => pendingIceRef.current.push(row.candidate));
     } catch (err) {
@@ -468,6 +489,7 @@ export default function Chat({ conversationId, navigate }) {
             <Avatar user={other || {}} size={48}/>
             <div><strong className="block">{other?.name || 'Konnet contact'}</strong><span className="text-sm opacity-70">{callStatus || 'Call in progress'}</span></div>
           </div>
+          <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
           {call.call_type === 'video' && <div className="konnet-call-video-stage">
             <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>
             <video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>
