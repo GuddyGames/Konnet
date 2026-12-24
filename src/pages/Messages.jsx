@@ -5,7 +5,6 @@ import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
 import StoriesBar from '../components/stories/StoriesBar';
-import BottomNav from '../components/navigations/BottomNav';
 
 export default function Messages({ navigate }) {
   const { currentUser } = useUser();
@@ -37,7 +36,7 @@ export default function Messages({ navigate }) {
   ), [convos, search]);
 
   return (
-    <main className="konnet-messages-page min-h-[100dvh] pb-28">
+    <main className="konnet-messages-page min-h-[100dvh]">
       <header className="konnet-messages-header">
         <div className="konnet-messages-heading">
           <h1>Messages</h1>
@@ -76,7 +75,6 @@ export default function Messages({ navigate }) {
             ))}
           </div>}
       </section>
-      <BottomNav activePage="messages" navigate={navigate} />
     </main>
   );
 }
