@@ -1,10 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useUser } from '../context/UserContext';
 import { getConversation, sendSupabaseMessage, markConversationRead, subscribeToConversation } from '../utils/supabaseMessages';
+import { getChatMediaKind, isChatMediaMessage, parseChatMediaMessage, uploadChatMedia, getChatMediaSignedUrl } from '../utils/chatMedia';
 import { supabase } from '../lib/supabase';
 import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
+
+const icon = (path) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{path}</svg>;
 
 export default function Chat({ conversationId, navigate }) {
   const { currentUser } = useUser();
@@ -14,10 +17,29 @@ export default function Chat({ conversationId, navigate }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [mediaUrls, setMediaUrls] = useState({});
+  const [recording, setRecording] = useState(false);
+  const [call, setCall] = useState(null);
+  const [callStatus, setCallStatus] = useState('');
+  const [callError, setCallError] = useState('');
+  const [muted, setMuted] = useState(false);
+  const [cameraOff, setCameraOff] = useState(false);
   const bottomRef = useRef();
   const threadRef = useRef(null);
   const shouldStickToBottom = useRef(true);
   const [showLatestButton, setShowLatestButton] = useState(false);
+  const fileInputRef = useRef(null);
+  const fileKindRef = useRef('document');
+  const recorderRef = useRef(null);
+  const recorderStreamRef = useRef(null);
+  const peerRef = useRef(null);
+  const localStreamRef = useRef(null);
+  const remoteVideoRef = useRef(null);
+  const localVideoRef = useRef(null);
+  const callRef = useRef(null);
+  const pendingIceRef = useRef([]);
+  const callChannelRef = useRef(null);
+  const iceChannelRef = useRef(null);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -62,6 +84,22 @@ export default function Chat({ conversationId, navigate }) {
   }, [conversationId, currentUser?.id]);
 
   useEffect(() => {
+    let active = true;
+    messages.forEach(async message => {
+      if (!isChatMediaMessage(message.text)) return;
+      const media = parseChatMediaMessage(message.text);
+      if (!media?.storagePath || mediaUrls[message.id]) return;
+      try {
+        const url = await getChatMediaSignedUrl(media.storagePath);
+        if (active) setMediaUrls(previous => ({ ...previous, [message.id]: url }));
+      } catch (err) {
+        console.error('Could not load chat attachment:', err);
+      }
+    });
+    return () => { active = false; };
+  }, [messages, mediaUrls]);
+
+  useEffect(() => {
     const thread = threadRef.current;
     if (!thread) return;
     if (shouldStickToBottom.current) {
@@ -95,41 +133,328 @@ export default function Chat({ conversationId, navigate }) {
     } finally { setSending(false); }
   };
 
+  const sendFile = async file => {
+    if (!file || sending) return;
+    const kind = getChatMediaKind(file);
+    if (!kind) { setError('Choose a supported photo, video, audio or document file.'); return; }
+    setSending(true); setError('');
+    try {
+      const content = await uploadChatMedia({ conversationId, userId: currentUser.id, file, kind });
+      const sent = await sendSupabaseMessage(conversationId, currentUser.id, content);
+      setMessages(previous => previous.some(message => message.id === sent.id) ? previous : [...previous, sent]);
+    } catch (err) {
+      console.error('Chat attachment failed:', err);
+      setError(err.message || 'Attachment could not be sent. Check the message-media bucket and try again.');
+    } finally { setSending(false); }
+  };
+
+  const startRecording = async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Voice recording is not supported in this browser.');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorderStreamRef.current = stream;
+      const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(type => MediaRecorder.isTypeSupported(type)) || '';
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        recorderStreamRef.current = null;
+        setRecording(false);
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        if (!blob.size) return;
+        const extension = blob.type.includes('mp4') ? 'm4a' : 'webm';
+        const file = new File([blob], `voice-note-${Date.now()}.${extension}`, { type: blob.type });
+        await sendFile(file);
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch (err) {
+      setError(err.message || 'Microphone permission is required to record a voice note.');
+    }
+  };
+  const stopRecording = () => {
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+  };
+
+  const cleanupCall = useCallback(() => {
+    if (callChannelRef.current) supabase.removeChannel(callChannelRef.current);
+    if (iceChannelRef.current) supabase.removeChannel(iceChannelRef.current);
+    callChannelRef.current = null;
+    iceChannelRef.current = null;
+    peerRef.current?.close();
+    peerRef.current = null;
+    localStreamRef.current?.getTracks().forEach(track => track.stop());
+    localStreamRef.current = null;
+    if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
+    if (localVideoRef.current) localVideoRef.current.srcObject = null;
+    pendingIceRef.current = [];
+    callRef.current = null;
+    setCall(null);
+    setCallStatus('');
+    setMuted(false);
+    setCameraOff(false);
+  }, []);
+
+  const addPendingIce = useCallback(async pc => {
+    if (!pc.remoteDescription) return;
+    const pending = pendingIceRef.current.splice(0);
+    for (const candidate of pending) {
+      try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch (err) { console.warn('ICE candidate skipped:', err); }
+    }
+  }, []);
+
+  const setupPeer = useCallback(async (session, stream, isCaller) => {
+    const pc = new RTCPeerConnection({
+      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }],
+    });
+    peerRef.current = pc;
+    stream.getTracks().forEach(track => pc.addTrack(track, stream));
+    pc.ontrack = event => {
+      const [remoteStream] = event.streams;
+      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+    };
+    pc.onicecandidate = async event => {
+      if (!event.candidate || !callRef.current?.id) return;
+      const { error: iceError } = await supabase.from('call_ice_candidates').insert({
+        call_id: callRef.current.id, sender_id: currentUser.id, candidate: event.candidate.toJSON(),
+      });
+      if (iceError) console.error('Could not send call network candidate:', iceError);
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') setCallStatus('Connected');
+      if (['failed', 'disconnected'].includes(pc.connectionState)) setCallStatus('Connection interrupted');
+    };
+    if (isCaller) {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      return { pc, offer: pc.localDescription.toJSON() };
+    }
+    await pc.setRemoteDescription(new RTCSessionDescription(session.offer));
+    await addPendingIce(pc);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    return { pc, answer: pc.localDescription.toJSON() };
+  }, [currentUser?.id, addPendingIce]);
+
+  const startCall = async type => {
+    if (!other || callRef.current) return;
+    setCallError('');
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) throw new Error('Calls require a supported browser and a secure HTTPS connection.');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
+      localStreamRef.current = stream;
+      if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+      const sessionBase = { conversation_id: conversationId, caller_id: currentUser.id, callee_id: other.id, call_type: type };
+      const placeholder = { id: null, ...sessionBase, status: 'ringing' };
+      callRef.current = placeholder;
+      setCall(placeholder);
+      setCallStatus('Calling…');
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
+      peerRef.current = pc;
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+      pc.ontrack = event => { if (remoteVideoRef.current) remoteVideoRef.current.srcObject = event.streams[0]; };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      const { data, error: insertError } = await supabase.from('call_sessions').insert({ ...sessionBase, offer: pc.localDescription.toJSON() }).select('*').single();
+      if (insertError) throw insertError;
+      callRef.current = data;
+      setCall(data);
+      pc.onicecandidate = async event => {
+        if (!event.candidate || !data.id) return;
+        const { error: iceError } = await supabase.from('call_ice_candidates').insert({ call_id: data.id, sender_id: currentUser.id, candidate: event.candidate.toJSON() });
+        if (iceError) console.error('Could not send call network candidate:', iceError);
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') setCallStatus('Connected');
+        if (['failed', 'disconnected'].includes(pc.connectionState)) setCallStatus('Connection interrupted');
+      };
+      const callChannel = supabase.channel(`call-session-${data.id}`)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'call_sessions', filter: `id=eq.${data.id}` }, async payload => {
+          const updated = payload.new;
+          if (updated.status === 'accepted' && updated.answer && !pc.remoteDescription) {
+            await pc.setRemoteDescription(new RTCSessionDescription(updated.answer));
+            await addPendingIce(pc);
+            setCallStatus('Connecting…');
+          }
+          if (['rejected', 'ended', 'missed'].includes(updated.status)) cleanupCall();
+        }).subscribe();
+      callChannelRef.current = callChannel;
+      const iceChannel = supabase.channel(`call-ice-${data.id}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'call_ice_candidates', filter: `call_id=eq.${data.id}` }, async payload => {
+          if (payload.new.sender_id === currentUser.id) return;
+          if (pc.remoteDescription) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(payload.new.candidate)); } catch (err) { console.warn('ICE candidate skipped:', err); }
+          } else pendingIceRef.current.push(payload.new.candidate);
+        }).subscribe();
+      iceChannelRef.current = iceChannel;
+      const { data: existingIce } = await supabase.from('call_ice_candidates').select('candidate,sender_id').eq('call_id', data.id);
+      (existingIce || []).filter(row => row.sender_id !== currentUser.id).forEach(row => pendingIceRef.current.push(row.candidate));
+    } catch (err) {
+      console.error('Could not start call:', err);
+      setCallError(err.message || 'Could not start the call. Check permissions and Supabase setup.');
+      cleanupCall();
+    }
+  };
+
+  const acceptCall = async () => {
+    const session = callRef.current;
+    if (!session?.id || !session.offer) return;
+    setCallError('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: session.call_type === 'video' });
+      localStreamRef.current = stream;
+      if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+      const { pc, answer } = await setupPeer(session, stream, false);
+      const { error: updateError } = await supabase.from('call_sessions').update({ answer, status: 'accepted', updated_at: new Date().toISOString() }).eq('id', session.id);
+      if (updateError) throw updateError;
+      setCallStatus('Connecting…');
+      const callChannel = supabase.channel(`call-session-${session.id}`)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'call_sessions', filter: `id=eq.${session.id}` }, payload => {
+          if (['ended', 'rejected', 'missed'].includes(payload.new.status)) cleanupCall();
+        }).subscribe();
+      callChannelRef.current = callChannel;
+      const iceChannel = supabase.channel(`call-ice-${session.id}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'call_ice_candidates', filter: `call_id=eq.${session.id}` }, async payload => {
+          if (payload.new.sender_id === currentUser.id) return;
+          if (pc.remoteDescription) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(payload.new.candidate)); } catch (err) { console.warn('ICE candidate skipped:', err); }
+          } else pendingIceRef.current.push(payload.new.candidate);
+        }).subscribe();
+      iceChannelRef.current = iceChannel;
+      const { data: existingIce } = await supabase.from('call_ice_candidates').select('candidate,sender_id').eq('call_id', session.id);
+      (existingIce || []).filter(row => row.sender_id !== currentUser.id).forEach(row => pendingIceRef.current.push(row.candidate));
+      await addPendingIce(pc);
+    } catch (err) {
+      console.error('Could not accept call:', err);
+      setCallError(err.message || 'Could not accept this call.');
+    }
+  };
+
+  const declineCall = async () => {
+    const session = callRef.current;
+    if (session?.id) await supabase.from('call_sessions').update({ status: 'rejected', ended_at: new Date().toISOString() }).eq('id', session.id);
+    cleanupCall();
+  };
+  const endCall = async () => {
+    const session = callRef.current;
+    if (session?.id) await supabase.from('call_sessions').update({ status: 'ended', ended_at: new Date().toISOString() }).eq('id', session.id);
+    cleanupCall();
+  };
+
+  useEffect(() => {
+    if (!conversationId || !currentUser?.id) return;
+    let active = true;
+    const channel = supabase.channel(`incoming-calls-${conversationId}-${currentUser.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'call_sessions', filter: `conversation_id=eq.${conversationId}` }, async payload => {
+        if (!active) return;
+        const session = payload.new;
+        if (payload.eventType === 'INSERT' && session.callee_id === currentUser.id && session.status === 'ringing') {
+          const { data: row } = await supabase.from('call_sessions').select('*').eq('id', session.id).maybeSingle();
+          if (!active || !row) return;
+          callRef.current = row;
+          setCall(row);
+          setCallStatus('Incoming ' + row.call_type + ' call');
+        }
+        if (payload.eventType === 'UPDATE' && session.id === callRef.current?.id && ['ended', 'rejected', 'missed'].includes(session.status)) cleanupCall();
+      }).subscribe();
+    return () => { active = false; supabase.removeChannel(channel); };
+  }, [conversationId, currentUser?.id, cleanupCall]);
+
+  useEffect(() => () => {
+    recorderStreamRef.current?.getTracks().forEach(track => track.stop());
+    cleanupCall();
+  }, [cleanupCall]);
+
+  const toggleMute = () => {
+    const next = !muted;
+    localStreamRef.current?.getAudioTracks().forEach(track => { track.enabled = !next; });
+    setMuted(next);
+  };
+  const toggleCamera = () => {
+    const next = !cameraOff;
+    localStreamRef.current?.getVideoTracks().forEach(track => { track.enabled = !next; });
+    setCameraOff(next);
+  };
+
+  const renderAttachment = (message, isMe) => {
+    const media = parseChatMediaMessage(message.text);
+    if (!media) return null;
+    const url = mediaUrls[message.id];
+    const common = 'mt-1 block max-w-full overflow-hidden rounded-xl';
+    if (media.kind === 'image') return url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={media.fileName || 'Photo'} className={common + ' max-h-80 object-cover'}/></a> : <span className="text-xs opacity-70">Loading photo…</span>;
+    if (media.kind === 'video') return url ? <video src={url} controls playsInline className={common + ' max-h-80 w-full'}/> : <span className="text-xs opacity-70">Loading video…</span>;
+    if (media.kind === 'audio') return url ? <div className="min-w-52"><span className="mb-1 block text-xs font-semibold">🎙 Voice note</span><audio src={url} controls preload="metadata" className="max-w-full"/></div> : <span className="text-xs opacity-70">Loading voice note…</span>;
+    return <a href={url || '#'} onClick={event => { if (!url) event.preventDefault(); }} target="_blank" rel="noreferrer" download={media.fileName} className="flex items-center gap-2 rounded-xl bg-black/5 p-3 text-sm dark:bg-white/10">📄 <span className="max-w-48 truncate">{media.fileName || 'Document'}</span><span>↓</span></a>;
+  };
+
   return (
-    <main className="konnet-chat-page flex h-[100dvh] min-h-0 flex-col overflow-hidden">
+    <main className="konnet-chat-page relative flex h-[100dvh] min-h-0 flex-col overflow-hidden">
       <header className="konnet-chat-header shrink-0">
-        <button type="button" onClick={() => navigate('messages')} aria-label="Back to chats" className="konnet-chat-back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" onClick={() => navigate('messages')} aria-label="Back to chats" className="konnet-chat-back">{icon(<path d="m15 18-6-6 6-6"/>)}</button>
         {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left"><span className="relative"><Avatar user={other} size={44}/><PresenceDot userId={other.id}/></span><span className="min-w-0"><strong className="block truncate text-[15px] font-semibold text-slate-900 dark:text-white">{other.name}</strong><small className="text-xs text-slate-400">On Konnet</small></span></button>}
         {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="konnet-chat-profile-button">Profile</button>}
-        <span className="konnet-chat-call-placeholder" aria-hidden="true" title="Voice calling — coming later">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.8L7.7 9.5a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.8-.6l2.7.5a2 2 0 0 1 1.5 1.8Z"/></svg>
-        </span>
+        <button type="button" onClick={() => startCall('voice')} className="konnet-chat-call-button" aria-label="Start voice call" title="Voice call">{icon(<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.8L7.7 9.5a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.8-.6l2.7.5a2 2 0 0 1 1.5 1.8Z"/>)}</button>
+        <button type="button" onClick={() => startCall('video')} className="konnet-chat-call-button" aria-label="Start video call" title="Video call">{icon(<><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></>)}</button>
       </header>
+
       <section ref={threadRef} onScroll={handleThreadScroll} className="konnet-chat-thread flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-5 scrollbar-hide" aria-label="Messages" style={{ WebkitOverflowScrolling: 'touch', overflowAnchor: 'auto' }}>
         {loading && <p className="py-8 text-center text-sm text-slate-400">Loading conversation...</p>}
         {error && <p role="alert" className="mb-3 text-center text-sm text-red-500">{error}</p>}
         {messages.map(msg => {
           const isMe = msg.fromId === currentUser?.id;
+          const attachment = isChatMediaMessage(msg.text);
           return <div key={msg.id} className={`mb-3 flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[82%] px-4 py-3 text-[14px] leading-5 shadow-sm ${isMe ? 'konnet-message-out' : 'konnet-message-in'}`}>
-              <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+            <div className={`max-w-[84%] px-4 py-3 text-[14px] leading-5 shadow-sm ${isMe ? 'konnet-message-out' : 'konnet-message-in'}`}>
+              {attachment ? renderAttachment(msg, isMe) : <p className="whitespace-pre-wrap break-words">{msg.text}</p>}
               <p className={`mt-1 text-right text-[10px] ${isMe ? 'text-white/70' : 'text-slate-400'}`}>{formatTime(msg.timestamp)} {isMe ? '✓✓' : ''}</p>
             </div>
           </div>;
         })}
         <div ref={bottomRef}/>
       </section>
-      {showLatestButton && <button type="button" onClick={scrollToLatest} className="absolute bottom-[calc(88px+var(--safe-bottom))] right-4 z-30 rounded-full bg-[#315DB4] px-4 py-2 text-xs font-semibold text-white shadow-lg">↓ Latest messages</button>}
-      <footer className="konnet-chat-composer shrink-0" style={{ bottom: 'auto' }}>
+      {showLatestButton && <button type="button" onClick={scrollToLatest} className="absolute bottom-[calc(88px+var(--safe-bottom))] right-4 z-30 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg">↓ Latest messages</button>}
+
+      <footer className="konnet-chat-composer shrink-0">
         <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
-          <div className="konnet-chat-input-wrap flex min-w-0 flex-1 items-center gap-2">
-            <span className="konnet-chat-tool-placeholder" aria-hidden="true" title="Attachments — coming later"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m21.4 11.1-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span>
-            <input aria-label="Write a message" value={input} onChange={e => setInput(e.target.value)} placeholder="Write messages..." />
+          <div className="relative">
+            <button type="button" disabled={sending || loading} onClick={() => fileInputRef.current?.click()} className="konnet-chat-attach" aria-label="Attach a document, photo or video" title="Attach file">{icon(<><path d="m21.4 11.1-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></>)}</button>
+            <input ref={fileInputRef} type="file" className="hidden" accept="image/*,video/mp4,video/webm,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onChange={e => { const file=e.target.files?.[0]; if(file) sendFile(file); e.target.value=''; }}/>
           </div>
-          <span className="konnet-chat-tool-placeholder konnet-chat-mic-placeholder" aria-hidden="true" title="Voice messages — coming later"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg></span>
-          <button type="submit" disabled={!input.trim() || sending || loading} className="konnet-chat-send" aria-label="Send message"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.4 20.4 22 12 2.4 3.6l.1 6.5 13.8 1.9-13.8 1.9z"/></svg></button>
+          <div className="konnet-chat-input-wrap flex min-w-0 flex-1 items-center gap-2">
+            <input aria-label="Write a message" value={input} onChange={e => setInput(e.target.value)} placeholder="Write a message…" />
+          </div>
+          <button type="button" disabled={sending || loading} onClick={recording ? stopRecording : startRecording} className={`konnet-chat-attach ${recording ? 'is-recording' : ''}`} aria-label={recording ? 'Stop and send voice note' : 'Record voice note'} title={recording ? 'Stop and send' : 'Record voice note'}>{icon(<><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></>)}</button>
+          <button type="submit" disabled={!input.trim() || sending || loading} className="konnet-chat-send" aria-label="Send message">{icon(<path d="m22 2-7 20-4-9-9-4Z M22 2 11 13"/>)}</button>
         </form>
+        {recording && <p className="mt-2 text-center text-xs font-semibold text-red-500">● Recording voice note — tap microphone to send</p>}
+        {sending && <p className="mt-1 text-center text-xs text-slate-400">Sending attachment…</p>}
+        {callError && <p role="alert" className="mt-2 text-center text-xs text-red-500">{callError}</p>}
       </footer>
+
+      {call && <div className="konnet-call-overlay" role="dialog" aria-modal="true" aria-label={call.call_type + ' call'}>
+        <div className="konnet-call-panel">
+          <div className="mb-4 flex items-center gap-3">
+            <Avatar user={other || {}} size={48}/>
+            <div><strong className="block">{other?.name || 'Konnet contact'}</strong><span className="text-sm opacity-70">{callStatus || 'Call in progress'}</span></div>
+          </div>
+          {call.call_type === 'video' && <div className="konnet-call-video-stage">
+            <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>
+            <video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>
+          </div>}
+          {call.call_type === 'voice' && <div className="konnet-call-avatar-stage"><Avatar user={other || {}} size={104}/><span>{callStatus}</span></div>}
+          {callError && <p role="alert" className="mb-3 text-sm text-red-500">{callError}</p>}
+          {call.callee_id === currentUser.id && call.status === 'ringing' ? <div className="flex justify-center gap-4">
+            <button type="button" onClick={declineCall} className="konnet-call-control is-end">Decline</button>
+            <button type="button" onClick={acceptCall} className="konnet-call-control is-accept">Accept</button>
+          </div> : <div className="flex justify-center gap-3">
+            <button type="button" onClick={toggleMute} className="konnet-call-control">{muted ? 'Unmute' : 'Mute'}</button>
+            {call.call_type === 'video' && <button type="button" onClick={toggleCamera} className="konnet-call-control">{cameraOff ? 'Camera on' : 'Camera off'}</button>}
+            <button type="button" onClick={endCall} className="konnet-call-control is-end">End call</button>
+          </div>}
+        </div>
+      </div>}
     </main>
   );
 }
