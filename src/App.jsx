@@ -21,6 +21,7 @@ import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
 import NotificationToast from './components/common/NotificationToast';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt';
+import IncomingCallRouter from './components/common/IncomingCallRouter';
 import './styles/animations.css';
 
 export default function App() {
@@ -108,6 +109,7 @@ export default function App() {
     <>
       <NotificationToast />
       <PWAInstallPrompt />
+      <IncomingCallRouter userId={currentUser.id} navigate={navigate} />
       <main className={"app-shell konnet-screen konnet-screen-" + transitionDirection} key={name + "-" + (params.id || "")}>
         {name === 'home' && <Home navigate={navigate} />}
         {name === 'explore' && <Explore navigate={navigate} />}
