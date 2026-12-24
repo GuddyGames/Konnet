@@ -190,12 +190,19 @@ begin
     raise exception 'Call identity fields cannot be changed.';
   end if;
 
+  if old.status in ('ended', 'rejected', 'missed') and new.status <> old.status then
+    raise exception 'A finished call cannot be reopened.';
+  end if;
+
   if auth.uid() = old.caller_id then
     if new.answer is distinct from old.answer then
       raise exception 'Only the receiving participant can submit a call answer.';
     end if;
-    if new.status not in ('ringing', 'ended') then
-      raise exception 'Caller can only end an active call.';
+    if new.status not in ('ringing', 'ended', 'missed') then
+      raise exception 'Caller can only end or time out an active call.';
+    end if;
+    if old.status = 'accepted' and new.status not in ('accepted', 'ended') then
+      raise exception 'An accepted call can only be ended.';
     end if;
   elsif auth.uid() = old.callee_id then
     if new.offer is distinct from old.offer then
@@ -203,6 +210,9 @@ begin
     end if;
     if new.status not in ('ringing', 'accepted', 'rejected', 'ended') then
       raise exception 'Invalid call status transition.';
+    end if;
+    if old.status = 'accepted' and new.status not in ('accepted', 'ended') then
+      raise exception 'An accepted call can only be ended.';
     end if;
   else
     raise exception 'Only call participants can update a call.';
