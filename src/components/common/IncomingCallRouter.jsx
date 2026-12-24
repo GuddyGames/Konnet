@@ -6,6 +6,12 @@ export default function IncomingCallRouter({ userId, navigate }) {
   useEffect(() => {
     if (!userId) return;
     let active = true;
+    supabase.from('call_sessions').select('conversation_id')
+      .eq('callee_id', userId).eq('status', 'ringing')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+      .then(({ data, error }) => {
+        if (active && !error && data) navigate(`chat/${data.conversation_id}`);
+      });
     const channel = supabase.channel(`incoming-call-router-${userId}`)
       .on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'call_sessions',
