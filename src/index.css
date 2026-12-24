@@ -967,7 +967,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Messages keeps the reference inbox layout and follows the same theme tokens. */
 .konnet-messages-page {
   min-height:100dvh;
-  padding-bottom:calc(112px + var(--safe-bottom)) !important;
+  padding-bottom:calc(24px + var(--safe-bottom)) !important;
   background:var(--konnet-canvas) !important;
   color:var(--konnet-ink) !important;
 }
