@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { startPresenceHeartbeat } from './utils/supabasePresence';
 import { useUser } from './context/UserContext';
 
@@ -58,7 +58,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigate = (path) => {
+  const navigate = useCallback((path) => {
     const [name, ...rest] = path.split('/');
     const nextPage = { name, params: { id: rest.join('/') } };
     setTransitionDirection('forward');
@@ -66,7 +66,7 @@ export default function App() {
     window.history.pushState({ konnetPage: nextPage }, '', window.location.href);
     setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  };
+  }, [page]);
 
   const goBack = () => {
     if (history.length > 0) {
