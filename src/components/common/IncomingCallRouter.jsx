@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 
 // Routes an incoming call to its conversation even when the recipient is on another screen.
 export default function IncomingCallRouter({ userId, navigate }) {
