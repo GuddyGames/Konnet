@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { isChatMediaMessage, parseChatMediaMessage } from './chatMedia';
 
 export async function findOrCreateConversation(myId, otherId) {
   if (!myId || !otherId || myId === otherId) throw new Error('A valid recipient is required.');
@@ -41,7 +42,11 @@ export async function getUserConversations(userId) {
         bio: profile.bio || '', avatarImage: profile.avatar_url || null,
         isPrivate: Boolean(profile.is_private),
       } : null,
-      lastMessage: latest?.content || 'Start a conversation',
+      lastMessage: latest?.content
+        ? (isChatMediaMessage(latest.content)
+          ? ({ image: '📷 Photo', video: '🎬 Video', audio: '🎙 Voice note', document: '📄 Document' }[parseChatMediaMessage(latest.content)?.kind] || 'Attachment')
+          : latest.content)
+        : 'Start a conversation',
       lastTimestamp: latest?.created_at || conversation.last_message_at || conversation.created_at,
     };
   }));
