@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 
 export default function PWAInstallPrompt() {
-  const [installEvent, setInstallEvent] = useState(null);
+  const [installEvent, setInstallEvent] = useState(
+    () => window.__konnetDeferredInstallPrompt || null
+  );
   const [showIOSHelp, setShowIOSHelp] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
@@ -17,22 +19,27 @@ export default function PWAInstallPrompt() {
       return;
     }
 
-    const handleInstallAvailable = (event) => {
-      event.preventDefault();
-      setInstallEvent(event);
+    const handleInstallAvailable = () => {
+      setInstallEvent(window.__konnetDeferredInstallPrompt || null);
     };
 
     const handleInstalled = () => {
+      window.__konnetDeferredInstallPrompt = null;
       setInstallEvent(null);
       setDismissed(true);
     };
 
-    window.addEventListener('beforeinstallprompt', handleInstallAvailable);
-    window.addEventListener('appinstalled', handleInstalled);
+    window.addEventListener('konnetinstallavailable', handleInstallAvailable);
+    window.addEventListener('konnetinstalled', handleInstalled);
+
+    // The browser may have offered installation before this component mounted.
+    if (window.__konnetDeferredInstallPrompt) {
+      setInstallEvent(window.__konnetDeferredInstallPrompt);
+    }
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleInstallAvailable);
-      window.removeEventListener('appinstalled', handleInstalled);
+      window.removeEventListener('konnetinstallavailable', handleInstallAvailable);
+      window.removeEventListener('konnetinstalled', handleInstalled);
     };
   }, []);
 
@@ -44,10 +51,17 @@ export default function PWAInstallPrompt() {
 
   const install = async () => {
     if (!installEvent) return;
-    await installEvent.prompt();
-    const choice = await installEvent.userChoice;
-    setInstallEvent(null);
-    if (choice?.outcome === 'accepted') setDismissed(true);
+
+    try {
+      await installEvent.prompt();
+      const choice = await installEvent.userChoice;
+      if (choice?.outcome === 'accepted') setDismissed(true);
+    } catch (error) {
+      console.error('Konnet installation prompt failed:', error);
+    } finally {
+      window.__konnetDeferredInstallPrompt = null;
+      setInstallEvent(null);
+    }
   };
 
   if (dismissed || (!installEvent && !isIOS)) return null;
