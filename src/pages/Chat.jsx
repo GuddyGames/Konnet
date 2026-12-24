@@ -240,7 +240,8 @@ export default function Chat({ conversationId, navigate }) {
     stream.getTracks().forEach(track => pc.addTrack(track, stream));
     pc.ontrack = event => {
       const [remoteStream] = event.streams;
-      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+      if (session.call_type === 'video' && remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+      if (session.call_type === 'voice' && remoteAudioRef.current) remoteAudioRef.current.srcObject = remoteStream;
     };
     pc.onicecandidate = async event => {
       if (!event.candidate || !callRef.current?.id) return;
