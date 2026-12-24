@@ -892,3 +892,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .dark .konnet-reference-nav { background: rgba(17, 26, 45, .97) !important; border-color: var(--konnet-line) !important; }
 .dark .app-bottom-nav.konnet-reference-nav::before { background: var(--konnet-surface); }
 .dark .konnet-reference-create { border-color: var(--konnet-surface) !important; }
+
+
+/* Chat attachments, voice notes and call interface */
+.konnet-chat-call-button,.konnet-chat-attach{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border:0;border-radius:999px;background:var(--konnet-primary-soft);color:var(--konnet-primary);}
+.konnet-chat-call-button:disabled,.konnet-chat-attach:disabled{opacity:.45;}
+.konnet-chat-attach.is-recording{background:#FEE2E2;color:#DC2626;animation:konnet-record-pulse 1.2s ease-in-out infinite;}
+@keyframes konnet-record-pulse{50%{box-shadow:0 0 0 7px rgba(220,38,38,.12);}}
+.konnet-call-overlay{position:fixed;inset:0;z-index:100;background:rgba(5,10,24,.82);display:flex;align-items:center;justify-content:center;padding:20px;}
+.konnet-call-panel{width:min(100%,440px);max-height:90dvh;overflow:auto;border:1px solid var(--konnet-line);border-radius:28px;padding:22px;background:var(--konnet-surface);color:var(--konnet-ink);box-shadow:0 24px 80px rgba(0,0,0,.28);}
+.konnet-call-video-stage{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:20px;background:#050914;margin:12px 0 20px;}
+.konnet-call-remote-video{width:100%;height:100%;object-fit:cover;}
+.konnet-call-local-video{position:absolute;right:12px;bottom:12px;width:28%;max-height:34%;aspect-ratio:3/4;object-fit:cover;border:2px solid white;border-radius:14px;background:#172033;}
+.konnet-call-avatar-stage{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.konnet-call-control{min-height:44px;padding:0 17px;border-radius:999px;background:var(--konnet-primary-soft);color:var(--konnet-primary);font-weight:650;font-size:13px;}
+.konnet-call-control.is-end{background:#DC2626;color:white;}
+.konnet-call-control.is-accept{background:#16A34A;color:white;}
+.dark .konnet-chat-attach,.dark .konnet-chat-call-button{background:var(--konnet-primary-soft);color:#BFDBFE;}
+@media(prefers-reduced-motion:reduce){.konnet-chat-attach.is-recording{animation:none;}}
