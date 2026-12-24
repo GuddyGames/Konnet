@@ -1009,6 +1009,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   box-shadow:0 8px 28px rgba(17,24,39,.14) !important; backdrop-filter:blur(18px) !important;
 }
 .app-bottom-nav.konnet-reference-nav::before { display:none !important; }
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-spacer {
+  display:block !important;
+  min-width:0 !important;
+  width:100% !important;
+  height:100% !important;
+  pointer-events:none !important;
+}
 .app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
   display:flex !important; align-items:center !important; justify-content:center !important;
   min-width:0 !important; padding:0 !important; gap:0 !important;
