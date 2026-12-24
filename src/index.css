@@ -910,3 +910,126 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .konnet-call-control.is-accept{background:#16A34A;color:white;}
 .dark .konnet-chat-attach,.dark .konnet-chat-call-button{background:var(--konnet-primary-soft);color:#BFDBFE;}
 @media(prefers-reduced-motion:reduce){.konnet-chat-attach.is-recording{animation:none;}}
+
+
+/* Reference refresh: dark media-first Home, light chat inbox, floating dock. */
+.konnet-home {
+  background: #090D14 !important;
+  color: #F4F6FA !important;
+  min-height: 100dvh;
+}
+.konnet-home-header {
+  height: 76px !important;
+  padding: calc(10px + var(--safe-top)) 18px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: #090D14 !important;
+  color: #F7F8FC !important;
+}
+.konnet-home-brand { display:flex; align-items:center; gap:8px; color:#F7F8FC; font-size:12px; font-weight:800; letter-spacing:.13em; }
+.konnet-home-brand img { width:34px; height:34px; object-fit:contain; }
+.konnet-home-actions { display:flex; align-items:center; gap:9px; }
+.konnet-home-action {
+  position:relative; display:grid; place-items:center; width:43px; height:43px;
+  border:0; border-radius:50%; background:#1B2432; color:#E7ECF5;
+}
+.konnet-home-action.is-message { background:var(--konnet-primary); color:#fff; }
+.konnet-home-action i { position:absolute; right:5px; top:5px; width:8px; height:8px; border-radius:50%; background:#F04452; border:1px solid #090D14; }
+.konnet-home .konnet-discover-title { margin:3px 18px 12px; color:#F5F7FB !important; font-size:25px; }
+.konnet-home .konnet-stories { background:#090D14 !important; padding:0 0 14px !important; }
+.konnet-home .konnet-stories-track { gap:12px; padding:0 16px; }
+.konnet-home .konnet-story-item { color:#D9DFEA; }
+.konnet-home .konnet-story-ring { width:68px !important; height:68px !important; border:2px solid var(--konnet-primary); }
+.konnet-home .konnet-story-ring.add-story { background:#1B2432; color:#fff; border:2px dashed #5C6B82; }
+.konnet-home .konnet-feed { padding:0 12px 18px !important; }
+.konnet-home .konnet-post-card { background:#111821 !important; border:1px solid #202B39; border-radius:22px !important; margin-bottom:16px !important; }
+.konnet-home .konnet-post-author { color:#F4F6FA !important; }
+.konnet-home .konnet-post-card > p { color:#F4F6FA !important; }
+.konnet-home .konnet-post-media { border-radius:0 !important; }
+.konnet-home .konnet-post-overlay { color:#fff; }
+.konnet-home .konnet-post-overlay button { color:#fff !important; }
+.dark .konnet-home, .dark .konnet-home-header { background:#090D14 !important; }
+
+/* Chat inbox follows the clean, white reference independently of app theme. */
+.konnet-messages-page {
+  min-height:100dvh; padding-bottom:calc(112px + var(--safe-bottom)) !important;
+  background:#fff !important; color:#17191F !important;
+}
+.konnet-messages-header {
+  position:relative !important; top:auto !important; z-index:2;
+  padding:calc(16px + var(--safe-top)) 20px 14px !important;
+  background:#fff !important; border:0 !important;
+}
+.konnet-messages-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.konnet-messages-heading h1 { margin:0; font-size:25px; line-height:1.2; font-weight:750; letter-spacing:-.04em; color:#17191F; }
+.konnet-messages-new { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#F2F3F5; color:#17191F; }
+.konnet-messages-page .konnet-chat-search {
+  width:100%; height:44px; border:0 !important; border-radius:14px !important;
+  padding:0 14px; background:#F3F4F6 !important; color:#8A909A;
+}
+.konnet-messages-page .konnet-chat-search input { color:#17191F !important; }
+.konnet-chat-quick-contacts { padding:0 0 16px; background:#fff; }
+.konnet-chat-quick-contacts .konnet-stories { background:#fff !important; padding:2px 0 0 !important; }
+.konnet-chat-quick-contacts .konnet-stories-track { gap:14px; padding:0 20px; }
+.konnet-chat-quick-contacts .konnet-story-item { color:#272A30; }
+.konnet-chat-quick-contacts .konnet-story-ring { width:66px !important; height:66px !important; border:0 !important; background:#F0F1F3; }
+.konnet-chat-quick-contacts .konnet-story-ring.has-story { padding:2px; background:linear-gradient(135deg,#2563EB,#818CF8); }
+.konnet-chat-quick-contacts .konnet-story-ring.add-story { border:1.5px dashed #C7CBD2 !important; background:#fff !important; color:#252932; }
+.konnet-messages-list-section { padding:0 20px 24px; background:#fff; }
+.konnet-messages-list-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
+.konnet-messages-list-heading h2 { margin:0; color:#17191F; font-size:20px; font-weight:750; }
+.konnet-messages-list-heading button { padding:8px; color:#555B65; letter-spacing:2px; }
+.konnet-messages-page .konnet-conversation-list { padding:0 !important; background:#fff !important; }
+.konnet-messages-page .konnet-conversation-row {
+  min-height:88px; gap:13px; padding:14px 0 !important;
+  border-bottom:1px solid #F0F1F3 !important; color:#17191F;
+}
+.konnet-conversation-avatar { position:relative; display:block; flex:0 0 54px; }
+.konnet-messages-page .konnet-conversation-row strong { color:#191B20 !important; }
+.konnet-conversation-row time { color:#9A9FA8 !important; }
+.konnet-conversation-preview { color:#777E89 !important; }
+.konnet-unread-count { display:grid; place-items:center; flex:0 0 25px; width:25px; height:25px; border-radius:50%; background:#3185E8; color:white; font-size:12px; font-weight:700; }
+.dark .konnet-messages-page, .dark .konnet-messages-header,
+.dark .konnet-chat-quick-contacts, .dark .konnet-chat-quick-contacts .konnet-stories,
+.dark .konnet-messages-list-section, .dark .konnet-messages-page .konnet-conversation-list {
+  background:#fff !important; color:#17191F !important;
+}
+.dark .konnet-messages-page .konnet-messages-heading h1,
+.dark .konnet-messages-page .konnet-messages-list-heading h2,
+.dark .konnet-messages-page .konnet-conversation-row strong { color:#17191F !important; }
+
+/* Floating dock: compact pill, lifted centre create action. */
+.app-bottom-nav.konnet-reference-nav {
+  left:5% !important; right:5% !important; bottom:calc(10px + var(--safe-bottom)) !important;
+  width:90% !important; height:70px !important; min-height:70px !important;
+  padding:6px 9px !important; border:1px solid rgba(20,28,44,.06) !important;
+  border-radius:25px !important; background:rgba(255,255,255,.97) !important;
+  box-shadow:0 8px 28px rgba(17,24,39,.16) !important; backdrop-filter:blur(18px) !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+}
+.app-bottom-nav.konnet-reference-nav::before { display:none !important; }
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
+  justify-content:center !important; padding:0 !important; gap:0 !important;
+  color:#858B96 !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item[aria-current="page"] {
+  color:var(--konnet-primary) !important; background:transparent !important;
+}
+.konnet-reference-nav-icon { width:100% !important; height:42px !important; }
+.konnet-reference-nav-icon svg { width:25px !important; height:25px !important; stroke-width:1.8 !important; }
+.konnet-reference-nav-label { display:none !important; }
+.konnet-reference-create {
+  top:-19px !important; width:58px !important; height:58px !important;
+  border:4px solid #fff !important; background:linear-gradient(135deg,var(--konnet-primary),var(--konnet-secondary)) !important;
+  box-shadow:0 7px 18px rgba(37,99,235,.30) !important;
+}
+.konnet-home { padding-bottom:calc(94px + var(--safe-bottom)) !important; }
+.konnet-messages-page { padding-bottom:calc(112px + var(--safe-bottom)) !important; }
+.dark .app-bottom-nav.konnet-reference-nav { background:rgba(255,255,255,.97) !important; border-color:rgba(20,28,44,.06) !important; }
+.dark .app-bottom-nav.konnet-reference-nav .konnet-reference-nav-item { color:#858B96 !important; }
+.dark .app-bottom-nav.konnet-reference-nav .konnet-reference-nav-item[aria-current="page"] { color:var(--konnet-primary) !important; }
+@media(max-width:380px) {
+  .app-bottom-nav.konnet-reference-nav { height:66px !important; min-height:66px !important; }
+  .konnet-reference-create { width:54px !important; height:54px !important; top:-17px !important; }
+}
