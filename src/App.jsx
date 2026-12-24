@@ -81,18 +81,26 @@ export default function App() {
     return startPresenceHeartbeat(currentUser.id);
   }, [currentUser?.id]);
 
-  if (showSplash) return <Splash onFinish={() => setShowSplash(false)} />;
+  if (showSplash) return (
+    <>
+      <Splash onFinish={() => setShowSplash(false)} />
+      <PWAInstallPrompt />
+    </>
+  );
 
   if (authLoading) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-white dark:bg-slate-900">
-        <Loader isLoading={true} />
-      </div>
+      <>
+        <div className="min-h-[100dvh] flex items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-white dark:bg-slate-900">
+          <Loader isLoading={true} />
+        </div>
+        <PWAInstallPrompt />
+      </>
     );
   }
 
-  if (profileSetupRequired) return <UsernameOnboarding />;
-  if (!currentUser) return <Login />;
+  if (profileSetupRequired) return <><UsernameOnboarding /><PWAInstallPrompt /></>;
+  if (!currentUser) return <><Login /><PWAInstallPrompt /></>;
 
   const { name, params } = page;
 
