@@ -911,6 +911,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media(prefers-reduced-motion:reduce){.konnet-chat-attach.is-recording{animation:none;}}
 
 
+/* Keep the dock viewport-fixed while the feed scrolls.
+   Remove the transform containing block created by the screen transition. */
+.konnet-screen {
+  transform:none !important;
+  will-change:opacity !important;
+}
+.app-bottom-nav.konnet-reference-nav {
+  position:fixed !important;
+  z-index:1000 !important;
+}
 /* Reference-matched Home, Messages and floating dock.
    Layout and component positions stay unchanged; colour follows the app theme. */
 .konnet-home {
