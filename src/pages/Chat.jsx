@@ -41,6 +41,7 @@ export default function Chat({ conversationId, navigate }) {
   const pendingIceRef = useRef([]);
   const callChannelRef = useRef(null);
   const iceChannelRef = useRef(null);
+  const callTimeoutRef = useRef(null);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -208,6 +209,8 @@ export default function Chat({ conversationId, navigate }) {
     if (iceChannelRef.current) supabase.removeChannel(iceChannelRef.current);
     callChannelRef.current = null;
     iceChannelRef.current = null;
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = null;
     peerRef.current?.close();
     peerRef.current = null;
     localStreamRef.current?.getTracks().forEach(track => track.stop());
@@ -296,6 +299,13 @@ export default function Chat({ conversationId, navigate }) {
       if (insertError) throw insertError;
       callRef.current = data;
       setCall(data);
+      callTimeoutRef.current = setTimeout(async () => {
+        const activeCall = callRef.current;
+        if (activeCall?.id === data.id && activeCall.status === 'ringing') {
+          await supabase.from('call_sessions').update({ status: 'missed', ended_at: new Date().toISOString() }).eq('id', data.id);
+          cleanupCall();
+        }
+      }, 45000);
       pc.onicecandidate = async event => {
         if (!event.candidate || !data.id) return;
         const { error: iceError } = await supabase.from('call_ice_candidates').insert({ call_id: data.id, sender_id: currentUser.id, candidate: event.candidate.toJSON() });
@@ -314,6 +324,9 @@ export default function Chat({ conversationId, navigate }) {
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'call_sessions', filter: `id=eq.${data.id}` }, async payload => {
           const updated = payload.new;
           if (updated.status === 'accepted' && updated.answer && !pc.remoteDescription) {
+            if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+            callRef.current = updated;
+            setCall(updated);
             await pc.setRemoteDescription(new RTCSessionDescription(updated.answer));
             await addPendingIce(pc);
             setCallStatus('Connecting…');
@@ -354,6 +367,9 @@ export default function Chat({ conversationId, navigate }) {
       const { pc, answer } = await setupPeer(session, stream, false);
       const { error: updateError } = await supabase.from('call_sessions').update({ answer, status: 'accepted', updated_at: new Date().toISOString() }).eq('id', session.id);
       if (updateError) throw updateError;
+      const acceptedSession = { ...session, answer, status: 'accepted' };
+      callRef.current = acceptedSession;
+      setCall(acceptedSession);
       setCallStatus('Connecting…');
       const callChannel = supabase.channel(`call-session-${session.id}`)
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'call_sessions', filter: `id=eq.${session.id}` }, payload => {
