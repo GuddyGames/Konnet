@@ -293,6 +293,9 @@ export default function Chat({ conversationId, navigate }) {
         if (type === 'video' && remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
         if (type === 'voice' && remoteAudioRef.current) remoteAudioRef.current.srcObject = remoteStream;
       };
+      pc.onicecandidate = event => {
+        if (event.candidate) localIceQueueRef.current.push(event.candidate.toJSON());
+      };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       const { data, error: insertError } = await supabase.from('call_sessions').insert({ ...sessionBase, offer: pc.localDescription.toJSON() }).select('*').single();
