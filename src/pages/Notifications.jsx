@@ -81,15 +81,15 @@ export default function Notifications({ navigate }) {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900">
-      <div className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700 px-4 py-3 flex items-center gap-3">
+    <div className="min-h-screen bg-white dark:bg-black">
+      <div className="sticky top-0 z-30 bg-white dark:bg-black border-b border-gray-200 dark:border-white/10 px-4 py-3 flex items-center gap-3">
         <button onClick={() => navigate('home')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-gray-800 dark:text-gray-200" strokeWidth="2">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </button>
         <h2 className="font-bold font-poppins text-gray-900 dark:text-white">Notifications</h2>
-        <button type="button" onClick={enablePush} className="ml-auto rounded-full bg-blue-600 px-3 py-2 text-xs font-semibold text-white">{pushPermission === 'granted' ? 'Alerts enabled' : pushPermission === 'denied' ? 'Alerts blocked' : 'Enable alerts'}</button>
+        <button type="button" onClick={enablePush} className="ml-auto rounded-full bg-orange-500 px-3 py-2 text-xs font-semibold text-white">{pushPermission === 'granted' ? 'Alerts enabled' : pushPermission === 'denied' ? 'Alerts blocked' : 'Enable alerts'}</button>
       </div>
 
       {loading ? (
@@ -99,7 +99,7 @@ export default function Notifications({ navigate }) {
           <p className="text-gray-500 font-semibold">No notifications yet</p>
         </div>
       ) : (
-        <div className="divide-y divide-gray-100 dark:divide-slate-800">
+        <div className="divide-y divide-gray-100 dark:divide-white/10">
           {notifs.map(notif => {
             const from = fromUsers[notif.actor_id];
             if (!from) return null;
@@ -107,7 +107,7 @@ export default function Notifications({ navigate }) {
               <div
                 key={notif.id}
                 className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
-                  !notif.read_at ? 'bg-blue-50 dark:bg-blue-900/10' : 'hover:bg-gray-50 dark:hover:bg-slate-800'
+                  !notif.read_at ? 'bg-orange-50 dark:bg-orange-500/10' : 'hover:bg-gray-50 dark:hover:bg-white/5'
                 }`}
                 onClick={() => handleClick(notif, from)}
               >
@@ -121,7 +121,7 @@ export default function Notifications({ navigate }) {
                   </p>
                   <p className="text-xs text-gray-400 mt-0.5">{formatTime(new Date(notif.created_at).getTime())}</p>
                 </div>
-                {!notif.read_at && <div className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0" />}
+                {!notif.read_at && <div className="w-2 h-2 rounded-full bg-orange-500 flex-shrink-0" />}
               </div>
             );
           })}
