@@ -20,7 +20,7 @@ import Settings from './pages/Settings';
 import SavedPosts from './pages/SavedPosts';
 import NotificationPreferences from './pages/NotificationPreferences';
 import LanguageRegion from './pages/LanguageRegion';
-import LanguageRegion from './pages/LanguageRegion';
+
 import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
 import NotificationToast from './components/common/NotificationToast';
