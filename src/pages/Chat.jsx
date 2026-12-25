@@ -3,6 +3,7 @@ import { useUser } from '../context/UserContext';
 import { getConversation, sendSupabaseMessage, markConversationRead, subscribeToConversation } from '../utils/supabaseMessages';
 import { getChatMediaKind, isChatMediaMessage, parseChatMediaMessage, uploadChatMedia, getChatMediaSignedUrl } from '../utils/chatMedia';
 import { supabase } from '../lib/supabase';
+import { addNotification } from '../utils/supabaseNotifications';
 import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
@@ -205,6 +206,14 @@ export default function Chat({ conversationId, navigate }) {
     try {
       const sent = await sendSupabaseMessage(conversationId, currentUser.id, content);
       setMessages(previous => previous.some(message => message.id === sent.id) ? previous : [...previous, sent]);
+      if (other?.id) {
+        try { await addNotification(other.id, currentUser.id, 'message'); }
+        catch (notificationError) { console.error('Could not create attachment notification:', notificationError); }
+      }
+      if (other?.id) {
+        try { await addNotification(other.id, currentUser.id, 'message'); }
+        catch (notificationError) { console.error('Could not create message notification:', notificationError); }
+      }
     } catch (err) {
       console.error('Failed to send Supabase message:', err); setInput(content); setError('Message was not sent. Please try again.');
     } finally { setSending(false); }
