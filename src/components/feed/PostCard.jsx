@@ -46,6 +46,12 @@ export default function PostCard({ post, navigate, onUpdate }) {
           if (active) { setLiked(state.liked); setLikeCount(state.count); }
         } catch (error) { console.error('Could not refresh likes:', error); }
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'post_comments', filter: 'post_id=eq.' + post.id }, async () => {
+        try {
+          const loadedComments = await getPostComments(post.id);
+          if (active) setComments(loadedComments);
+        } catch (error) { console.error('Could not refresh comments:', error); }
+      })
       .subscribe();
     return () => { active = false; supabase.removeChannel(channel); };
   }, [post.id, currentUser?.id]);
