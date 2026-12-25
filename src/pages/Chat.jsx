@@ -63,6 +63,7 @@ export default function Chat({ conversationId, navigate }) {
   const { currentUser } = useUser();
   const [messages, setMessages] = useState([]);
   const [other, setOther] = useState(null);
+  const [showChatMenu, setShowChatMenu] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -517,9 +518,16 @@ export default function Chat({ conversationId, navigate }) {
           <span className="konnet-chat-avatar"><Avatar user={other} size={52}/><PresenceDot userId={other.id}/></span>
           <span className="konnet-chat-identity-copy"><strong>{other.name}</strong><small>On Konnet</small></span>
         </button>}
-        {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="konnet-chat-profile-button">Profile</button>}
-        <button type="button" onClick={() => startCall('voice')} className="konnet-chat-call-button" aria-label="Start voice call" title="Voice call">{icon(<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.8L7.7 9.5a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.8-.6l2.7.5a2 2 0 0 1 1.5 1.8Z"/>)}</button>
-        <button type="button" onClick={() => startCall('video')} className="konnet-chat-call-button" aria-label="Start video call" title="Video call">{icon(<><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></>)}</button>
+        <div className="konnet-chat-menu-wrap">
+          <button type="button" className="konnet-chat-menu-trigger" aria-label="Chat options" aria-haspopup="menu" aria-expanded={showChatMenu} onClick={() => setShowChatMenu(value => !value)}>
+            {icon(<><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></>)}
+          </button>
+          {showChatMenu && <div className="konnet-chat-menu" role="menu">
+            <button type="button" role="menuitem" onClick={() => { setShowChatMenu(false); navigate(`profile/${other?.username}`); }}>Profile</button>
+            <button type="button" role="menuitem" onClick={() => { setShowChatMenu(false); startCall('voice'); }}>Audio call</button>
+            <button type="button" role="menuitem" onClick={() => { setShowChatMenu(false); startCall('video'); }}>Video call</button>
+          </div>}
+        </div>
       </header>
 
       <section ref={threadRef} onScroll={handleThreadScroll} className="konnet-chat-thread flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-5 scrollbar-hide" aria-label="Messages" style={{ WebkitOverflowScrolling: 'touch', overflowAnchor: 'auto' }}>
