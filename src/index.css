@@ -1261,3 +1261,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .konnet-chat-profile-button { padding:9px 11px; font-size:12px; }
   .konnet-chat-call-button { flex-basis:38px; width:38px; height:38px; }
 }
+
+
+.konnet-chat-menu-wrap { position:relative; flex:0 0 auto; }
+.konnet-chat-menu-trigger { display:grid; place-items:center; width:42px; height:42px; border:0; border-radius:50%; background:#292321; color:#fff; }
+.konnet-chat-menu-trigger svg { width:22px; height:22px; stroke:currentColor; fill:currentColor; }
+.konnet-chat-menu { position:absolute; z-index:80; top:calc(100% + 9px); right:0; width:176px; padding:6px; border:1px solid #eee5de; border-radius:16px; background:#fff; box-shadow:0 12px 34px rgba(0,0,0,.2); }
+.dark .konnet-chat-menu { background:#1a1a1a; border-color:#37302c; }
+.konnet-chat-menu button { display:flex; align-items:center; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:transparent; color:#292524; text-align:left; font-size:14px; font-weight:600; }
+.dark .konnet-chat-menu button { color:#f5f5f5; }
+.konnet-chat-menu button:active { background:#fff1e6; }
+.dark .konnet-chat-menu button:active { background:#30231c; }
