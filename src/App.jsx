@@ -131,7 +131,6 @@ export default function App() {
         {name === 'saved-posts' && <SavedPosts navigate={navigate} goBack={goBack} />}
         {name === 'notification-preferences' && <NotificationPreferences navigate={navigate} goBack={goBack} />}
         {name === 'language-region' && <LanguageRegion navigate={navigate} goBack={goBack} />}
-        {name === 'language-region' && <LanguageRegion navigate={navigate} goBack={goBack} />}
       </main>
     </>
   );
