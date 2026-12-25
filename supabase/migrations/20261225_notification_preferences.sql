@@ -25,3 +25,7 @@ create policy "Users can update their notification preferences"
   on public.notification_preferences for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+
+-- Allow signed-in users to access their own rows through the RLS policies above.
+grant select, insert, update on table public.notification_preferences to authenticated;
