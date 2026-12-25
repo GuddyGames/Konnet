@@ -15,12 +15,28 @@ export default function NotificationPreferences({ navigate, goBack }) {
   const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'));
   const [saving, setSaving] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const loadPreferences = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const value = await getNotificationPreferences(currentUser.id);
+      setPreferences(value);
+    } catch (err) {
+      console.error('Could not load notification preferences:', err);
+      setError(`${err.message || 'Unknown Supabase error'}${err.code ? ` (code: ${err.code})` : ''}`);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
     getNotificationPreferences(currentUser.id)
-      .then((value) => { if (active) setPreferences(value); })
-      .catch((err) => { console.error('Could not load notification preferences:', err); if (active) setError('Could not load your preferences. Please try again.'); });
+      .then((value) => { if (active) { setPreferences(value); setError(''); } })
+      .catch((err) => { console.error('Could not load notification preferences:', err); if (active) setError(`${err.message || 'Unknown Supabase error'}${err.code ? ` (code: ${err.code})` : ''}`); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [currentUser.id]);
 
@@ -66,7 +82,7 @@ export default function NotificationPreferences({ navigate, goBack }) {
                 </button>
               </div>
             ))}
-            {!preferences && !error && <p className="px-4 py-5 text-sm text-slate-500">Loading preferences…</p>}
+            {loading && !preferences && <p className="px-4 py-5 text-sm text-slate-500">Loading preferences…</p>}
           </div>
         </section>
 
@@ -81,7 +97,7 @@ export default function NotificationPreferences({ navigate, goBack }) {
           </div>
           <p className="mt-2 px-1 text-xs leading-5 text-slate-400">Device permission alone does not enable background push delivery. That requires push-service setup.</p>
         </section>
-        {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
+        {error && <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-300"><p>Could not load your preferences: {error}</p><button type="button" onClick={loadPreferences} disabled={loading} className="mt-3 rounded-full bg-[#F97316] px-4 py-2 font-semibold text-white disabled:opacity-60">{loading ? 'Retrying…' : 'Try again'}</button></div>}
       </div>
     </div>
   );
