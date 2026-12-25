@@ -20,8 +20,10 @@ const MIME_GROUPS = {
   ],
 };
 
+export const normalizeChatMimeType = (type = '') => String(type).split(';')[0].trim().toLowerCase();
+
 export const getChatMediaKind = (file) => {
-  const type = file?.type || '';
+  const type = normalizeChatMimeType(file?.type || '');
   if (MIME_GROUPS.image.includes(type)) return 'image';
   if (MIME_GROUPS.video.includes(type)) return 'video';
   if (MIME_GROUPS.audio.includes(type)) return 'audio';
@@ -44,6 +46,7 @@ export const parseChatMediaMessage = (content) => {
 export async function uploadChatMedia({ conversationId, userId, file, kind, duration = null }) {
   if (!conversationId || !userId || !file) throw new Error('Missing chat attachment details.');
   const mediaKind = kind || getChatMediaKind(file);
+  const mimeType = normalizeChatMimeType(file.type || '');
   if (!mediaKind || !Object.hasOwn(MIME_GROUPS, mediaKind)) {
     throw new Error('This file type is not supported in chat.');
   }
@@ -53,7 +56,7 @@ export async function uploadChatMedia({ conversationId, userId, file, kind, dura
     (mediaKind === 'audio' ? 'webm' : 'bin');
   const storagePath = `${conversationId}/${userId}/${crypto.randomUUID()}.${extension}`;
   const { error: uploadError } = await supabase.storage.from('message-media').upload(storagePath, file, {
-    contentType: file.type || 'application/octet-stream',
+    contentType: mimeType || 'application/octet-stream',
     upsert: false,
   });
   if (uploadError) throw uploadError;
@@ -62,7 +65,7 @@ export async function uploadChatMedia({ conversationId, userId, file, kind, dura
     kind: mediaKind,
     storagePath,
     fileName: file.name || (mediaKind === 'audio' ? 'Voice note' : 'Attachment'),
-    mimeType: file.type || 'application/octet-stream',
+    mimeType: mimeType || 'application/octet-stream',
     size: file.size,
     duration,
   };
