@@ -1053,3 +1053,64 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .app-bottom-nav.konnet-reference-nav { height:66px !important; min-height:66px !important; }
   .konnet-reference-create { width:54px !important; height:54px !important; top:50% !important; transform:translate(-50%,-50%) !important; }
 }
+
+
+/* Messages inbox reference: compact header, contact strip, clean chat list and fixed New Chat footer. */
+.konnet-messages-page { padding-bottom:calc(94px + var(--safe-bottom)) !important; }
+.konnet-messages-header { padding:calc(20px + var(--safe-top)) 20px 14px !important; }
+.konnet-messages-heading { margin-bottom:20px !important; }
+.konnet-messages-heading h1 { font-size:23px !important; font-weight:700 !important; letter-spacing:-.035em !important; }
+.konnet-messages-search-toggle {
+  display:grid !important; place-items:center !important; width:42px !important; height:42px !important;
+  border:0 !important; background:transparent !important; color:var(--konnet-ink) !important;
+}
+.konnet-messages-page .konnet-chat-search { margin-top:2px; }
+.konnet-chat-quick-contacts { padding:0 0 20px !important; }
+.konnet-messages-list-section { padding:0 20px 24px !important; }
+.konnet-messages-list-heading { margin-bottom:12px !important; }
+.konnet-messages-list-heading h2 { font-size:20px !important; }
+.konnet-messages-page .konnet-conversation-row { min-height:86px !important; padding:12px 0 !important; border-bottom:0 !important; }
+.konnet-messages-page .konnet-conversation-row strong { font-size:14px !important; font-weight:650 !important; }
+.konnet-messages-page .konnet-conversation-row time { font-size:11px !important; }
+.konnet-messages-page .konnet-conversation-preview { font-size:12px !important; }
+.konnet-messages-bottom-bar {
+  position:fixed !important; z-index:900 !important; left:0 !important; right:0 !important;
+  bottom:0 !important; height:calc(76px + var(--safe-bottom)) !important;
+  padding:8px 26px calc(8px + var(--safe-bottom)) !important;
+  display:grid !important; grid-template-columns:48px minmax(150px,1fr) 48px !important;
+  align-items:center !important; justify-items:center !important; gap:16px !important;
+  background:color-mix(in srgb,var(--konnet-canvas) 88%,transparent) !important;
+  backdrop-filter:blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%) !important;
+  border-top:1px solid color-mix(in srgb,var(--konnet-line) 65%,transparent) !important;
+}
+.konnet-messages-bottom-icon {
+  display:grid !important; place-items:center !important; width:44px !important; height:44px !important;
+  border:0 !important; background:transparent !important; color:var(--konnet-muted) !important;
+}
+.konnet-messages-bottom-icon svg { width:24px !important; height:24px !important; }
+.konnet-messages-new-chat {
+  width:min(100%,196px) !important; height:46px !important; border:0 !important; border-radius:999px !important;
+  background:#171717 !important; color:#fff !important; font-size:14px !important; font-weight:600 !important;
+}
+.dark .konnet-messages-bottom-bar {
+  background:rgba(8,8,8,.88) !important; border-color:var(--konnet-line) !important;
+}
+.dark .konnet-messages-new-chat { background:#F97316 !important; color:#fff !important; }
+
+/* Home floating dock stays pinned above the feed with a translucent glass surface. */
+.app-bottom-nav.konnet-reference-nav {
+  background:rgba(255,255,255,.78) !important;
+  backdrop-filter:blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%) !important;
+  box-shadow:0 8px 30px rgba(28,25,23,.12) !important;
+  border:1px solid rgba(255,255,255,.72) !important;
+}
+.dark .app-bottom-nav.konnet-reference-nav {
+  background:rgba(8,8,8,.76) !important;
+  backdrop-filter:blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(155%) !important;
+  border:1px solid rgba(255,255,255,.09) !important;
+  box-shadow:0 8px 30px rgba(0,0,0,.32) !important;
+}
+.konnet-home { padding-bottom:calc(112px + var(--safe-bottom)) !important; }
