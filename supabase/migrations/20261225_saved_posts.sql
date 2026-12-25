@@ -6,6 +6,9 @@ create table if not exists public.saved_posts (
   unique (user_id, post_id)
 );
 
+alter table public.saved_posts
+  add column if not exists created_at timestamptz not null default now();
+
 alter table public.saved_posts enable row level security;
 
 drop policy if exists "Users can view their saved posts" on public.saved_posts;
