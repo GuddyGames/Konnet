@@ -4,6 +4,7 @@ import { formatTime, getGradient, genId } from '../../utils/helpers';
 import { toggleLikePost, addCommentToPost } from '../../utils/firestorePosts';
 import { addNotification } from '../../utils/firestoreNotifications';
 import Avatar from '../common/Avatar';
+import { getSavedPostIds, savePost, unsavePost } from '../../utils/supabaseSavedPosts';
 
 const Icon = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{children}</svg>;
 
@@ -18,6 +19,7 @@ export default function PostCard({ post, navigate, onUpdate }) {
   const [comments, setComments] = useState(post.comments || []);
   const [commentAuthors, setCommentAuthors] = useState({});
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const lastTap = useRef(0);
 
   useEffect(() => {
@@ -25,6 +27,12 @@ export default function PostCard({ post, navigate, onUpdate }) {
     getUserById(post.authorId).then(u => { if (active) setAuthor(u); });
     return () => { active = false; };
   }, [post.authorId]);
+
+  useEffect(() => {
+    let active = true;
+    getSavedPostIds(currentUser.id).then(ids => { if (active) setSaved(ids.has(post.id)); }).catch(err => console.error('Could not load saved state:', err));
+    return () => { active = false; };
+  }, [post.id, currentUser?.id]);
 
   useEffect(() => {
     let active = true;
@@ -76,6 +84,17 @@ export default function PostCard({ post, navigate, onUpdate }) {
     }
   };
 
+  const toggleSaved = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (saved) await unsavePost(currentUser.id, post.id);
+      else await savePost(currentUser.id, post.id);
+      setSaved(!saved);
+    } catch (err) { console.error('Could not update saved post:', err); }
+    finally { setSaving(false); }
+  };
+
   const handleShare = async () => {
     const url = `${window.location.origin}?post=${post.id}`;
     try {
@@ -109,6 +128,9 @@ export default function PostCard({ post, navigate, onUpdate }) {
         {post.caption && <p className="konnet-post-caption">{post.caption}</p>}
         {post.video && <button type="button" onClick={event => { event.stopPropagation(); navigate(`reels/${post.id}`); }} className="absolute left-4 top-4 z-20 rounded-full bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-sm">▶ Watch in Reels</button>}
         <div className="konnet-post-overlay">
+          <button type="button" onClick={event => { event.stopPropagation(); toggleSaved(); }} aria-label={saved ? 'Remove saved post' : 'Save post'}>
+            <Icon><path fill={saved ? 'currentColor' : 'none'} d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z"/></Icon><span>{saved ? 'Saved' : 'Save'}</span>
+          </button>
           <button type="button" onClick={event => { event.stopPropagation(); toggleLike(); }} aria-label={liked ? 'Unlike post' : 'Like post'}>
             <Icon><path fill={liked ? 'currentColor' : 'none'} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></Icon><span>{likeCount}</span>
           </button>
