@@ -2,7 +2,7 @@ import { useUser } from '../context/UserContext';
 
 const sections = [
   { title: 'Your account', items: [{ icon: '✎', label: 'Edit profile', detail: 'Name, photo and bio', route: 'edit-profile' }, { icon: '⇄', label: 'Switch account', detail: 'Add or change an account', coming: true }, { icon: '🔒', label: 'Privacy and security', detail: 'Private account, blocked users and controls', coming: true }] },
-  { title: 'Preferences', items: [{ icon: '◐', label: 'Appearance', detail: 'Choose light or dark theme', theme: true }, { icon: '♧', label: 'Notifications', detail: 'Manage alerts and activity', coming: true }, { icon: '◎', label: 'Language and region', detail: 'App language and regional preferences', coming: true }] },
+  { title: 'Preferences', items: [{ icon: '◐', label: 'Appearance', detail: 'Choose light or dark theme', theme: true }, { icon: '♧', label: 'Notifications', detail: 'Manage alerts and activity', route: 'notification-preferences' }, { icon: '◎', label: 'Language and region', detail: 'App language and regional preferences', coming: true }] },
   { title: 'Your activity', items: [{ icon: '▣', label: 'Saved posts', detail: 'Posts you have bookmarked', route: 'saved-posts' }, { icon: '◷', label: 'Archive', detail: 'Stories and posts you have archived', coming: true }, { icon: '⌕', label: 'Your activity', detail: 'Likes, comments and interactions', coming: true }] },
   { title: 'Support', items: [{ icon: '?', label: 'Help centre', detail: 'Get help using Konnet', coming: true }, { icon: '♧', label: 'Community guidelines', detail: 'How we keep Konnet welcoming', coming: true }, { icon: 'ⓘ', label: 'About Konnet', detail: 'Version and legal information', coming: true }] },
 ];
