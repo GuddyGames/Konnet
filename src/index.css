@@ -359,7 +359,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   padding: 10px 18px 8px;
   background: #fff;
 }
-.dark .konnet-profile-tabs { background: #0B1020; }
+.dark .konnet-profile-tabs { background: #000000; }
 .konnet-profile-tabs button {
   position: relative;
   min-height: 42px;
@@ -399,9 +399,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .gradient-bg { background: linear-gradient(110deg, #315DB4 0%, #4D70C8 58%, #7A86D2 100%); }
 .gradient-text { background-image: linear-gradient(100deg, #315DB4, #6C79D0); }
 .konnet-reference-nav { background: linear-gradient(110deg, #315DB4 0%, #526FC5 55%, #8A8ED5 100%); }
-.konnet-profile-topbar { background: linear-gradient(155deg, #315DB4 0%, #172B62 100%); }
-.konnet-profile-hero { background: linear-gradient(155deg, #315DB4 0%, #243A78 72%, #172B62 100%); }
-.konnet-profile-tabs button.active::after { background: #456BC0; }
+.konnet-profile-topbar { background: linear-gradient(145deg, var(--konnet-primary), var(--konnet-secondary)); }
+.konnet-profile-hero { background: linear-gradient(145deg, var(--konnet-primary), var(--konnet-secondary)); }
+.konnet-profile-tabs button.active::after { background: var(--konnet-primary); }
 
 .konnet-messages-page, .konnet-chat-page { background: #F7F8FC; color: #18233C; }
 .dark .konnet-messages-page, .dark .konnet-chat-page { background: #0D1425; color: #EEF2FF; }
