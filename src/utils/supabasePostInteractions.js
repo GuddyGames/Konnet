@@ -19,7 +19,7 @@ export const toggleSupabasePostLike = async (postId, userId, currentlyLiked) => 
 };
 
 export const getPostComments = async (postId) => {
-  const { data, error } = await supabase.from('comments')
+  const { data, error } = await supabase.from('post_comments')
     .select('id, post_id, author_id, content, created_at')
     .eq('post_id', postId)
     .order('created_at', { ascending: true });
@@ -33,7 +33,7 @@ export const getPostComments = async (postId) => {
 };
 
 export const createSupabasePostComment = async (postId, authorId, content) => {
-  const { data, error } = await supabase.from('comments')
+  const { data, error } = await supabase.from('post_comments')
     .insert({ post_id: postId, author_id: authorId, content })
     .select('id, post_id, author_id, content, created_at')
     .single();
