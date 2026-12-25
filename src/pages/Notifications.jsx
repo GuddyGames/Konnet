@@ -3,6 +3,7 @@ import { useUser } from '../context/UserContext';
 import { getUserNotifications, markAllNotificationsRead } from '../utils/supabaseNotifications';
 import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
+import { supabase } from '../lib/supabase';
 
 export default function Notifications({ navigate }) {
   const { currentUser, getUserById } = useUser();
@@ -10,6 +11,27 @@ export default function Notifications({ navigate }) {
   const [fromUsers, setFromUsers] = useState({});
   const [loading, setLoading] = useState(true);
   const [pushPermission, setPushPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'));
+
+  useEffect(() => {
+    if (!currentUser?.id) return undefined;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const all = await getUserNotifications(currentUser.id);
+        if (!active) return;
+        setNotifs(all);
+        const ids = [...new Set(all.map(item => item.actor_id).filter(Boolean))];
+        const entries = await Promise.all(ids.map(async id => [id, await getUserById(id)]));
+        if (active) setFromUsers(previous => ({ ...previous, ...Object.fromEntries(entries) }));
+      } catch (error) {
+        console.error('Could not refresh notifications:', error);
+      }
+    };
+    const channel = supabase.channel('konnet-notification-page-' + currentUser.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: 'recipient_id=eq.' + currentUser.id }, refresh)
+      .subscribe();
+    return () => { active = false; supabase.removeChannel(channel); };
+  }, [currentUser?.id]);
 
   const enablePush = async () => {
     if (!('Notification' in window)) { setPushPermission('unsupported'); return; }
