@@ -12,6 +12,7 @@ export default function Messages({ navigate }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -40,14 +41,14 @@ export default function Messages({ navigate }) {
       <header className="konnet-messages-header">
         <div className="konnet-messages-heading">
           <h1>Messages</h1>
-          <button type="button" onClick={() => navigate('explore')} aria-label="Start a new chat" className="konnet-messages-new">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 5v14M5 12h14"/></svg>
+          <button type="button" onClick={() => setSearchOpen(value => !value)} aria-label="Search chats" className="konnet-messages-search-toggle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 4.3 4.3"/></svg>
           </button>
         </div>
-        <label className="konnet-chat-search flex items-center gap-2">
+        {searchOpen && <label className="konnet-chat-search flex items-center gap-2">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 4.3 4.3"/></svg>
-          <input aria-label="Search conversations" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search conversations" />
-        </label>
+          <input autoFocus aria-label="Search conversations" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search conversations" />
+        </label>}
       </header>
 
       <section className="konnet-chat-quick-contacts" aria-label="Stories and active contacts">
@@ -75,6 +76,15 @@ export default function Messages({ navigate }) {
             ))}
           </div>}
       </section>
+      <footer className="konnet-messages-bottom-bar">
+        <button type="button" aria-label="Home" onClick={() => navigate('home')} className="konnet-messages-bottom-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        </button>
+        <button type="button" onClick={() => navigate('explore')} className="konnet-messages-new-chat">+ New Chat</button>
+        <button type="button" aria-label="Profile" onClick={() => navigate(`profile/${currentUser?.username}`)} className="konnet-messages-bottom-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+        </button>
+      </footer>
     </main>
   );
 }
