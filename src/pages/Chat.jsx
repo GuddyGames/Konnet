@@ -513,7 +513,10 @@ export default function Chat({ conversationId, navigate }) {
     <main className="konnet-chat-page relative flex h-[100dvh] min-h-0 flex-col overflow-hidden">
       <header className="konnet-chat-header shrink-0">
         <button type="button" onClick={() => navigate('messages')} aria-label="Back to chats" className="konnet-chat-back">{icon(<path d="m15 18-6-6 6-6"/>)}</button>
-        {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left"><span className="relative"><Avatar user={other} size={44}/><PresenceDot userId={other.id}/></span><span className="min-w-0"><strong className="block truncate text-[15px] font-semibold text-slate-900 dark:text-white">{other.name}</strong><small className="text-xs text-slate-400">On Konnet</small></span></button>}
+        {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="konnet-chat-identity">
+          <span className="konnet-chat-avatar"><Avatar user={other} size={52}/><PresenceDot userId={other.id}/></span>
+          <span className="konnet-chat-identity-copy"><strong>{other.name}</strong><small>On Konnet</small></span>
+        </button>}
         {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="konnet-chat-profile-button">Profile</button>}
         <button type="button" onClick={() => startCall('voice')} className="konnet-chat-call-button" aria-label="Start voice call" title="Voice call">{icon(<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.8L7.7 9.5a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.8-.6l2.7.5a2 2 0 0 1 1.5 1.8Z"/>)}</button>
         <button type="button" onClick={() => startCall('video')} className="konnet-chat-call-button" aria-label="Start video call" title="Video call">{icon(<><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></>)}</button>
