@@ -1114,3 +1114,101 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   box-shadow:0 8px 30px rgba(0,0,0,.32) !important;
 }
 .konnet-home { padding-bottom:calc(112px + var(--safe-bottom)) !important; }
+
+
+/* Final positioning pass: fixed glass dock on Home; compact New Chat control on Messages. */
+.konnet-screen,
+.konnet-screen-forward,
+.konnet-screen-back {
+  transform:none !important;
+  animation:none !important;
+  will-change:auto !important;
+}
+.konnet-home {
+  position:relative !important;
+  min-height:100dvh !important;
+  padding-bottom:calc(112px + var(--safe-bottom)) !important;
+}
+.app-bottom-nav.konnet-reference-nav {
+  position:fixed !important;
+  left:5% !important;
+  right:5% !important;
+  bottom:calc(14px + var(--safe-bottom)) !important;
+  top:auto !important;
+  width:90% !important;
+  height:70px !important;
+  min-height:70px !important;
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  align-items:center !important;
+  border-radius:26px !important;
+  background:rgba(255,255,255,.76) !important;
+  border:1px solid rgba(255,255,255,.82) !important;
+  box-shadow:0 10px 32px rgba(28,25,23,.13) !important;
+  backdrop-filter:blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(170%) !important;
+  z-index:1000 !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
+  position:relative !important;
+  height:100% !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-spacer { height:100% !important; }
+.konnet-reference-create {
+  top:50% !important;
+  left:50% !important;
+  transform:translate(-50%,-50%) !important;
+  width:58px !important;
+  height:58px !important;
+}
+.dark .app-bottom-nav.konnet-reference-nav {
+  background:rgba(10,10,10,.76) !important;
+  border-color:rgba(255,255,255,.10) !important;
+  box-shadow:0 10px 32px rgba(0,0,0,.38) !important;
+}
+
+/* Match the Messages reference: a floating black New Chat pill, not a full-width tab bar. */
+.konnet-messages-bottom-bar {
+  position:fixed !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:calc(14px + var(--safe-bottom)) !important;
+  transform:translateX(-50%) !important;
+  width:min(88%,360px) !important;
+  height:58px !important;
+  padding:4px 8px !important;
+  display:grid !important;
+  grid-template-columns:44px minmax(0,196px) 44px !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:10px !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+.konnet-messages-bottom-icon {
+  width:42px !important;
+  height:42px !important;
+  color:var(--konnet-muted) !important;
+}
+.konnet-messages-new-chat {
+  width:100% !important;
+  max-width:196px !important;
+  height:46px !important;
+  border-radius:999px !important;
+  background:#171717 !important;
+  color:#fff !important;
+  font-size:14px !important;
+  font-weight:600 !important;
+}
+.dark .konnet-messages-new-chat { background:#F97316 !important; color:#fff !important; }
+.dark .konnet-messages-bottom-icon { color:#A8A29E !important; }
+@media(max-width:380px) {
+  .app-bottom-nav.konnet-reference-nav { height:66px !important; min-height:66px !important; }
+  .konnet-reference-create { width:54px !important; height:54px !important; }
+}
