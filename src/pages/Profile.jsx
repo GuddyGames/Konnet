@@ -61,9 +61,9 @@ export default function Profile({ username, navigate }) {
   useEffect(() => { load(); }, [load]);
   const isMe = currentUser?.id === user?.id;
 
-  if (loading) return <div className="min-h-[100dvh] bg-white dark:bg-slate-950"><div className="h-16 bg-gradient-to-r from-[#315DB4] to-[#172B62]" /><div className="mx-auto flex max-w-md flex-col items-center px-6 pt-8"><div className="h-24 w-24 rounded-full bg-slate-100 dark:bg-slate-800" /><div className="mt-5 h-5 w-36 rounded-full bg-slate-100 dark:bg-slate-800" /><div className="mt-3 h-3 w-24 rounded-full bg-slate-100 dark:bg-slate-800" /><p className="mt-6 text-xs text-slate-400">Loading profile…</p></div></div>;
-  if (loadError) return <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-white px-6 text-center dark:bg-slate-950"><p className="text-sm text-slate-500">{loadError}</p><button type="button" onClick={load} className="rounded-xl bg-[#315DB4] px-5 py-3 text-sm font-semibold text-white">Try again</button></div>;
-  if (!user) return <div className="flex min-h-screen items-center justify-center bg-white dark:bg-slate-900"><p className="text-gray-500">User not found</p></div>;
+  if (loading) return <div className="min-h-[100dvh] bg-white dark:bg-black"><div className="h-16 bg-gradient-to-r from-orange-500 to-orange-600" /><div className="mx-auto flex max-w-md flex-col items-center px-6 pt-8"><div className="h-24 w-24 rounded-full bg-gray-100 dark:bg-white/10" /><div className="mt-5 h-5 w-36 rounded-full bg-gray-100 dark:bg-white/10" /><div className="mt-3 h-3 w-24 rounded-full bg-gray-100 dark:bg-white/10" /><p className="mt-6 text-xs text-slate-400">Loading profile…</p></div></div>;
+  if (loadError) return <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-white px-6 text-center dark:bg-black"><p className="text-sm text-slate-500">{loadError}</p><button type="button" onClick={load} className="rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white">Try again</button></div>;
+  if (!user) return <div className="flex min-h-screen items-center justify-center bg-white dark:bg-black"><p className="text-gray-500">User not found</p></div>;
 
   return (
     <div className="app-page-with-nav konnet-profile-page min-h-[100dvh] bg-white dark:bg-slate-950">
