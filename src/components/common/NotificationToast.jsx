@@ -72,7 +72,7 @@ export default function NotificationToast() {
   return (
     <div aria-live="polite" aria-atomic="false" className="fixed left-1/2 top-[calc(env(safe-area-inset-top)+12px)] z-[120] flex w-[min(92vw,390px)] -translate-x-1/2 flex-col gap-2">
       {toasts.map(toast => (
-        <div key={toast.id} role="status" className="rounded-2xl border border-white/15 bg-[#172B62]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-xl animate-fadeSlideIn">
+        <div key={toast.id} role="status" className="rounded-2xl border border-white/15 bg-[#F04438]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-xl animate-fadeSlideIn">
           <span className="mr-2">🔔</span>{toast.text}
         </div>
       ))}
