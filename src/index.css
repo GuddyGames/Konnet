@@ -1212,3 +1212,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .app-bottom-nav.konnet-reference-nav { height:66px !important; min-height:66px !important; }
   .konnet-reference-create { width:54px !important; height:54px !important; }
 }
+
+
+/* Voice-note bubble styled to match the supplied reference. */
+.konnet-voice-note {
+  display:flex; align-items:center; gap:12px; width:min(100%,330px); min-width:245px;
+  min-height:66px; padding:10px 12px; border-radius:999px;
+}
+.konnet-voice-note.is-sent { background:rgba(255,255,255,.13); color:#fff; }
+.konnet-voice-note.is-received { background:rgba(0,0,0,.055); color:#292524; }
+.dark .konnet-voice-note.is-received { background:rgba(255,255,255,.09); color:#fff; }
+.konnet-voice-play {
+  display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px;
+  border:0; border-radius:50%; background:#F97316; color:white;
+}
+.konnet-voice-play svg { width:22px; height:22px; }
+.konnet-voice-wave { display:flex; align-items:center; justify-content:space-between; gap:3px; flex:1; height:34px; min-width:80px; }
+.konnet-voice-wave span { display:block; flex:1; min-width:2px; max-width:4px; border-radius:8px; background:currentColor; transition:opacity .12s linear; }
+.konnet-voice-duration { flex:0 0 auto; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.konnet-voice-download { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.16); color:inherit; }
+.konnet-voice-download svg { width:22px; height:22px; }
+.konnet-message-out:has(.konnet-voice-note),.konnet-message-in:has(.konnet-voice-note) { padding:8px !important; }
