@@ -7,6 +7,56 @@ import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
 
+
+const VoiceNote = ({ url, isMe, fileName }) => {
+  const audioRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const bars = [12,22,30,18,10,25,34,42,28,50,62,40,24,48,58,36,22,14,30,44,26,18,12,24,32,20,14,26,18,10];
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const update = () => setCurrent(audio.currentTime || 0);
+    const metadata = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    const ended = () => { setPlaying(false); setCurrent(0); };
+    audio.addEventListener('timeupdate', update);
+    audio.addEventListener('loadedmetadata', metadata);
+    audio.addEventListener('ended', ended);
+    return () => {
+      audio.removeEventListener('timeupdate', update);
+      audio.removeEventListener('loadedmetadata', metadata);
+      audio.removeEventListener('ended', ended);
+    };
+  }, [url]);
+
+  const toggle = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      try { await audio.play(); setPlaying(true); } catch (error) { console.error('Voice note playback failed:', error); }
+    } else { audio.pause(); setPlaying(false); }
+  };
+  const time = value => {
+    const seconds = Math.max(0, Math.floor(value || 0));
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  };
+  const progress = duration ? current / duration : 0;
+
+  return <div className={'konnet-voice-note ' + (isMe ? 'is-sent' : 'is-received')}>
+    <audio ref={audioRef} src={url} preload="metadata"/>
+    <button type="button" onClick={toggle} className="konnet-voice-play" aria-label={playing ? 'Pause voice note' : 'Play voice note'}>
+      {playing ? <svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z" fill="currentColor"/></svg> : <svg viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg>}
+    </button>
+    <div className="konnet-voice-wave" role="progressbar" aria-label="Voice note progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
+      {bars.map((height,index) => <span key={index} style={{height:height + '%',opacity:index / bars.length <= progress ? 1 : .48}}/>)}
+    </div>
+    <span className="konnet-voice-duration">{time(duration || current)}</span>
+    {!isMe && <a className="konnet-voice-download" href={url} download={fileName || 'voice-note'} aria-label="Download voice note" title="Download voice note"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>}
+  </div>;
+};
+
 const icon = (path) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{path}</svg>;
 
 export default function Chat({ conversationId, navigate }) {
@@ -455,7 +505,7 @@ export default function Chat({ conversationId, navigate }) {
     const common = 'mt-1 block max-w-full overflow-hidden rounded-xl';
     if (media.kind === 'image') return url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={media.fileName || 'Photo'} className={common + ' max-h-80 object-cover'}/></a> : <span className="text-xs opacity-70">Loading photo…</span>;
     if (media.kind === 'video') return url ? <video src={url} controls playsInline className={common + ' max-h-80 w-full'}/> : <span className="text-xs opacity-70">Loading video…</span>;
-    if (media.kind === 'audio') return url ? <div className="min-w-52"><span className="mb-1 block text-xs font-semibold">🎙 Voice note</span><audio src={url} controls preload="metadata" className="max-w-full"/></div> : <span className="text-xs opacity-70">Loading voice note…</span>;
+    if (media.kind === 'audio') return url ? <VoiceNote url={url} isMe={isMe} fileName={media.fileName}/> : <span className="text-xs opacity-70">Loading voice note…</span>;
     return <a href={url || '#'} onClick={event => { if (!url) event.preventDefault(); }} target="_blank" rel="noreferrer" download={media.fileName} className="flex items-center gap-2 rounded-xl bg-black/5 p-3 text-sm dark:bg-white/10">📄 <span className="max-w-48 truncate">{media.fileName || 'Document'}</span><span>↓</span></a>;
   };
 
