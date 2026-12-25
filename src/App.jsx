@@ -19,6 +19,7 @@ import PhotoPosts from './pages/PhotoPosts';
 import Settings from './pages/Settings';
 import SavedPosts from './pages/SavedPosts';
 import NotificationPreferences from './pages/NotificationPreferences';
+import LanguageRegion from './pages/LanguageRegion';
 import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
 import NotificationToast from './components/common/NotificationToast';
@@ -128,6 +129,7 @@ export default function App() {
         {name === 'settings' && <Settings navigate={navigate} goBack={goBack} />}
         {name === 'saved-posts' && <SavedPosts navigate={navigate} goBack={goBack} />}
         {name === 'notification-preferences' && <NotificationPreferences navigate={navigate} goBack={goBack} />}
+        {name === 'language-region' && <LanguageRegion navigate={navigate} goBack={goBack} />}
       </main>
     </>
   );
