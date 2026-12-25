@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
+import { supabase } from '../../lib/supabase';
 import { useUser } from '../../context/UserContext';
 import { formatTime, getGradient, genId } from '../../utils/helpers';
-import { toggleLikePost, addCommentToPost } from '../../utils/firestorePosts';
-import { addNotification } from '../../utils/firestoreNotifications';
+import { addNotification } from '../../utils/supabaseNotifications';
+import { getPostLikeState, toggleSupabasePostLike, getPostComments, createSupabasePostComment } from '../../utils/supabasePostInteractions';
 import Avatar from '../common/Avatar';
 import { getSavedPostIds, savePost, unsavePost } from '../../utils/supabaseSavedPosts';
 
@@ -11,12 +12,12 @@ const Icon = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" f
 export default function PostCard({ post, navigate, onUpdate }) {
   const { currentUser, getUserById } = useUser();
   const [author, setAuthor] = useState(null);
-  const [liked, setLiked] = useState(post.likes?.includes(currentUser?.id));
-  const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
   const [showHeart, setShowHeart] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState('');
-  const [comments, setComments] = useState(post.comments || []);
+  const [comments, setComments] = useState([]);
   const [commentAuthors, setCommentAuthors] = useState({});
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -27,6 +28,27 @@ export default function PostCard({ post, navigate, onUpdate }) {
     getUserById(post.authorId).then(u => { if (active) setAuthor(u); });
     return () => { active = false; };
   }, [post.authorId]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getPostLikeState(post.id, currentUser.id), getPostComments(post.id)])
+      .then(([likeState, loadedComments]) => {
+        if (!active) return;
+        setLiked(likeState.liked);
+        setLikeCount(likeState.count);
+        setComments(loadedComments);
+      })
+      .catch(error => console.error('Could not load post interactions:', error));
+    const channel = supabase.channel('post-interactions-' + post.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'post_likes', filter: 'post_id=eq.' + post.id }, async () => {
+        try {
+          const state = await getPostLikeState(post.id, currentUser.id);
+          if (active) { setLiked(state.liked); setLikeCount(state.count); }
+        } catch (error) { console.error('Could not refresh likes:', error); }
+      })
+      .subscribe();
+    return () => { active = false; supabase.removeChannel(channel); };
+  }, [post.id, currentUser?.id]);
 
   useEffect(() => {
     let active = true;
@@ -46,17 +68,23 @@ export default function PostCard({ post, navigate, onUpdate }) {
   }, [comments]);
 
   const toggleLike = async () => {
+    if (!currentUser?.id) return;
     const wasLiked = liked;
     setLiked(!wasLiked);
-    setLikeCount(c => wasLiked ? c - 1 : c + 1);
+    setLikeCount(count => Math.max(0, count + (wasLiked ? -1 : 1)));
     try {
-      await toggleLikePost(post.id, currentUser.id, wasLiked);
-      if (!wasLiked && author) await addNotification(author.id, { type: 'like', fromId: currentUser.id, postId: post.id });
+      const state = await toggleSupabasePostLike(post.id, currentUser.id, wasLiked);
+      setLiked(state.liked);
+      setLikeCount(state.count);
+      if (!wasLiked && author) {
+        try { await addNotification(author.id, currentUser.id, 'like', post.id); }
+        catch (notificationError) { console.error('Could not create like notification:', notificationError); }
+      }
       onUpdate?.();
     } catch (err) {
-      console.error('Failed to toggle like:', err);
+      console.error('Failed to toggle Supabase like:', err);
       setLiked(wasLiked);
-      setLikeCount(c => wasLiked ? c + 1 : c - 1);
+      setLikeCount(count => Math.max(0, count + (wasLiked ? 1 : -1)));
     }
   };
 
@@ -71,16 +99,18 @@ export default function PostCard({ post, navigate, onUpdate }) {
   };
 
   const addComment = async () => {
-    if (!commentText.trim()) return;
-    const newComment = { id: genId(), authorId: currentUser.id, text: commentText.trim(), timestamp: Date.now() };
+    if (!commentText.trim() || !currentUser?.id) return;
     try {
-      await addCommentToPost(post.id, newComment);
-      if (author) await addNotification(author.id, { type: 'comment', fromId: currentUser.id, postId: post.id, text: newComment.text });
-      setComments(c => [...c, newComment]);
+      const newComment = await createSupabasePostComment(post.id, currentUser.id, commentText.trim());
+      if (author) {
+        try { await addNotification(author.id, currentUser.id, 'comment', post.id); }
+        catch (notificationError) { console.error('Could not create comment notification:', notificationError); }
+      }
+      setComments(items => [...items, newComment]);
       setCommentText('');
       onUpdate?.();
     } catch (err) {
-      console.error('Failed to add comment:', err);
+      console.error('Failed to add Supabase comment:', err);
     }
   };
 
