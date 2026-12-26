@@ -167,14 +167,14 @@ export default function PostCard({ post, navigate, onUpdate }) {
           <button type="button" onClick={event => { event.stopPropagation(); toggleSaved(); }} aria-label={saved ? 'Remove saved post' : 'Save post'}>
             <Icon><path fill={saved ? 'currentColor' : 'none'} d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z"/></Icon><span>{saved ? 'Saved' : 'Save'}</span>
           </button>
-          <button type="button" onClick={event => { event.stopPropagation(); toggleLike(); }} aria-label={liked ? 'Unlike post' : 'Like post'}>
-            <Icon><path fill={liked ? 'currentColor' : 'none'} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></Icon><span>{likeCount}</span>
-          </button>
           <button type="button" onClick={event => { event.stopPropagation(); handleShare(); }} aria-label="Share post">
             <Icon><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></Icon><span>Share</span>
           </button>
           <button type="button" onClick={event => { event.stopPropagation(); setShowComments(value => !value); }} aria-label="Comments">
             <Icon><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></Icon><span>{comments.length}</span>
+          </button>
+          <button type="button" onClick={event => { event.stopPropagation(); toggleLike(); }} aria-label={liked ? 'Unlike post' : 'Like post'}>
+            <Icon><path fill={liked ? 'currentColor' : 'none'} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></Icon><span>{likeCount}</span>
           </button>
         </div>
       </div>
