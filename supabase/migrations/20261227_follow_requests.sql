@@ -32,6 +32,7 @@ create policy "Recipients can respond to follow requests"
   with check (auth.uid() = target_id and status in ('accepted', 'declined'));
 
 drop policy if exists "Users can cancel their pending follow requests" on public.follow_requests;
+drop policy if exists "Users can cancel their pending requests" on public.follow_requests;
 create policy "Users can cancel their pending follow requests"
   on public.follow_requests
   for delete to authenticated
