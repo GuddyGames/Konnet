@@ -1,17 +1,36 @@
+import { useEffect, useState } from 'react';
 import { useUser } from '../../context/UserContext';
+import { getFollowRequestState, sendFollowRequest, cancelFollowRequest } from '../../utils/supabaseFollowRequests';
 import { findOrCreateConversation } from '../../utils/supabaseMessages';
 import Avatar from '../common/Avatar';
 import PresenceDot from '../common/PresenceDot';
 
 export default function ProfileHeader({ user, posts, navigate, onUpdate }) {
   const { currentUser, toggleFollow } = useUser();
+  const [request, setRequest] = useState(null);
+  const [requestBusy, setRequestBusy] = useState(false);
   const isMe = currentUser?.id === user?.id;
   const isFollowing = currentUser?.following?.includes(user?.id);
+  useEffect(() => {
+    let active = true;
+    if (currentUser?.id && user?.id && currentUser.id !== user.id && user.isPrivate && !isFollowing) {
+      getFollowRequestState(currentUser.id, user.id).then(value => { if (active) setRequest(value); }).catch(error => console.error('Could not load follow request:', error));
+    } else setRequest(null);
+    return () => { active = false; };
+  }, [currentUser?.id, user?.id, user?.isPrivate, isFollowing]);
   if (!user) return null;
 
   const handleFollow = async () => {
-    try { await toggleFollow(user.id); onUpdate?.(); }
-    catch (error) { console.error('Follow update failed:', error); }
+    if (requestBusy) return;
+    setRequestBusy(true);
+    try {
+      if (user.isPrivate && !isFollowing) {
+        if (request?.id) { await cancelFollowRequest(request.id); setRequest(null); }
+        else { const created = await sendFollowRequest(currentUser.id, user.id); setRequest({ ...created, status: 'pending' }); }
+      } else await toggleFollow(user.id);
+      onUpdate?.();
+    } catch (error) { console.error('Follow update failed:', error); }
+    finally { setRequestBusy(false); }
   };
   const shareProfile = async () => {
     const url = `${window.location.origin}?profile=${user.username}`;
@@ -33,7 +52,7 @@ export default function ProfileHeader({ user, posts, navigate, onUpdate }) {
         {stats.map(({ label, value }) => <div key={label}><strong>{value.toLocaleString()}</strong><span>{label}</span></div>)}
       </div>
       <div className="konnet-profile-actions">
-        {isMe ? <><button type="button" onClick={() => navigate('edit-profile')} className="konnet-profile-primary">Edit profile</button><button type="button" onClick={() => navigate('settings')} className="konnet-profile-secondary">Settings</button></> : <><button type="button" onClick={handleFollow} className={`konnet-profile-primary ${isFollowing ? 'is-following' : ''}`}>{isFollowing ? 'Following' : 'Follow'}</button><button type="button" onClick={async () => { const convoId = await findOrCreateConversation(currentUser.id, user.id); navigate(`chat/${convoId}`); }} className="konnet-profile-secondary">Message</button></>}
+        {isMe ? <><button type="button" onClick={() => navigate('edit-profile')} className="konnet-profile-primary">Edit profile</button><button type="button" onClick={() => navigate('settings')} className="konnet-profile-secondary">Settings</button></> : <><button type="button" onClick={handleFollow} disabled={requestBusy} className={`konnet-profile-primary ${isFollowing || request?.status === 'pending' ? 'is-following' : ''}`}>{isFollowing ? 'Following' : user.isPrivate ? (request?.status === 'pending' ? 'Requested' : 'Request to follow') : 'Follow'}</button><button type="button" onClick={async () => { const convoId = await findOrCreateConversation(currentUser.id, user.id); navigate(`chat/${convoId}`); }} className="konnet-profile-secondary">Message</button></>}
       </div>
     </section>
   );
