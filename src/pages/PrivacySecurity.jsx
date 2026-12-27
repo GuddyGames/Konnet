@@ -50,6 +50,15 @@ export default function PrivacySecurity({ navigate, goBack }) {
         </section>
 
         <section>
+          <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-[.12em] text-[#78716C]">Follow requests</h2>
+          <button type="button" onClick={() => navigate('follow-requests')} className="flex w-full items-center gap-3 rounded-2xl border border-[#F1E7DF] bg-white p-4 text-left dark:border-white/10 dark:bg-[#111111]">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF1E6] text-lg text-[#F97316] dark:bg-[#292524]">♧</span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800 dark:text-white">Review follow requests</span><span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">Accept or decline people requesting to follow you</span></span>
+            <span className="text-xl text-slate-400">›</span>
+          </button>
+        </section>
+
+        <section>
           <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-[.12em] text-[#78716C]">Security</h2>
           <div className="overflow-hidden rounded-2xl border border-[#F1E7DF] bg-white dark:border-white/10 dark:bg-[#111111]">
             <button type="button" onClick={() => navigate('change-password')} className="flex w-full items-center gap-3 px-4 py-4 text-left">
