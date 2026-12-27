@@ -21,6 +21,7 @@ import SavedPosts from './pages/SavedPosts';
 import NotificationPreferences from './pages/NotificationPreferences';
 import LanguageRegion from './pages/LanguageRegion';
 import PrivacySecurity from './pages/PrivacySecurity';
+import FollowRequests from './pages/FollowRequests';
 
 import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
@@ -133,6 +134,7 @@ export default function App() {
         {name === 'notification-preferences' && <NotificationPreferences navigate={navigate} goBack={goBack} />}
         {name === 'language-region' && <LanguageRegion navigate={navigate} goBack={goBack} />}
         {name === 'privacy-security' && <PrivacySecurity navigate={navigate} goBack={goBack} />}
+        {name === 'follow-requests' && <FollowRequests navigate={navigate} goBack={goBack} />}
       </main>
     </>
   );
