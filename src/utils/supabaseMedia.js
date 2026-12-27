@@ -69,3 +69,55 @@ export const getPublicMediaUrl = (bucket, path) => {
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
 };
+
+const POST_MEDIA_BUCKET = 'post-media';
+const SIGNED_MEDIA_TTL_SECONDS = 60 * 60;
+
+const getPostStoragePath = value => {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const input = value.trim();
+  const marker = `/storage/v1/object/public/${POST_MEDIA_BUCKET}/`;
+  const signedMarker = `/storage/v1/object/sign/${POST_MEDIA_BUCKET}/`;
+
+  if (input.startsWith(marker)) return decodeURIComponent(input.slice(marker.length).split('?')[0]);
+  if (input.startsWith(signedMarker)) return decodeURIComponent(input.slice(signedMarker.length).split('?')[0]);
+  if (/^https?:\\/\\//i.test(input)) return null;
+
+  return input.replace(/^\\/+/, '');
+};
+
+/**
+ * Resolve a post-media storage path to a short-lived authenticated URL.
+ * Keep the bucket public until every post-media rendering surface uses this helper
+ * and the private-bucket migration has been tested.
+ */
+export const getSignedPostMediaUrl = async (path, expiresIn = SIGNED_MEDIA_TTL_SECONDS) => {
+  const storagePath = getPostStoragePath(path);
+  if (!storagePath) return path || '';
+
+  const { data, error } = await supabase.storage
+    .from(POST_MEDIA_BUCKET)
+    .createSignedUrl(storagePath, expiresIn);
+
+  if (error) throw error;
+  return data.signedUrl;
+};
+
+/**
+ * Resolve a list of media records while preserving their other fields.
+ * Records may expose the storage path as storage_path, media_path, or path.
+ */
+export const resolvePostMediaUrls = async (mediaItems, expiresIn = SIGNED_MEDIA_TTL_SECONDS) => {
+  if (!Array.isArray(mediaItems) || mediaItems.length === 0) return [];
+
+  return Promise.all(mediaItems.map(async item => {
+    if (!item || typeof item !== 'object') return item;
+    const pathKey = ['storage_path', 'media_path', 'path'].find(key => item[key]);
+    if (!pathKey) return item;
+
+    return {
+      ...item,
+      url: await getSignedPostMediaUrl(item[pathKey], expiresIn),
+    };
+  }));
+};
