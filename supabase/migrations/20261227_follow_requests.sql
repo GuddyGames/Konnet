@@ -39,3 +39,45 @@ create policy "Requesters can cancel pending follow requests"
   using (auth.uid() = requester_id and status = 'pending');
 
 grant select, insert, update, delete on public.follow_requests to authenticated;
+
+create or replace function public.respond_to_follow_request(
+  input_request_id uuid,
+  input_decision text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  request_row public.follow_requests%rowtype;
+begin
+  if input_decision not in ('accepted', 'declined') then
+    raise exception 'Invalid follow request decision';
+  end if;
+
+  select * into request_row
+  from public.follow_requests
+  where id = input_request_id
+    and recipient_id = auth.uid()
+    and status = 'pending'
+  for update;
+
+  if not found then
+    raise exception 'Follow request not found or already handled';
+  end if;
+
+  update public.follow_requests
+  set status = input_decision, updated_at = now()
+  where id = input_request_id;
+
+  if input_decision = 'accepted' then
+    insert into public.follows (follower_id, following_id)
+    values (request_row.requester_id, request_row.recipient_id)
+    on conflict do nothing;
+  end if;
+end;
+$$;
+
+revoke all on function public.respond_to_follow_request(uuid, text) from public;
+grant execute on function public.respond_to_follow_request(uuid, text) to authenticated;
