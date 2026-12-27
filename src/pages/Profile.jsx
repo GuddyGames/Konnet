@@ -72,8 +72,12 @@ export default function Profile({ username, navigate }) {
         <button type="button" onClick={() => navigate(isMe ? 'settings' : 'report')} aria-label="More profile options" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
       </div>
       <ProfileHeader user={user} posts={posts} navigate={navigate} onUpdate={load} />
-      <div className="konnet-profile-tabs grid grid-cols-2"><button type="button" onClick={() => setActiveTab('posts')} className={activeTab === 'posts' ? 'active' : ''}>Posts</button><button type="button" onClick={() => setActiveTab('tags')} className={activeTab === 'tags' ? 'active' : ''}>Tags</button></div>
-      {activeTab === 'posts' ? <ProfileGrid posts={posts} navigate={navigate} /> : <div className="py-16 text-center text-sm text-slate-400">Tagged posts will appear here.</div>}
+      <div className="konnet-profile-tabs grid grid-cols-3" role="tablist" aria-label="Profile content">
+        <button type="button" role="tab" aria-selected={activeTab === 'posts'} onClick={() => setActiveTab('posts')} className={activeTab === 'posts' ? 'active' : ''} aria-label="Posts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/></svg></button>
+        <button type="button" role="tab" aria-selected={activeTab === 'tags'} onClick={() => setActiveTab('tags')} className={activeTab === 'tags' ? 'active' : ''} aria-label="Tagged posts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.1 6.1L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-1.9L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg></button>
+        <button type="button" role="tab" aria-selected={activeTab === 'reels'} onClick={() => setActiveTab('reels')} className={activeTab === 'reels' ? 'active' : ''} aria-label="Reels"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 9 5 3-5 3V9Z"/><path d="m3 8 18 0M8 3l4 5M15 3l4 5"/></svg></button>
+      </div>
+      {activeTab === 'posts' ? <ProfileGrid posts={posts} navigate={navigate} /> : activeTab === 'reels' ? <ProfileGrid posts={posts.filter(post => post.mediaType === 'video' || post.media?.some(media => media.media_type === 'video'))} navigate={navigate} /> : <div className="py-16 text-center text-sm text-slate-400">Tagged posts will appear here.</div>}
       <BottomNav activePage="profile" navigate={navigate} />
     </div>
   );
