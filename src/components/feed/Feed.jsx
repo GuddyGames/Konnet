@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useUser } from '../../context/UserContext';
 import PostCard from './PostCard';
-import { getPublicMediaUrl } from '../../utils/supabaseMedia';
+import { resolvePostMediaUrls } from '../../utils/supabaseMedia';
 
 export default function Feed({ navigate }) {
   const { currentUser } = useUser();
@@ -31,8 +31,9 @@ export default function Feed({ navigate }) {
         ? await supabase.from('post_media').select('id, post_id, storage_path, media_type, position').in('post_id', postIds).order('position')
         : { data: [], error: null };
       if (mediaError) throw mediaError;
-      const mediaByPost = (mediaRows || []).reduce((map, media) => {
-        (map[media.post_id] ||= []).push({ ...media, url: getPublicMediaUrl('post-media', media.storage_path) });
+      const resolvedMedia = await resolvePostMediaUrls(mediaRows || []);
+      const mediaByPost = resolvedMedia.reduce((map, media) => {
+        (map[media.post_id] ||= []).push(media);
         return map;
       }, {});
       const mappedPosts = (data || []).map((post) => ({
