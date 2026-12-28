@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useUser } from '../context/UserContext';
-import { getPublicMediaUrl } from '../utils/supabaseMedia';
+import { resolvePostMediaUrls } from '../utils/supabaseMedia';
 import { getSavedPosts, unsavePost } from '../utils/supabaseSavedPosts';
 import Avatar from '../components/common/Avatar';
 
@@ -22,12 +22,11 @@ export default function SavedPosts({ navigate, goBack }) {
             .in('post_id', ids).order('position')
         : { data: [], error: null };
       if (mediaError) throw mediaError;
+      const resolvedMedia = await resolvePostMediaUrls(media || []);
       const mapped = await Promise.all(saved.map(async post => {
-        const items = (media || []).filter(item => item.post_id === post.id);
+        const items = resolvedMedia.filter(item => item.post_id === post.id);
         const author = await getUserById(post.author_id);
-        return { ...post, author, media: items.map(item => ({
-          ...item, url: getPublicMediaUrl('post-media', item.storage_path)
-        })) };
+        return { ...post, author, media: items };
       }));
       setPosts(mapped);
     } catch (err) {
