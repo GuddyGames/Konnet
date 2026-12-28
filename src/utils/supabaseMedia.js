@@ -81,9 +81,9 @@ const getPostStoragePath = value => {
 
   if (input.startsWith(marker)) return decodeURIComponent(input.slice(marker.length).split('?')[0]);
   if (input.startsWith(signedMarker)) return decodeURIComponent(input.slice(signedMarker.length).split('?')[0]);
-  if (/^https?:\/\//i.test(input)) return null;
+  if (input.includes('://')) return null;
 
-  return input.replace(/^\/+/, '');
+  return input.startsWith('/') ? input.slice(1) : input;
 };
 
 /**
