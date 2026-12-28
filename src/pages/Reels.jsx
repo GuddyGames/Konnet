@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { getPublicMediaUrl } from '../utils/supabaseMedia';
+import { resolvePostMediaUrls } from '../utils/supabaseMedia';
 import { useUser } from '../context/UserContext';
 import Avatar from '../components/common/Avatar';
 
@@ -25,9 +25,10 @@ export default function Reels({ navigate, reelId }) {
               .in('post_id', ids).eq('media_type','video').order('position')
           : { data: [], error: null };
         if (mediaError) throw mediaError;
+        const resolvedMedia = await resolvePostMediaUrls(media || []);
         const mapped = (posts || []).map(p => {
-          const item = (media || []).find(m=>m.post_id===p.id);
-          return item ? { ...p, video: getPublicMediaUrl('post-media',item.storage_path) } : null;
+          const item = resolvedMedia.find(m => m.post_id === p.id);
+          return item ? { ...p, video: item.url } : null;
         }).filter(Boolean);
         const authors = await Promise.all(mapped.map(p=>getUserById(p.author_id)));
         if(active) setReels(mapped.map((p,i)=>({...p,author:authors[i]})));
