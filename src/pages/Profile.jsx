@@ -4,7 +4,7 @@ import { useUser } from '../context/UserContext';
 import ProfileHeader from '../components/profile/ProfileHeader';
 import ProfileGrid from '../components/profile/ProfileGrid';
 import BottomNav from '../components/navigations/BottomNav';
-import { getPublicMediaUrl } from '../utils/supabaseMedia';
+import { resolvePostMediaUrls } from '../utils/supabaseMedia';
 
 export default function Profile({ username, navigate }) {
   const { currentUser, getUserByUsername } = useUser();
@@ -31,10 +31,10 @@ export default function Profile({ username, navigate }) {
             .in('post_id', postIds).order('position', { ascending: true })
         : { data: [], error: null };
       if (mediaError) throw mediaError;
-      const mediaByPost = (mediaRows || []).reduce((map, media) => {
+      const resolvedMediaRows = await resolvePostMediaUrls(mediaRows || []);
+      const mediaByPost = resolvedMediaRows.reduce((map, media) => {
         (map[media.post_id] ||= []).push({
           ...media,
-          url: getPublicMediaUrl('post-media', media.storage_path),
         });
         return map;
       }, {});
