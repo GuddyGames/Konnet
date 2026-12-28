@@ -38,7 +38,7 @@ export default function PrivacySecurity({ navigate, goBack }) {
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">Private account</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">When enabled, people should need your approval before following you and viewing private posts.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">When enabled, only approved followers can view your posts and active stories. New followers must be approved.</p>
               </div>
               <button type="button" role="switch" aria-checked={privateAccount} aria-label="Private account" disabled={saving} onClick={changePrivacy} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${privateAccount ? 'bg-[#F97316]' : 'bg-slate-300 dark:bg-slate-700'}`}>
                 <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${privateAccount ? 'left-6' : 'left-1'}`} />
@@ -67,7 +67,7 @@ export default function PrivacySecurity({ navigate, goBack }) {
               <span className="text-xl text-slate-400">›</span>
             </button>
           </div>
-          <p className="mt-2 px-1 text-xs leading-5 text-slate-400">Private-profile follow approval and post-visibility database rules are the next part of this setup. We will finish those before treating private accounts as fully enforced.</p>
+          <p className="mt-2 px-1 text-xs leading-5 text-slate-400">Private-account access rules now protect post and story media. Expired stories are also denied by the storage access policy.</p>
         </section>
       </div>
     </div>
