@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { getPublicMediaUrl } from '../utils/supabaseMedia';
+import { resolvePostMediaUrls } from '../utils/supabaseMedia';
 import { useUser } from '../context/UserContext';
 import Avatar from '../components/common/Avatar';
 
@@ -66,8 +66,9 @@ export default function PhotoPosts({ navigate, postId }) {
               .in('post_id', ids).eq('media_type', 'image').order('position')
           : { data: [], error: null };
         if (mediaError) throw mediaError;
-        const grouped = (media || []).reduce((acc, item) => {
-          (acc[item.post_id] ||= []).push({ ...item, url: getPublicMediaUrl('post-media', item.storage_path) });
+        const resolvedMedia = await resolvePostMediaUrls(media || []);
+        const grouped = resolvedMedia.reduce((acc, item) => {
+          (acc[item.post_id] ||= []).push(item);
           return acc;
         }, {});
         const mapped = (data || []).map(p => ({ ...p, media: grouped[p.id] || [] }))
