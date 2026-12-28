@@ -9,6 +9,7 @@ export default function StoriesBar({ navigate }) {
   const [stories, setStories] = useState([]);
   const [authors, setAuthors] = useState({});
   const [activeStory, setActiveStory] = useState(null);
+
   useEffect(() => {
     if (!currentUser?.id) return;
     let active = true;
@@ -32,11 +33,12 @@ export default function StoriesBar({ navigate }) {
     const channel = supabase.channel('home-stories-' + currentUser.id)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'stories' }, load).subscribe();
     return () => { active = false; supabase.removeChannel(channel); };
-  }, [currentUser?.id]);
+  }, [currentUser?.id, getUserById]);
 
   if (!currentUser) return null;
   const ownStories = stories.filter(story => story.author_id === currentUser.id);
   const others = [...new Set(stories.filter(story => story.author_id !== currentUser.id).map(story => story.author_id))];
+
   return (
     <section aria-label="Stories" className="konnet-stories">
       <div className="konnet-stories-track">
@@ -53,7 +55,7 @@ export default function StoriesBar({ navigate }) {
           </button>;
         })}
       </div>
-      {activeStory && <StoryViewer story={activeStory} onClose={() => setActiveStory(null)} />}
+      {activeStory && <StoryViewer story={activeStory} viewerId={currentUser.id} getUserById={getUserById} onClose={() => setActiveStory(null)} />}
     </section>
   );
 }
