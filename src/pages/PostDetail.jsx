@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useUser } from '../context/UserContext';
-import { getPublicMediaUrl } from '../utils/supabaseMedia';
+import { resolvePostMediaUrls } from '../utils/supabaseMedia';
 import Avatar from '../components/common/Avatar';
 
 export default function PostDetail({ postId, navigate }) {
@@ -27,7 +27,9 @@ export default function PostDetail({ postId, navigate }) {
         if (mediaError) throw mediaError;
         if (!active) return;
         setAuthor(profile);
-        setPost({ ...data, media: (media || []).map(item => ({ ...item, url: getPublicMediaUrl('post-media', item.storage_path) })) });
+        const resolvedMedia = await resolvePostMediaUrls(media || []);
+        if (!active) return;
+        setPost({ ...data, media: resolvedMedia });
       } catch (err) {
         console.error('Post viewer load failed:', err);
         if(active) setError('Unable to load this post.');
