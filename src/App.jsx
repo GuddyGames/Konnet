@@ -23,6 +23,7 @@ import LanguageRegion from './pages/LanguageRegion';
 import PrivacySecurity from './pages/PrivacySecurity';
 import FollowRequests from './pages/FollowRequests';
 import SwitchAccount from './pages/SwitchAccount';
+import Archive from './pages/Archive';
 
 import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
@@ -132,6 +133,7 @@ export default function App() {
         {name === 'new-story' && <NewStory navigate={navigate} goBack={goBack} />}
         {name === 'settings' && <Settings navigate={navigate} goBack={goBack} />}
         {name === 'switch-account' && <SwitchAccount goBack={goBack} />}
+        {name === 'archive' && <Archive navigate={navigate} goBack={goBack} />}
         {name === 'saved-posts' && <SavedPosts navigate={navigate} goBack={goBack} />}
         {name === 'notification-preferences' && <NotificationPreferences navigate={navigate} goBack={goBack} />}
         {name === 'language-region' && <LanguageRegion navigate={navigate} goBack={goBack} />}
