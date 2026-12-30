@@ -15,7 +15,8 @@ export default function StoriesBar({ navigate }) {
     let active = true;
     const load = async () => {
       const { data, error } = await supabase.from('stories')
-        .select('id, author_id, media_path, media_type, caption, created_at, expires_at')
+        .select('id, author_id, media_path, media_type, caption, created_at, expires_at, archived_at')
+        .is('archived_at', null)
         .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: true });
       if (error) { console.error('Could not load stories:', error); return; }
       const hydrated = await Promise.all((data || []).map(async story => {
@@ -55,7 +56,7 @@ export default function StoriesBar({ navigate }) {
           </button>;
         })}
       </div>
-      {activeStory && <StoryViewer story={activeStory} viewerId={currentUser.id} getUserById={getUserById} onClose={() => setActiveStory(null)} />}
+      {activeStory && <StoryViewer story={activeStory} viewerId={currentUser.id} getUserById={getUserById} onArchived={id => { setStories(items => items.filter(item => item.id !== id)); setActiveStory(null); }} onClose={() => setActiveStory(null)} />}
     </section>
   );
 }
