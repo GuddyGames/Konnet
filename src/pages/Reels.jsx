@@ -10,6 +10,8 @@ export default function Reels({ navigate, reelId }) {
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(reelId || null);
   const feedRef = useRef(null);
+  const activeIdRef = useRef(reelId || null);
+  const initialPositionApplied = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -38,11 +40,18 @@ export default function Reels({ navigate, reelId }) {
     return ()=>{active=false;};
   }, []);
 
+  // Apply a deep-linked reel position once. Do not call scrollIntoView
+  // whenever the active reel changes; that interrupts natural swipe snapping.
   useEffect(() => {
-    if(!activeId || !reels.length) return;
-    const node=document.getElementById('konnet-reel-'+activeId);
-    node?.scrollIntoView({block:'start'});
-  }, [activeId,reels]);
+    if (initialPositionApplied.current || !reels.length) return;
+    initialPositionApplied.current = true;
+    if (!reelId) return;
+    document.getElementById('konnet-reel-' + reelId)?.scrollIntoView({ block: 'start' });
+  }, [reels, reelId]);
+
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
 
   // Only the reel occupying the viewport may play. Every other video is paused.
   useEffect(() => {
@@ -74,7 +83,7 @@ export default function Reels({ navigate, reelId }) {
         const playAttempt = video.play();
         if (playAttempt?.catch) playAttempt.catch(() => {});
       }
-    }, { root, threshold: [0.25, 0.5, 0.7] });
+    }, { root, threshold: [0.5, 0.65, 0.8] });
 
     root.querySelectorAll('[id^="konnet-reel-"]').forEach(section => observer.observe(section));
 
@@ -83,7 +92,7 @@ export default function Reels({ navigate, reelId }) {
         pauseAllExcept(null);
         return;
       }
-      const current = root.querySelector('#konnet-reel-' + activeId + ' video');
+      const current = root.querySelector('#konnet-reel-' + activeIdRef.current + ' video');
       if (current) {
         pauseAllExcept(current);
         current.play().catch(() => {});
@@ -96,10 +105,10 @@ export default function Reels({ navigate, reelId }) {
       document.removeEventListener('visibilitychange', handleVisibility);
       pauseAllExcept(null);
     };
-  }, [reels, activeId]);
+  }, [reels]);
 
   return (
-    <div ref={feedRef} className="fixed inset-0 z-[90] h-[100dvh] overflow-y-auto snap-y snap-mandatory bg-black text-white">
+    <div ref={feedRef} className="fixed inset-0 z-[90] h-[100dvh] overflow-y-auto snap-y snap-mandatory overscroll-y-contain bg-black text-white">
       <button type="button" onClick={()=>navigate('home')} aria-label="Back to home" className="fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-30 text-3xl">‹</button>
       {loading ? <div className="flex h-full items-center justify-center text-white/60">Loading Reels…</div>
         : reels.length ? reels.map(reel=><section id={'konnet-reel-'+reel.id} key={reel.id} className="relative h-[100dvh] w-full snap-start snap-always bg-black">
