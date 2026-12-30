@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import Avatar from '../common/Avatar';
+import { supabase } from '../../lib/supabase';
 import { recordStoryView, getStoryViewers } from '../../utils/supabaseStoryViews';
 
-export default function StoryViewer({ story, onClose, viewerId, getUserById }) {
+export default function StoryViewer({ story, onClose, viewerId, getUserById, onArchived }) {
   const { author, stories } = story;
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [viewers, setViewers] = useState([]);
   const [showViewers, setShowViewers] = useState(false);
   const [viewersLoading, setViewersLoading] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const current = stories[index];
   const isOwnStory = author?.id === viewerId;
 
@@ -54,6 +56,22 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById }) {
     }, 100);
     return () => clearInterval(interval);
   }, [index, current?.media_type, stories.length, onClose]);
+
+  const archiveStory = async () => {
+    if (!isOwnStory || archiving || !current?.id) return;
+    setArchiving(true);
+    try {
+      const { error } = await supabase.from('stories').update({ archived_at: new Date().toISOString() })
+        .eq('id', current.id).eq('author_id', viewerId);
+      if (error) throw error;
+      onArchived?.(current.id);
+      if (index < stories.length - 1) setIndex(value => value + 1);
+      else onClose();
+    } catch (error) {
+      console.error('Could not archive story:', error);
+      alert('Could not archive this story. Please try again.');
+    } finally { setArchiving(false); }
+  };
 
   const handleTap = event => {
     if (event.target.closest('button, video, .story-viewers-panel')) return;
