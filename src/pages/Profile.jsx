@@ -22,7 +22,7 @@ export default function Profile({ username, navigate }) {
       if (!profile) { setPosts([]); return; }
       const { data, error } = await supabase.from('posts')
         .select('id, author_id, caption, created_at')
-        .eq('author_id', profile.id).order('created_at', { ascending: false });
+        .eq('author_id', profile.id).is('archived_at', null).order('created_at', { ascending: false });
       if (error) throw error;
       const postIds = (data || []).map(post => post.id);
       const { data: mediaRows, error: mediaError } = postIds.length
