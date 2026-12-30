@@ -81,6 +81,7 @@ export default function Chat({ conversationId, navigate }) {
   const [callControlsVisible, setCallControlsVisible] = useState(true);
   const [showCallMore, setShowCallMore] = useState(false);
   const [remoteCameraOff, setRemoteCameraOff] = useState(false);
+  const [remoteVideoReady, setRemoteVideoReady] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const bottomRef = useRef();
   const threadRef = useRef(null);
@@ -292,6 +293,7 @@ export default function Chat({ conversationId, navigate }) {
     callStartedAtRef.current = null;
     setCallSeconds(0);
     setRemoteCameraOff(false);
+    setRemoteVideoReady(false);
     setCall(null);
     setCallStatus('');
     setMuted(false);
@@ -321,7 +323,16 @@ export default function Chat({ conversationId, navigate }) {
     stream.getTracks().forEach(track => pc.addTrack(track, stream));
     pc.ontrack = event => {
       const [remoteStream] = event.streams;
-      if (session.call_type === 'video' && remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+      if (session.call_type === 'video' && remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = remoteStream;
+        const videoTrack = remoteStream.getVideoTracks()[0];
+        setRemoteVideoReady(Boolean(videoTrack && videoTrack.readyState === 'live' && !videoTrack.muted));
+        if (videoTrack) {
+          videoTrack.onunmute = () => setRemoteVideoReady(true);
+          videoTrack.onmute = () => setRemoteVideoReady(false);
+          videoTrack.onended = () => setRemoteVideoReady(false);
+        }
+      }
       if (session.call_type === 'voice' && remoteAudioRef.current) remoteAudioRef.current.srcObject = remoteStream;
     };
     pc.onicecandidate = async event => {
@@ -373,7 +384,16 @@ export default function Chat({ conversationId, navigate }) {
       stream.getTracks().forEach(track => pc.addTrack(track, stream));
       pc.ontrack = event => {
         const remoteStream = event.streams[0];
-        if (type === 'video' && remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+        if (type === 'video' && remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = remoteStream;
+          const videoTrack = remoteStream.getVideoTracks()[0];
+          setRemoteVideoReady(Boolean(videoTrack && videoTrack.readyState === 'live' && !videoTrack.muted));
+          if (videoTrack) {
+            videoTrack.onunmute = () => setRemoteVideoReady(true);
+            videoTrack.onmute = () => setRemoteVideoReady(false);
+            videoTrack.onended = () => setRemoteVideoReady(false);
+          }
+        }
         if (type === 'voice' && remoteAudioRef.current) remoteAudioRef.current.srcObject = remoteStream;
       };
       pc.onicecandidate = event => {
@@ -644,7 +664,7 @@ export default function Chat({ conversationId, navigate }) {
             <button type="button" onClick={() => setCallMinimized(true)} className="konnet-call-minimize" aria-label="Minimize call">⌄</button>
           </header>}
           {call.call_type === 'video' ? <div className="konnet-call-video-stage" onClick={() => setCallControlsVisible(value => !value)}>
-            <div className={'konnet-video-remote-avatar ' + (!remoteCameraOff ? 'has-remote-video' : '')}><Avatar user={other || {}} size={220}/><strong>{other?.name || 'Konnet contact'}</strong><span>{remoteCameraOff ? 'Camera off' : callStatus === 'Connected' ? 'Video call' : callStatus || 'Connecting…'}</span></div>
+            <div className={'konnet-video-remote-avatar ' + (!remoteCameraOff && remoteVideoReady ? 'has-remote-video' : '')}><Avatar user={other || {}} size={220}/><strong>{other?.name || 'Konnet contact'}</strong><span>{remoteCameraOff ? 'Camera off' : callStatus === 'Connected' ? 'Video call' : callStatus || 'Connecting…'}</span></div>
             {!remoteCameraOff && <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>}
             <div className="konnet-video-self-frame">
               <video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>
