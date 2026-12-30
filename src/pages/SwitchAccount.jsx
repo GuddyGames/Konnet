@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useUser } from '../context/UserContext';
-import Avatar from '../components/common/Avatar';
 
 const STORAGE_KEY = 'konnet_saved_accounts_v1';
 
