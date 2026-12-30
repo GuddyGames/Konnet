@@ -1392,3 +1392,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .konnet-video-remote-avatar:not(.has-remote-video){z-index:2;background:#30363a;}
 .konnet-call-panel.is-video-call .konnet-call-remote-video{z-index:1;}
 .konnet-call-panel.is-video-call .konnet-video-self-frame{z-index:4;}
+
+
+/* Mobile call screen sizing: keep all five controls inside the dock. */
+.konnet-call-overlay:has(.konnet-call-panel.is-video-call){position:fixed;inset:0;display:block;padding:0!important;background:#30363a;}
+.konnet-call-panel.is-video-call{position:absolute;inset:0;width:100%;height:100%;height:100dvh;max-height:none;min-height:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;}
+.konnet-call-panel.is-video-call .konnet-call-actions{box-sizing:border-box;left:50%;right:auto;width:calc(100% - 44px);max-width:600px;min-height:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:clamp(2px,1vw,10px);padding:14px clamp(8px,2vw,16px);border-radius:38px;overflow:visible;}
+.konnet-call-panel.is-video-call .konnet-call-action{flex:1 1 0;min-width:0;max-width:92px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.konnet-call-panel.is-video-call .konnet-call-action>span{flex:0 0 auto;width:clamp(44px,12vw,62px);height:clamp(44px,12vw,62px);font-size:clamp(18px,5vw,23px);}
+.konnet-call-panel.is-video-call .konnet-call-action small{display:block;max-width:100%;white-space:nowrap;font-size:clamp(9px,2.6vw,12px);line-height:1.15;}
+.konnet-call-panel.is-video-call .konnet-call-actions .konnet-call-action:nth-child(2)>span{background:#fff;color:#111;}
+.konnet-call-panel.is-video-call .konnet-call-actions .konnet-call-action:nth-child(3)>span{background:#fff;color:#111;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{bottom:calc(142px + var(--safe-bottom));}
+@media(max-width:390px){.konnet-call-panel.is-video-call .konnet-call-actions{width:calc(100% - 28px);gap:2px;padding:12px 6px}.konnet-call-panel.is-video-call .konnet-call-action>span{width:44px;height:44px}.konnet-call-panel.is-video-call .konnet-call-action small{font-size:9px}}
