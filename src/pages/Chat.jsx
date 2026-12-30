@@ -80,6 +80,8 @@ export default function Chat({ conversationId, navigate }) {
   const [callMinimized, setCallMinimized] = useState(false);
   const [callControlsVisible, setCallControlsVisible] = useState(true);
   const [showCallMore, setShowCallMore] = useState(false);
+  const [remoteCameraOff, setRemoteCameraOff] = useState(false);
+  const [callSeconds, setCallSeconds] = useState(0);
   const bottomRef = useRef();
   const threadRef = useRef(null);
   const shouldStickToBottom = useRef(true);
@@ -98,6 +100,8 @@ export default function Chat({ conversationId, navigate }) {
   const callChannelRef = useRef(null);
   const iceChannelRef = useRef(null);
   const callTimeoutRef = useRef(null);
+  const callControlChannelRef = useRef(null);
+  const callStartedAtRef = useRef(null);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -284,6 +288,10 @@ export default function Chat({ conversationId, navigate }) {
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     pendingIceRef.current = [];
     callRef.current = null;
+    callControlChannelRef.current = null;
+    callStartedAtRef.current = null;
+    setCallSeconds(0);
+    setRemoteCameraOff(false);
     setCall(null);
     setCallStatus('');
     setMuted(false);
@@ -303,6 +311,13 @@ export default function Chat({ conversationId, navigate }) {
       iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }],
     });
     peerRef.current = pc;
+    pc.ondatachannel = event => {
+      if (event.channel.label !== 'konnet-call-controls') return;
+      callControlChannelRef.current = event.channel;
+      event.channel.onmessage = message => {
+        try { const data = JSON.parse(message.data); if (data.type === 'camera') setRemoteCameraOff(Boolean(data.off)); } catch {}
+      };
+    };
     stream.getTracks().forEach(track => pc.addTrack(track, stream));
     pc.ontrack = event => {
       const [remoteStream] = event.streams;
@@ -352,6 +367,9 @@ export default function Chat({ conversationId, navigate }) {
       setCallStatus('Calling…');
       const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
       peerRef.current = pc;
+      const controlChannel = pc.createDataChannel('konnet-call-controls');
+      callControlChannelRef.current = controlChannel;
+      controlChannel.onmessage = message => { try { const data = JSON.parse(message.data); if (data.type === 'camera') setRemoteCameraOff(Boolean(data.off)); } catch {} };
       stream.getTracks().forEach(track => pc.addTrack(track, stream));
       pc.ontrack = event => {
         const remoteStream = event.streams[0];
@@ -367,6 +385,8 @@ export default function Chat({ conversationId, navigate }) {
       if (insertError) throw insertError;
       callRef.current = data;
       setCall(data);
+      callStartedAtRef.current = Date.now();
+      setCallSeconds(0);
       callTimeoutRef.current = setTimeout(async () => {
         const activeCall = callRef.current;
         if (activeCall?.id === data.id && activeCall.status === 'ringing') {
@@ -438,6 +458,8 @@ export default function Chat({ conversationId, navigate }) {
       const acceptedSession = { ...session, answer, status: 'accepted' };
       callRef.current = acceptedSession;
       setCall(acceptedSession);
+      callStartedAtRef.current = Date.now();
+      setCallSeconds(0);
       setCallStatus('Connecting…');
       const callChannel = supabase.channel(`call-session-${session.id}`)
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'call_sessions', filter: `id=eq.${session.id}` }, payload => {
@@ -496,7 +518,11 @@ export default function Chat({ conversationId, navigate }) {
   useEffect(() => {
     if (!call) return;
     if (localVideoRef.current && localStreamRef.current) localVideoRef.current.srcObject = localStreamRef.current;
-    return () => {};
+    if (call.status === 'accepted' && !callStartedAtRef.current) callStartedAtRef.current = Date.now();
+    const timer = window.setInterval(() => {
+      if (callStartedAtRef.current) setCallSeconds(Math.floor((Date.now() - callStartedAtRef.current) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
   }, [call]);
 
   useEffect(() => () => {
@@ -513,6 +539,7 @@ export default function Chat({ conversationId, navigate }) {
     const next = !cameraOff;
     localStreamRef.current?.getVideoTracks().forEach(track => { track.enabled = !next; });
     setCameraOff(next);
+    try { callControlChannelRef.current?.send(JSON.stringify({ type: 'camera', off: next })); } catch {}
   };
   const toggleSpeaker = () => {
     const next = !speakerOn;
@@ -611,13 +638,13 @@ export default function Chat({ conversationId, navigate }) {
           {call.call_type === 'video' && <header className={'konnet-call-topbar konnet-video-topbar ' + (!callControlsVisible ? 'is-hidden' : '')}>
             <div className="flex min-w-0 items-center gap-3">
               <Avatar user={other || {}} size={40}/>
-              <div className="min-w-0"><strong className="block truncate">{other?.name || 'Konnet contact'}</strong><span className="text-xs opacity-80">{callStatus || 'Connecting…'}</span></div>
+              <div className="min-w-0"><strong className="block truncate">{other?.name || 'Konnet contact'}</strong><span className="text-xs opacity-80">{call.status === 'accepted' ? `${Math.floor(callSeconds / 60)}:${String(callSeconds % 60).padStart(2, '0')}` : callStatus || 'Calling…'}</span></div>
             </div>
             <button type="button" onClick={() => setCallMinimized(true)} className="konnet-call-minimize" aria-label="Minimize call">⌄</button>
           </header>}
           {call.call_type === 'video' ? <div className="konnet-call-video-stage" onClick={() => setCallControlsVisible(value => !value)}>
-            <div className="konnet-video-remote-avatar"><Avatar user={other || {}} size={220}/><strong>{other?.name || 'Konnet contact'}</strong><span>{callStatus || 'Connecting…'}</span></div>
-            <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>
+            <div className={'konnet-video-remote-avatar ' + (!remoteCameraOff ? 'has-remote-video' : '')}><Avatar user={other || {}} size={220}/><strong>{other?.name || 'Konnet contact'}</strong><span>{remoteCameraOff ? 'Camera off' : callStatus === 'Connected' ? 'Video call' : callStatus || 'Connecting…'}</span></div>
+            {!remoteCameraOff && <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>}
             <div className="konnet-video-self-frame">
               <video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>
               {cameraOff && <span>Camera off</span>}
