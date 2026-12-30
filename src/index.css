@@ -1385,3 +1385,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .konnet-call-more-menu button{padding:11px 12px;border-radius:10px;color:white;text-align:left;font-size:13px;}
 .konnet-call-more-menu button:active{background:#ffffff18;}
 @media(min-width:700px){.konnet-call-panel.is-video-call .konnet-video-self-frame{right:28px;bottom:150px;width:190px;height:270px}.konnet-call-panel.is-video-call .konnet-call-actions{bottom:24px;}}
+
+
+/* Keep the contact avatar as the fallback only when their camera is off or not connected. */
+.konnet-video-remote-avatar.has-remote-video{opacity:0;pointer-events:none;}
+.konnet-video-remote-avatar:not(.has-remote-video){z-index:2;background:#30363a;}
+.konnet-call-panel.is-video-call .konnet-call-remote-video{z-index:1;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{z-index:4;}
