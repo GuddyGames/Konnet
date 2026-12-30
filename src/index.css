@@ -1355,3 +1355,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .konnet-call-panel.is-video-call .konnet-call-action.is-end>span{background:#ed3038;}
 .konnet-call-panel.is-video-call .konnet-call-action small{color:#fff;}
 @media(min-width:700px){.konnet-call-panel.is-video-call .konnet-video-self-frame{right:24px;width:160px;height:220px}.konnet-call-panel.is-video-call .konnet-call-actions{bottom:20px;left:50%;right:auto;width:min(520px,90%);transform:translateX(-50%);border-radius:28px}.konnet-call-panel.is-video-call .konnet-call-actions.is-hidden{transform:translate(-50%,12px)}}
+
+
+/* Reference-matched Snapchat-style connected video call. */
+.konnet-call-panel.is-video-call{background:#30363a;}
+.konnet-call-panel.is-video-call .konnet-video-topbar{top:calc(12px + var(--safe-top));left:16px;right:16px;display:flex;justify-content:center;background:transparent;padding:8px 52px;text-align:center;}
+.konnet-call-panel.is-video-call .konnet-video-topbar>div{justify-content:center;}
+.konnet-call-panel.is-video-call .konnet-video-topbar>div>div{text-align:center;}
+.konnet-call-panel.is-video-call .konnet-video-topbar .konnet-call-minimize{position:absolute;left:0;top:0;width:48px;height:48px;background:#171b1dcc;font-size:24px;}
+.konnet-call-panel.is-video-call .konnet-video-topbar .konnet-call-minimize::after{content:"";display:none;}
+.konnet-call-panel.is-video-call .konnet-video-topbar::after{content:"";position:absolute;right:0;top:0;width:48px;height:48px;border-radius:50%;background:#171b1dcc;}
+.konnet-call-panel.is-video-call .konnet-video-topbar::before{content:"";position:absolute;z-index:1;right:14px;top:12px;width:20px;height:15px;border:2px solid white;border-radius:4px;pointer-events:none;}
+.konnet-call-panel.is-video-call .konnet-call-video-stage{background:#30363a;}
+.konnet-call-panel.is-video-call .konnet-call-remote-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent;}
+.konnet-video-remote-avatar{position:absolute;z-index:0;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:white;}
+.konnet-video-remote-avatar strong{font-size:20px;font-weight:600;}
+.konnet-video-remote-avatar>span{font-size:13px;color:#d4d7dc;}
+.konnet-video-remote-avatar .konnet-avatar{width:clamp(170px,56vw,260px)!important;height:clamp(170px,56vw,260px)!important;border-radius:50%!important;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{top:auto;right:22px;bottom:calc(120px + var(--safe-bottom));width:clamp(132px,43vw,190px);height:clamp(205px,31vh,270px);border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#191d21;box-shadow:none;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame>button{position:absolute;z-index:2;right:10px;top:10px;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:#101619e8;color:white;font-size:27px;}
+.konnet-call-panel.is-video-call .konnet-call-actions{bottom:calc(18px + var(--safe-bottom));left:50%;right:auto;width:calc(100% - 48px);max-width:640px;min-height:110px;transform:translateX(-50%);justify-content:space-around;gap:6px;padding:12px 10px;border:1px solid rgba(255,255,255,.08);border-radius:38px;background:rgba(13,17,20,.94);backdrop-filter:blur(20px);}
+.konnet-call-panel.is-video-call .konnet-call-actions.is-hidden{transform:translate(-50%,14px);}
+.konnet-call-panel.is-video-call .konnet-call-action{min-width:48px;gap:7px;}
+.konnet-call-panel.is-video-call .konnet-call-action>span{width:clamp(48px,13vw,66px);height:clamp(48px,13vw,66px);background:#1d2529;font-size:22px;}
+.konnet-call-panel.is-video-call .konnet-call-action:nth-child(2)>span,.konnet-call-panel.is-video-call .konnet-call-action:nth-child(3)>span{background:#fff;color:#111;}
+.konnet-call-panel.is-video-call .konnet-call-action.is-end>span{background:#e90046;color:white;}
+.konnet-call-panel.is-video-call .konnet-call-action small{font-size:10px;color:#fff;}
+.konnet-call-more-menu{position:absolute;bottom:calc(100% + 10px);left:10px;display:flex;flex-direction:column;gap:3px;min-width:160px;padding:8px;border:1px solid #ffffff20;border-radius:18px;background:#171b20;box-shadow:0 10px 30px #0008;}
+.konnet-call-more-menu button{padding:11px 12px;border-radius:10px;color:white;text-align:left;font-size:13px;}
+.konnet-call-more-menu button:active{background:#ffffff18;}
+@media(min-width:700px){.konnet-call-panel.is-video-call .konnet-video-self-frame{right:28px;bottom:150px;width:190px;height:270px}.konnet-call-panel.is-video-call .konnet-call-actions{bottom:24px;}}
