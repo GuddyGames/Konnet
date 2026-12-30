@@ -79,6 +79,7 @@ export default function Chat({ conversationId, navigate }) {
   const [speakerOn, setSpeakerOn] = useState(true);
   const [callMinimized, setCallMinimized] = useState(false);
   const [callControlsVisible, setCallControlsVisible] = useState(true);
+  const [showCallMore, setShowCallMore] = useState(false);
   const bottomRef = useRef();
   const threadRef = useRef(null);
   const shouldStickToBottom = useRef(true);
@@ -518,6 +519,20 @@ export default function Chat({ conversationId, navigate }) {
     if (remoteAudioRef.current) remoteAudioRef.current.muted = !next;
     setSpeakerOn(next);
   };
+  const switchCamera = async () => {
+    try {
+      const oldTrack = localStreamRef.current?.getVideoTracks?.()[0];
+      const nextFacing = oldTrack?.getSettings?.().facingMode === 'environment' ? 'user' : 'environment';
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: nextFacing } }, audio: false });
+      const nextTrack = stream.getVideoTracks()[0];
+      const sender = peerRef.current?.getSenders?.().find(item => item.track?.kind === 'video');
+      if (sender) await sender.replaceTrack(nextTrack);
+      if (oldTrack) { localStreamRef.current.removeTrack(oldTrack); oldTrack.stop(); }
+      localStreamRef.current?.addTrack(nextTrack);
+      if (localVideoRef.current) localVideoRef.current.srcObject = localStreamRef.current;
+      setCameraOff(false);
+    } catch (err) { setCallError(err.message || 'Could not switch camera.'); }
+  };
   const openVideoPictureInPicture = async () => {
     try {
       if (remoteVideoRef.current?.requestPictureInPicture) await remoteVideoRef.current.requestPictureInPicture();
@@ -601,8 +616,13 @@ export default function Chat({ conversationId, navigate }) {
             <button type="button" onClick={() => setCallMinimized(true)} className="konnet-call-minimize" aria-label="Minimize call">⌄</button>
           </header>}
           {call.call_type === 'video' ? <div className="konnet-call-video-stage" onClick={() => setCallControlsVisible(value => !value)}>
+            <div className="konnet-video-remote-avatar"><Avatar user={other || {}} size={220}/><strong>{other?.name || 'Konnet contact'}</strong><span>{callStatus || 'Connecting…'}</span></div>
             <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>
-            <div className="konnet-video-self-frame"><video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>{cameraOff && <span>Camera off</span>}</div>
+            <div className="konnet-video-self-frame">
+              <video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>
+              {cameraOff && <span>Camera off</span>}
+              <button type="button" onClick={event => { event.stopPropagation(); switchCamera(); }} aria-label="Switch camera" title="Switch camera">⟳</button>
+            </div>
             {call.status === 'ringing' && <div className="konnet-video-connecting">{callStatus || 'Calling…'}</div>}
           </div> : <div className="konnet-call-avatar-stage">
             <Avatar user={other || {}} size={116}/>
@@ -616,12 +636,16 @@ export default function Chat({ conversationId, navigate }) {
             <button type="button" onClick={acceptCall} className="konnet-call-action is-accept"><span>⌕</span><small>Accept</small></button>
           </div> : <div className={'konnet-call-actions ' + (call.call_type === 'video' && !callControlsVisible ? 'is-hidden' : '')}>
             <button type="button" onClick={toggleMute} className={'konnet-call-action ' + (muted ? 'is-active' : '')}><span>♩</span><small>{muted ? 'Unmute' : 'Mute'}</small></button>
-            {call.call_type === 'voice' ? <button type="button" onClick={toggleSpeaker} className={'konnet-call-action ' + (!speakerOn ? 'is-active' : '')}><span>◖))</span><small>Speaker</small></button> : <>
-              <button type="button" onClick={toggleCamera} className={'konnet-call-action ' + (cameraOff ? 'is-active' : '')}><span>▣</span><small>{cameraOff ? 'Camera on' : 'Camera off'}</small></button>
-              <button type="button" onClick={openVideoPictureInPicture} className="konnet-call-action"><span>▢</span><small>Pop out</small></button>
-            </>}
-            <button type="button" onClick={() => setCallMinimized(true)} className="konnet-call-action"><span>▢</span><small>Chat</small></button>
+            <button type="button" onClick={() => setShowCallMore(value => !value)} className={'konnet-call-action ' + (showCallMore ? 'is-active' : '')}><span>•••</span><small>More</small></button>
+            <button type="button" onClick={toggleSpeaker} className={'konnet-call-action ' + (!speakerOn ? 'is-active' : '')}><span>◖))</span><small>Speaker</small></button>
+            {call.call_type === 'video' && <button type="button" onClick={toggleCamera} className={'konnet-call-action ' + (cameraOff ? 'is-active' : '')}><span>▣</span><small>{cameraOff ? 'Camera on' : 'Camera'}</small></button>}
+            <button type="button" onClick={toggleMute} className={'konnet-call-action ' + (muted ? 'is-active' : '')}><span>{muted ? '♪' : '♩'}</span><small>{muted ? 'Unmute' : 'Mute'}</small></button>
             <button type="button" onClick={endCall} className="konnet-call-action is-end"><span>☎</span><small>End</small></button>
+            {showCallMore && <div className="konnet-call-more-menu">
+              <button type="button" onClick={() => { setCallMinimized(true); setShowCallMore(false); }}>Open chat</button>
+              {call.call_type === 'video' && <button type="button" onClick={() => { switchCamera(); setShowCallMore(false); }}>Switch camera</button>}
+              {call.call_type === 'video' && <button type="button" onClick={() => { openVideoPictureInPicture(); setShowCallMore(false); }}>Picture in picture</button>}
+            </div>}
           </div>}
         </div>
       </div>}
