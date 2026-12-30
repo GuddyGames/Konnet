@@ -544,6 +544,7 @@ export default function Chat({ conversationId, navigate }) {
   const toggleSpeaker = () => {
     const next = !speakerOn;
     if (remoteAudioRef.current) remoteAudioRef.current.muted = !next;
+    if (remoteVideoRef.current) remoteVideoRef.current.muted = !next;
     setSpeakerOn(next);
   };
   const switchCamera = async () => {
