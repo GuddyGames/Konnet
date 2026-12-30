@@ -21,7 +21,8 @@ export default function Feed({ navigate }) {
       const { data, error: queryError } = await supabase
         .from('posts')
         .select('id, author_id, caption, created_at')
-        .is('archived_at', null)\n        .order('created_at', { ascending: false })
+        .is('archived_at', null)
+        .order('created_at', { ascending: false })
         .limit(50);
 
       if (queryError) throw queryError;
