@@ -208,10 +208,6 @@ export default function Chat({ conversationId, navigate }) {
       setMessages(previous => previous.some(message => message.id === sent.id) ? previous : [...previous, sent]);
       if (other?.id) {
         try { await addNotification(other.id, currentUser.id, 'message'); }
-        catch (notificationError) { console.error('Could not create attachment notification:', notificationError); }
-      }
-      if (other?.id) {
-        try { await addNotification(other.id, currentUser.id, 'message'); }
         catch (notificationError) { console.error('Could not create message notification:', notificationError); }
       }
     } catch (err) {
