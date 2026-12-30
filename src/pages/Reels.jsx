@@ -19,7 +19,7 @@ export default function Reels({ navigate, reelId }) {
       try {
         const { data: posts, error } = await supabase.from('posts')
           .select('id, author_id, caption, created_at, post_type')
-          .eq('post_type', 'reel').order('created_at', { ascending: false }).limit(60);
+          .eq('post_type', 'reel').is('archived_at', null).order('created_at', { ascending: false }).limit(60);
         if (error) throw error;
         const ids = (posts || []).map(p=>p.id);
         const { data: media, error: mediaError } = ids.length
