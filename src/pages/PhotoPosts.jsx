@@ -58,7 +58,7 @@ export default function PhotoPosts({ navigate, postId }) {
       try {
         const { data, error: postError } = await supabase.from('posts')
           .select('id, author_id, caption, created_at, post_type')
-          .eq('post_type', 'post').order('created_at', { ascending: false }).limit(60);
+          .eq('post_type', 'post').is('archived_at', null).order('created_at', { ascending: false }).limit(60);
         if (postError) throw postError;
         const ids = (data || []).map(p => p.id);
         const { data: media, error: mediaError } = ids.length
