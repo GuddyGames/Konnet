@@ -16,7 +16,7 @@ export default function PostDetail({ postId, navigate }) {
     (async () => {
       try {
         const { data, error: postError } = await supabase.from('posts')
-          .select('id, author_id, caption, created_at').eq('id', postId).maybeSingle();
+          .select('id, author_id, caption, created_at').eq('id', postId).is('archived_at', null).maybeSingle();
         if (postError) throw postError;
         if (!data) { if(active) setError('Post not found.'); return; }
         const [{ data: media, error: mediaError }, profile] = await Promise.all([
