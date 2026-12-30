@@ -26,17 +26,34 @@ export async function getUserConversations(userId) {
     .order('last_message_at', { ascending: false, nullsFirst: false });
   if (error) throw error;
 
+  const membershipByConversation = new Map((memberships || []).map(row => [row.conversation_id, row]));
+
   const results = await Promise.all((conversations || []).map(async conversation => {
     const otherId = conversation.direct_user_one === userId
       ? conversation.direct_user_two : conversation.direct_user_one;
-    const [{ data: profile, error: profileError }, { data: latest, error: messageError }] = await Promise.all([
+    const membership = membershipByConversation.get(conversation.id);
+    const unreadQuery = supabase.from('messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('conversation_id', conversation.id)
+      .neq('sender_id', userId)
+      .is('deleted_at', null);
+    if (membership?.last_read_at) unreadQuery.gt('created_at', membership.last_read_at);
+
+    const [
+      { data: profile, error: profileError },
+      { data: latest, error: messageError },
+      { count: unreadCount, error: unreadError },
+    ] = await Promise.all([
       supabase.from('profiles').select('id,username,display_name,bio,avatar_url,is_private,created_at').eq('id', otherId).maybeSingle(),
       supabase.from('messages').select('id,content,created_at,sender_id').eq('conversation_id', conversation.id).is('deleted_at', null).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      unreadQuery,
     ]);
     if (profileError) throw profileError;
     if (messageError) throw messageError;
+    if (unreadError) throw unreadError;
     return {
       ...conversation,
+      unreadCount: unreadCount || 0,
       other: profile ? {
         id: profile.id, username: profile.username, name: profile.display_name || profile.username,
         bio: profile.bio || '', avatarImage: profile.avatar_url || null,
