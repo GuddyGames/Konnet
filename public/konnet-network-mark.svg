@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Konnet Connected K</title>
+  <defs>
+    <linearGradient id="konnetGradient" x1="86" y1="70" x2="426" y2="442" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF9A45"/>
+      <stop offset=".52" stop-color="#FF555D"/>
+      <stop offset="1" stop-color="#E94482"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#konnetGradient)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M145 105V407"/>
+    <path d="M145 256L370 112"/>
+    <path d="M145 256L370 400"/>
+  </g>
+  <g fill="url(#konnetGradient)">
+    <circle cx="145" cy="105" r="43"/>
+    <circle cx="145" cy="256" r="48"/>
+    <circle cx="145" cy="407" r="43"/>
+    <circle cx="370" cy="112" r="43"/>
+    <circle cx="370" cy="400" r="43"/>
+  </g>
+</svg>

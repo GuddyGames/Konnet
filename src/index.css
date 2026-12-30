@@ -1,0 +1,1407 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --konnet-blue: #2563EB;
+  --konnet-purple: #7257E8;
+  --konnet-ink: #172033;
+  --konnet-muted: #7B8497;
+  --konnet-canvas: #F5F7FB;
+  --konnet-surface: #FFFFFF;
+  --konnet-line: #E9EDF4;
+  --konnet-soft-blue: #EEF3FF;
+  --konnet-radius-card: 22px;
+  --konnet-radius-control: 14px;
+  --konnet-nav-height: 64px;
+  --konnet-shadow-soft: 0 8px 28px rgba(24, 39, 75, .045);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --keyboard-inset: 0px;
+}
+
+html {
+  min-height: 100%;
+  background: var(--konnet-canvas);
+  overscroll-behavior-y: none;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  color: var(--konnet-ink);
+  background: var(--konnet-canvas);
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  button, input, textarea, select { font: inherit; }
+  input, textarea, select { font-size: 16px; scroll-margin-bottom: 8rem; }
+  textarea { -webkit-overflow-scrolling: touch; }
+  button { touch-action: manipulation; }
+  ::-webkit-scrollbar { display: none; }
+}
+
+.app-shell {
+  position: relative;
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  overflow-x: clip;
+  background: var(--konnet-surface);
+  isolation: isolate;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dark { color-scheme: dark; }
+.dark .app-shell { background: #0B1020; }
+.dark body, .dark html { background: #0B1020; }
+
+.konnet-icon-button {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--konnet-line);
+  border-radius: var(--konnet-radius-control);
+  background: var(--konnet-surface);
+  color: var(--konnet-ink);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.konnet-icon-button:active { transform: scale(.94); }
+.dark .konnet-icon-button {
+  background: #151D31;
+  border-color: #263149;
+  color: #E7ECF7;
+}
+
+.konnet-section-title {
+  color: var(--konnet-ink);
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.dark .konnet-section-title { color: #F8FAFC; }
+.konnet-muted { color: var(--konnet-muted); }
+.dark .konnet-muted { color: #98A4B8; }
+
+.konnet-card {
+  border: 1px solid var(--konnet-line);
+  border-radius: var(--konnet-radius-card);
+  background: var(--konnet-surface);
+  box-shadow: var(--konnet-shadow-soft);
+}
+.dark .konnet-card {
+  border-color: #263149;
+  background: #111A2D;
+  box-shadow: none;
+}
+
+.konnet-top-nav {
+  min-height: 68px;
+  padding-top: calc(.65rem + var(--safe-top));
+  padding-right: max(1rem, var(--safe-right));
+  padding-left: max(1rem, var(--safe-left));
+  border-color: var(--konnet-line);
+  background: rgba(255, 255, 255, .94);
+}
+.dark .konnet-top-nav {
+  border-color: #263149;
+  background: rgba(11, 16, 32, .94);
+}
+
+.app-page-with-nav { padding-bottom: calc(var(--konnet-nav-height) + var(--safe-bottom) + .5rem); }
+
+.app-bottom-nav {
+  left: 0;
+  width: 100%;
+  max-width: none;
+  min-height: calc(var(--konnet-nav-height) + var(--safe-bottom));
+  padding: .45rem max(.75rem, var(--safe-right)) calc(.4rem + var(--safe-bottom)) max(.75rem, var(--safe-left));
+  transform: none;
+  border-color: var(--konnet-line);
+  background: rgba(255, 255, 255, .96);
+}
+.dark .app-bottom-nav {
+  border-color: #263149;
+  background: rgba(11, 16, 32, .97);
+}
+.konnet-nav-item {
+  min-width: 0;
+  min-height: 48px;
+  color: #8992A5;
+  -webkit-tap-highlight-color: transparent;
+}
+.konnet-nav-item[aria-current="page"] { color: var(--konnet-blue); }
+.dark .konnet-nav-item { color: #8490A6; }
+.dark .konnet-nav-item[aria-current="page"] { color: #8EABFF; }
+.konnet-nav-icon {
+  display: flex;
+  width: 38px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+.konnet-nav-item[aria-current="page"] .konnet-nav-icon { background: var(--konnet-soft-blue); }
+.dark .konnet-nav-item[aria-current="page"] .konnet-nav-icon { background: rgba(59, 110, 245, .17); }
+.konnet-nav-icon svg { width: 21px; height: 21px; }
+.konnet-nav-create {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: -17px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--konnet-blue), var(--konnet-purple));
+  color: white;
+  box-shadow: 0 7px 18px rgba(37, 99, 235, .24);
+}
+.konnet-nav-create svg { width: 23px; height: 23px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --konnet-nav-height: 54px; }
+  .app-bottom-nav { padding-top: .2rem; padding-bottom: calc(.2rem + var(--safe-bottom)); }
+  .app-bottom-nav button { min-height: 42px; }
+  .konnet-nav-create { width: 38px; height: 38px; margin-top: -10px; }
+}
+
+@layer utilities {
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .font-poppins { font-family: 'Poppins', sans-serif; }
+  .font-inter { font-family: 'Inter', sans-serif; }
+}
+
+button {
+  transition: transform .12s ease, opacity .12s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.konnet-screen {
+  width: 100%;
+  min-height: 100dvh;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.konnet-screen-forward { animation: konnet-push-in 220ms cubic-bezier(.2, .75, .25, 1) both; }
+.konnet-screen-back { animation: konnet-pop-in 200ms cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes konnet-push-in {
+  from { opacity: .72; transform: translate3d(4%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes konnet-pop-in {
+  from { opacity: .72; transform: translate3d(-3%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .konnet-screen-forward, .konnet-screen-back { animation: none; }
+  button { transition: none; }
+}
+button:active { transform: scale(.97); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--konnet-blue);
+  outline-offset: 2px;
+}
+.gradient-text {
+  background: linear-gradient(90deg, var(--konnet-blue), var(--konnet-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.gradient-bg { background: linear-gradient(135deg, var(--konnet-blue), var(--konnet-purple)); }
+.gold-gradient { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.story-ring {
+  background: linear-gradient(135deg, var(--konnet-blue), var(--konnet-purple));
+  padding: 2px;
+  border-radius: 50%;
+}
+
+
+/* Home feed visual language from the supplied Konnet reference. */
+.konnet-home { background: #fff; }
+.dark .konnet-home { background: #0B1020; }
+.konnet-home-header {
+  height: 88px;
+  padding-top: var(--safe-top);
+  background: #fff;
+}
+.dark .konnet-home-header { background: #0B1020; }
+.konnet-home-header h1 { margin: 0; }
+.konnet-header-action {
+  display: flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #EEF2FB;
+  color: #20283A;
+}
+.dark .konnet-header-action { background: #1A2540; color: #E8EDFA; }
+.konnet-stories { border: 0; padding-top: 10px; padding-bottom: 18px; }
+.konnet-stories > div { gap: 12px; }
+.konnet-feed { max-width: 620px; }
+.konnet-post-card {
+  overflow: hidden;
+  margin: 0 0 22px;
+  border-radius: 34px;
+  background: #E9EFFD;
+  padding: 12px;
+}
+.dark .konnet-post-card { background: #17223B; }
+.konnet-post-author { display: flex; align-items: center; gap: 12px; padding: 2px 4px 12px; }
+.konnet-post-author img { border-radius: 50%; }
+.konnet-post-media { border-radius: 30px; background: #DCE6F7; }
+.konnet-post-overlay {
+  min-height: 58px;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 21, 39, .62) 100%);
+}
+.konnet-post-overlay button { display: inline-flex; min-width: 30px; min-height: 36px; align-items: center; justify-content: center; gap: 6px; }
+.konnet-reference-nav {
+  min-height: calc(86px + var(--safe-bottom));
+  padding: 8px max(1rem, var(--safe-right)) calc(12px + var(--safe-bottom)) max(1rem, var(--safe-left));
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(110deg, #7D91C9 0%, #9A8AD2 55%, #777FC4 100%);
+  box-shadow: 0 -8px 24px rgba(58, 71, 125, .12);
+}
+.konnet-reference-nav-item { height: 58px; color: #fff; }
+.konnet-reference-nav-icon { display: flex; width: 42px; height: 42px; align-items: center; justify-content: center; }
+.konnet-reference-nav-icon svg { width: 25px; height: 25px; }
+.konnet-reference-create {
+  display: flex;
+  width: 78px;
+  height: 78px;
+  align-items: center;
+  justify-content: center;
+  margin-top: -35px;
+  border: 5px solid #F7D9D8;
+  border-radius: 50%;
+  background: #F9E2E1;
+  color: #14956F;
+  box-shadow: 0 5px 14px rgba(47, 54, 91, .18);
+}
+.konnet-reference-create svg { width: 34px; height: 34px; }
+@media (max-width: 380px) {
+  .konnet-home-header { height: 78px; }
+  .konnet-header-action { width: 50px; height: 50px; }
+  .konnet-post-card { border-radius: 28px; padding: 10px; }
+  .konnet-post-media { border-radius: 24px; }
+  .konnet-reference-create { width: 68px; height: 68px; margin-top: -29px; }
+}
+
+
+/* Profile screen follows the supplied purple hero + white curved gallery reference. */
+.konnet-profile-page { overflow-x: hidden; }
+.konnet-profile-topbar {
+  height: calc(66px + var(--safe-top));
+  padding-top: var(--safe-top);
+  background: linear-gradient(155deg, #403477 0%, #302844 100%);
+}
+.konnet-profile-hero {
+  position: relative;
+  margin-top: -1px;
+  padding: 8px 22px 30px;
+  overflow: hidden;
+  border-bottom-right-radius: 82px;
+  background: linear-gradient(155deg, #403477 0%, #302844 72%, #29252F 100%);
+  color: white;
+  text-align: center;
+}
+.konnet-profile-avatar {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.konnet-profile-avatar > div {
+  padding: 3px;
+  border: 2px solid rgba(170, 91, 224, .85);
+  border-radius: 999px;
+}
+.konnet-profile-avatar img { border-radius: 999px; object-fit: cover; }
+.konnet-profile-tabs {
+  position: relative;
+  margin-top: -1px;
+  padding: 10px 18px 8px;
+  background: #fff;
+}
+.dark .konnet-profile-tabs { background: #000000; }
+.konnet-profile-tabs button {
+  position: relative;
+  min-height: 42px;
+  color: #A1A1AA;
+  font-size: 15px;
+  font-weight: 700;
+}
+.konnet-profile-tabs button.active { color: #45404E; }
+.dark .konnet-profile-tabs button.active { color: #F8FAFC; }
+.konnet-profile-tabs button.active::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 42px;
+  height: 3px;
+  border-radius: 999px;
+  background: #9B55C8;
+  content: '';
+  transform: translateX(-50%);
+}
+@media (max-width: 380px) {
+  .konnet-profile-hero { padding-right: 16px; padding-left: 16px; border-bottom-right-radius: 64px; }
+  .konnet-profile-avatar img { width: 94px; height: 94px; }
+}
+
+/* Konnet brand palette: blue, indigo and lavender from the supplied auth reference. */
+:root {
+  --konnet-blue: #3F68C5;
+  --konnet-purple: #536FC4;
+  --konnet-ink: #17233E;
+  --konnet-muted: #77839B;
+  --konnet-canvas: #F5F6FB;
+  --konnet-soft-blue: #E9EDFF;
+  --konnet-lavender: #E9E2FF;
+  --konnet-deep: #172B62;
+}
+.gradient-bg { background: linear-gradient(110deg, #315DB4 0%, #4D70C8 58%, #7A86D2 100%); }
+.gradient-text { background-image: linear-gradient(100deg, #315DB4, #6C79D0); }
+.konnet-reference-nav { background: linear-gradient(110deg, #315DB4 0%, #526FC5 55%, #8A8ED5 100%); }
+.konnet-profile-topbar { background: linear-gradient(145deg, var(--konnet-primary), var(--konnet-secondary)); }
+.konnet-profile-hero { background: linear-gradient(145deg, var(--konnet-primary), var(--konnet-secondary)); }
+.konnet-profile-tabs button.active::after { background: var(--konnet-primary); }
+
+.konnet-messages-page, .konnet-chat-page { background: #F7F8FC; color: #18233C; }
+.dark .konnet-messages-page, .dark .konnet-chat-page { background: #0D1425; color: #EEF2FF; }
+.konnet-messages-header {
+  padding: calc(18px + var(--safe-top)) 18px 16px;
+  background: #F7F8FC;
+  border-bottom: 1px solid #E9EDF5;
+}
+.dark .konnet-messages-header { background: #0D1425; border-color: #26334F; }
+.konnet-chat-search {
+  height: 44px; padding: 0 13px; border: 1px solid #E2E6EF;
+  border-radius: 999px; background: #fff; color: #9AA4B6;
+}
+.dark .konnet-chat-search { background: #17223A; border-color: #2A3856; }
+.konnet-chat-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #1C2945; font-size: 14px; }
+.dark .konnet-chat-search input { color: #F5F7FF; }
+.konnet-chat-add {
+  width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+  border-radius: 50%; background: #315DB4; color: #fff; box-shadow: 0 5px 14px #315db433;
+}
+.konnet-conversation-list { padding: 8px 18px 24px; background: #fff; }
+.dark .konnet-conversation-list { background: #111B30; }
+.konnet-conversation-row {
+  display: flex; width: 100%; align-items: center; gap: 13px; padding: 15px 2px;
+  border-bottom: 1px solid #EFF1F6; text-align: left;
+}
+.dark .konnet-conversation-row { border-color: #26334B; }
+.konnet-conversation-row:last-child { border-bottom: 0; }
+.konnet-chat-empty-icon { display:grid; place-items:center; width:64px; height:64px; border-radius:22px; background:#E9EDFF; color:#315DB4; font-size:28px; }
+.konnet-chat-header {
+  display:flex; align-items:center; gap:12px; padding:calc(12px + var(--safe-top)) 16px 12px;
+  min-height:76px; background:#fff; border-bottom:1px solid #E9EDF5;
+}
+.dark .konnet-chat-header { background:#111B30; border-color:#26334F; }
+.konnet-chat-back { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; color:#263653; }
+.dark .konnet-chat-back { color:#E7ECFA; }
+.konnet-chat-profile-button { padding:9px 15px; border:1px solid #E1E6F0; border-radius:999px; color:#315DB4; font-size:12px; font-weight:700; }
+.konnet-chat-thread { background:#F7F8FC; }
+.dark .konnet-chat-thread { background:#0D1425; }
+.konnet-message-in { border-radius:18px 18px 18px 5px; background:#E9EDF6; color:#26334B; }
+.dark .konnet-message-in { background:#202D46; color:#F1F4FC; }
+.konnet-message-out { border-radius:18px 18px 5px 18px; background:linear-gradient(120deg,#315DB4,#536FC4); color:white; }
+.konnet-chat-composer {
+  position:sticky; bottom:0; left:0; z-index:40; flex:0 0 auto; width:100%; padding:12px 16px calc(12px + var(--safe-bottom));
+  background:rgba(255,255,255,.97); border-top:1px solid #E9EDF5; backdrop-filter:blur(18px);
+}
+.dark .konnet-chat-composer { background:rgba(17,27,48,.97); border-color:#26334F; }
+.konnet-chat-input-wrap { height:52px; border-radius:16px; background:#F0F2F7; padding:0 15px; }
+.dark .konnet-chat-input-wrap { background:#202D46; }
+.konnet-chat-input-wrap input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#1D2A45; font-size:14px; }
+.dark .konnet-chat-input-wrap input { color:#F5F7FF; }
+.konnet-chat-send { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border-radius:16px; background:#315DB4; color:white; box-shadow:0 5px 14px #315db433; }
+.konnet-chat-send:disabled { opacity:.45; }
+
+.konnet-auth-page { display:flex; flex-direction:column; background:#E9E2FF; color:#17233E; overflow-x:hidden; }
+.konnet-auth-art {
+  position:relative; display:flex; min-height:36vh; align-items:center; justify-content:center; overflow:hidden;
+  padding:calc(30px + var(--safe-top)) 24px 62px;
+  background:linear-gradient(135deg,#315DB4 0%,#6E82D3 56%,#172B62 100%);
+  border-radius:0 0 42px 42px;
+}
+.konnet-auth-art::before {
+  position:absolute; content:''; width:260px; height:320px; left:-110px; bottom:-150px;
+  border-radius:48% 52% 42% 58%; background:rgba(19,43,103,.42); transform:rotate(35deg);
+}
+.konnet-auth-art::after {
+  position:absolute; content:''; width:210px; height:240px; right:-82px; top:-92px;
+  border-radius:45% 55% 60% 40%; background:rgba(220,228,255,.36); transform:rotate(30deg);
+}
+.konnet-auth-orb { position:absolute; border-radius:50%; background:linear-gradient(145deg,#EAF0FF,#8EA8E9 65%,#526DBD); box-shadow:inset -9px -12px 20px #27488b55,0 10px 25px #142e7040; }
+.konnet-auth-orb.orb-one { width:86px;height:86px;left:-24px;top:14%;background:linear-gradient(145deg,#182b60,#3e65b7); }
+.konnet-auth-orb.orb-two { width:58px;height:58px;right:12%;top:20%; }
+.konnet-auth-orb.orb-three { width:104px;height:104px;left:12%;bottom:-32px;background:linear-gradient(145deg,#345db4,#142653); }
+.konnet-auth-orb.orb-four { width:34px;height:34px;right:19%;bottom:12%; }
+.konnet-auth-panel {
+  position:relative; z-index:2; flex:1; margin-top:-34px; padding:30px 24px calc(28px + var(--safe-bottom));
+  border-radius:34px 34px 0 0; background:#fff; box-shadow:0 -8px 30px #263c7510;
+}
+.konnet-auth-field { display:block; }
+.konnet-auth-field span { display:block; margin:0 0 6px 3px; color:#44516A; font-size:11px; font-weight:700; }
+.konnet-auth-field input {
+  width:100%; height:48px; padding:0 14px; border:1px solid #D9DFEA; border-radius:12px;
+  outline:0; background:#fff; color:#1B2945; font-size:14px;
+}
+.konnet-auth-field input:focus { border-color:#4770C5; box-shadow:0 0 0 3px #4770c51a; }
+.konnet-auth-submit { width:100%; height:49px; border-radius:12px; background:linear-gradient(110deg,#315DB4,#526FC5); color:white; font-size:14px; font-weight:700; box-shadow:0 7px 16px #315db42a; }
+.konnet-auth-submit:disabled,.konnet-google-button:disabled { opacity:.6; }
+.konnet-google-button { display:flex; width:100%; height:48px; align-items:center; justify-content:center; gap:10px; border:1px solid #DDE2EC; border-radius:12px; background:#fff; color:#263653; font-size:13px; font-weight:600; }
+@media (min-width:700px) {
+  .konnet-auth-page { min-height:100dvh; align-items:center; justify-content:center; padding:40px; }
+  .konnet-auth-art { width:min(100%,480px); min-height:230px; border-radius:30px 30px 0 0; }
+  .konnet-auth-panel { width:min(100%,480px); flex:0 0 auto; margin-top:-26px; border-radius:30px; }
+}
+@media (max-height:700px) and (max-width:699px) {
+  .konnet-auth-art { min-height:28vh; }
+  .konnet-auth-panel { padding-top:24px; }
+}
+
+/* Future chat actions are visible placeholders only until product approval. */
+.konnet-chat-call-placeholder {
+  display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px;
+  border-radius:999px; background:#172B62; color:#fff;
+}
+.konnet-chat-tool-placeholder {
+  display:grid; place-items:center; width:24px; height:32px; flex:0 0 24px;
+  color:#71809C; opacity:.8;
+}
+.konnet-chat-mic-placeholder {
+  width:44px; height:48px; flex-basis:44px; border-radius:14px;
+  background:#EEF1F8; color:#52627F;
+}
+.dark .konnet-chat-mic-placeholder { background:#202D46; color:#D5DDF0; }
+
+/* Keep chat history independently scrollable on mobile browsers and PWA. */
+.konnet-chat-page { height:100dvh; min-height:0; overflow:hidden; position:relative; }
+.konnet-chat-thread { min-height:0; flex:1 1 auto; overflow-y:auto !important; overscroll-behavior-y:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
+.konnet-chat-composer { position:sticky; bottom:0; }
+
+/* Reference-matched Discover home and creator flow. */
+.konnet-home-header { height:76px; padding-top:var(--safe-top); background:#fff; }
+.konnet-home-bell { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#F5F6FA; color:#29334A; }
+.konnet-discover-title { margin:4px 20px 14px; font-family:'Poppins',sans-serif; font-size:26px; line-height:1.2; font-weight:700; color:#111827; }
+.konnet-stories { padding:0 0 16px; }
+.konnet-stories > div { gap:12px; padding-left:18px; padding-right:18px; }
+.konnet-stories button { width:76px; }
+.konnet-stories button span:first-child { width:76px; height:76px; }
+.konnet-feed { max-width:620px; padding:0 14px 18px; }
+.konnet-post-card { position:relative; margin:0 0 14px; padding:0; border-radius:30px; background:#fff; overflow:hidden; }
+.konnet-post-author { position:absolute; z-index:2; left:14px; bottom:16px; padding:0; color:white; }
+.konnet-post-author button span, .konnet-post-author button { color:white; }
+.konnet-post-card > p { position:absolute; z-index:2; left:14px; right:62px; bottom:8px; color:#fff!important; text-shadow:0 1px 4px #0008; }
+.konnet-post-media { aspect-ratio: .88 / 1; border-radius:30px; background:#dfe5f0; }
+.konnet-post-media img { object-fit:cover; }
+.konnet-post-overlay { top:0; right:10px; bottom:0; left:auto; width:46px; min-height:0; flex-direction:column-reverse; justify-content:flex-end; gap:18px; padding:0 0 24px; background:linear-gradient(90deg,transparent,#0002); }
+.konnet-post-overlay button { flex-direction:column; min-width:40px; color:white; text-shadow:0 1px 3px #0008; }
+.konnet-post-overlay button span { font-size:11px; }
+.konnet-create-page { min-height:100dvh; background:#fff; color:#1f2937; padding-top:var(--safe-top); padding-bottom:var(--safe-bottom); }
+.konnet-create-header { display:flex; height:58px; align-items:center; justify-content:space-between; padding:0 18px; border-bottom:1px solid #e5e7eb; }
+.konnet-create-header>button:first-child { width:30px; text-align:left; font-size:32px; line-height:1; color:#334155; }
+.konnet-create-heading { font-weight:700; font-size:16px; }
+.konnet-share-link { font-size:14px; font-weight:700; color:#315db4; }
+.konnet-share-link:disabled { opacity:.4; }
+.konnet-create-sheet-wrap { position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; }
+.konnet-create-backdrop { position:absolute; inset:0; background:#10182866; }
+.konnet-create-sheet { position:relative; width:100%; padding:10px 14px calc(20px + var(--safe-bottom)); border-radius:24px 24px 0 0; background:white; box-shadow:0 -10px 40px #10182822; }
+.konnet-sheet-handle { width:42px; height:4px; margin:0 auto 14px; border-radius:10px; background:#cbd5e1; }
+.konnet-format-row { display:flex; width:100%; align-items:center; gap:13px; padding:12px 10px; margin:5px 0; border:1px solid #e5e7eb; border-radius:14px; }
+.konnet-format-icon { display:grid; width:40px; height:40px; place-items:center; border:1px solid #e2e8f0; border-radius:50%; color:#6b4bb8; font-size:21px; }
+.konnet-format-row strong { display:block; font-size:14px; font-weight:700; }
+.konnet-format-row small { display:block; margin-top:3px; color:#64748b; font-size:11px; }
+.konnet-editor { max-width:620px; margin:0 auto; }
+.konnet-editor-author { display:flex; align-items:center; gap:12px; padding:12px 18px; font-size:13px; font-weight:600; }
+.konnet-editor-avatar { display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:#e9edff; color:#315db4; font-weight:700; }
+.konnet-editor-caption { width:100%; padding:10px 18px; border:0; border-top:1px solid #e5e7eb; outline:0; resize:none; font-size:14px; }
+.konnet-gallery-picker { display:flex; width:100%; min-height:210px; align-items:center; justify-content:center; padding:12px 18px; background:#f8fafc; }
+.konnet-gallery-picker>span { display:flex; flex-direction:column; align-items:center; gap:10px; color:#64748b; }
+.konnet-gallery-picker>span b { font-size:34px; font-weight:400; color:#315db4; }
+.konnet-gallery-picker>span small { font-size:12px; }
+.konnet-gallery-grid { display:flex; width:100%; gap:8px; overflow-x:auto; }
+.konnet-gallery-thumb { width:calc(33.333% - 6px); height:155px; flex:0 0 calc(33.333% - 6px); border-radius:12px; object-fit:cover; background:#e2e8f0; }
+.konnet-editor-tools { display:flex; gap:8px; overflow-x:auto; padding:12px 14px; border-bottom:1px solid #e5e7eb; }
+.konnet-editor-tools button { flex:0 0 auto; padding:9px 13px; border:1px solid #e5e7eb; border-radius:99px; font-size:12px; }
+.konnet-editor-tools button.active { border-color:#315db4; background:#315db4; color:#fff; }
+.konnet-editor-bottom-tools { display:flex; align-items:center; gap:18px; padding:14px 18px; color:#64748b; font-size:13px; }
+.konnet-editor-publish { display:block; width:calc(100% - 32px); margin:16px; padding:14px; border-radius:12px; background:#315db4; color:white; font-weight:700; }
+.konnet-editor-publish:disabled { opacity:.45; }
+.konnet-upload-progress { margin:10px 16px; padding:14px; border:1px solid #e5e7eb; border-radius:12px; }
+.konnet-upload-progress div { display:flex; justify-content:space-between; font-size:12px; }
+.konnet-upload-progress span { display:block; height:5px; margin:9px 0; border-radius:10px; background:#e9edff; overflow:hidden; }
+.konnet-upload-progress i { display:block; height:100%; border-radius:10px; background:#6b3bb2; transition:width .2s; }
+.konnet-upload-progress small { color:#64748b; font-size:11px; }
+.konnet-upload-complete { display:flex; min-height:65vh; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; }
+.konnet-upload-complete>b { display:grid; width:58px; height:58px; place-items:center; border-radius:50%; background:#e9edff; color:#315db4; font-size:30px; }
+.konnet-upload-complete h2 { font-size:20px; font-weight:700; }
+.konnet-upload-complete p { color:#64748b; font-size:13px; }
+@media(min-width:700px){.konnet-create-sheet{max-width:520px;margin:0 auto 24px;border-radius:24px}.konnet-create-sheet-wrap{justify-content:center}.konnet-create-backdrop{background:#10182866}}
+
+/* Exact reference geometry for the Discover screen; Konnet auth palette retained. */
+.konnet-home { background:#fff!important; color:var(--konnet-ink); padding-bottom:calc(78px + var(--safe-bottom)); }
+.konnet-home-header { height:86px; padding:calc(var(--safe-top) + 10px) 20px 8px; display:flex; align-items:center; justify-content:space-between; }
+.konnet-home-header>button:first-child { width:54px; height:54px; overflow:hidden; }
+.konnet-home-header>button:first-child>div { width:54px!important;height:54px!important; }
+.konnet-home-bell { width:50px;height:50px;background:#F5F6FB;color:#172B62; }
+.konnet-discover-title { margin:10px 20px 18px; font-size:26px; font-weight:600; line-height:1.2; letter-spacing:-.5px; color:#17233E; }
+.konnet-stories { width:100%; padding:0 0 18px; background:#fff; }
+.konnet-stories-track { display:flex; gap:12px; overflow-x:auto; padding:0 18px; scrollbar-width:none; }
+.konnet-stories-track::-webkit-scrollbar { display:none; }
+.konnet-story-item { display:flex; width:82px; flex:0 0 82px; flex-direction:column; align-items:center; gap:7px; color:#263653; font-size:12px; }
+.konnet-story-item>span:last-child { max-width:82px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.konnet-story-ring { width:78px;height:78px;display:grid;place-items:center;border-radius:50%;padding:3px; }
+.konnet-story-ring.has-story { border:2px solid #315DB4; }
+.konnet-story-ring.add-story { background:#F7EDE9; color:#315DB4; }
+.konnet-story-ring.add-story b { font-size:32px; font-weight:400; line-height:1; }
+.konnet-feed { max-width:560px; padding:0 14px 18px!important; }
+.konnet-post-card { position:relative; margin:0 0 14px; padding:0; overflow:hidden; border-radius:30px; background:#172B62; }
+.konnet-post-media { position:relative; width:100%; aspect-ratio:.88/1; overflow:hidden; border-radius:30px; background:#dce3f2; }
+.konnet-post-media>img { position:absolute; inset:0; width:100%;height:100%;object-fit:cover; }
+.konnet-post-image-fallback { position:absolute;inset:0;background:linear-gradient(145deg,#dce5f7,#9aadd8 52%,#315db4); }
+.konnet-post-shade { position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent 0%,rgba(9,20,48,.12) 35%,rgba(9,20,48,.82) 100%);pointer-events:none; }
+.konnet-post-author { position:absolute;z-index:2;left:14px;right:58px;bottom:54px;display:flex;align-items:center;gap:9px;color:white; }
+.konnet-post-author>button:first-child>div { border:2px solid rgba(255,255,255,.8); }
+.konnet-post-author>button:nth-child(2) { flex:1;min-width:0; }
+.konnet-post-time { font-size:10px;white-space:nowrap;color:#fff9; }
+.konnet-post-caption { position:absolute;z-index:2;left:14px;right:60px;bottom:12px;margin:0;color:white;font-size:12px;line-height:1.35;text-shadow:0 1px 4px #0008;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.konnet-post-overlay { position:absolute;z-index:3;top:0;right:7px;bottom:12px;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:18px;width:46px;padding:0 0 12px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.12)); }
+.konnet-post-overlay button { display:flex;flex-direction:column;align-items:center;gap:4px;color:white;text-shadow:0 1px 4px #0008;font-size:11px; }
+.konnet-post-overlay button svg { width:22px;height:22px; }
+.app-bottom-nav.konnet-reference-nav { left:0;right:0;width:100%;height:78px;padding:5px 12px calc(5px + var(--safe-bottom));grid-template-columns:1fr 1fr 1.15fr 1fr 1fr; background:rgba(255,255,255,.97)!important;color:#7B8496!important;border-top:1px solid #EDF0F6;box-shadow:0 -5px 20px rgba(23,35,62,.05);backdrop-filter:blur(16px); }
+.konnet-reference-nav-item { min-width:0;height:100%;color:#7B8496; }
+.konnet-reference-nav-item[aria-current="page"] { color:#315DB4; }
+.konnet-reference-nav-icon { position:relative;display:grid;place-items:center;width:30px;height:30px; }
+.konnet-reference-nav-icon svg { width:23px;height:23px; }
+.konnet-reference-nav-label { font-size:10px;line-height:1.1;font-weight:500; }
+.konnet-reference-create { display:grid;place-items:center;width:58px;height:58px;margin-top:-26px;border-radius:50%;background:linear-gradient(135deg,#315DB4,#526FC5);color:white;border:5px solid white;box-shadow:0 4px 14px #315db444; }
+.konnet-reference-create svg { width:25px;height:25px; }
+.konnet-create-page { background:#fff!important;color:#17233E!important; }
+.konnet-create-header { height:58px;border-bottom:1px solid #E5E9F2; }
+.konnet-share-link { color:#315DB4; }
+.konnet-create-sheet { background:#fff; }
+.konnet-format-icon { color:#315DB4;border-color:#DCE4F5; }
+.konnet-editor-tools button.active,.konnet-editor-publish { background:#315DB4;border-color:#315DB4; }
+
+/* Centered upload action with a dedicated Reels shortcut directly beneath it. */
+.app-bottom-nav.konnet-reference-nav { display:grid!important;grid-template-columns:1fr 1fr 1fr 1fr 1fr!important;align-items:center;height:112px;padding:7px 12px calc(7px + var(--safe-bottom)); }
+.konnet-reference-nav-item { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;padding-top:25px;background:transparent;border:0; }
+.konnet-reference-center { display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%;min-width:0; }
+.konnet-reference-create { display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;margin-top:-22px;border:5px solid #fff;border-radius:50%;background:linear-gradient(135deg,#315DB4,#526FC5);color:#fff;box-shadow:0 4px 14px #315db444; }
+.konnet-reference-create svg { width:25px;height:25px; }
+.konnet-reference-reels { display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px;padding:2px 7px;color:#7B8496;font-size:10px;line-height:1.1; }
+.konnet-reference-reels svg { width:14px;height:14px; }
+.konnet-reference-reels.active { color:#315DB4;font-weight:700; }
+.konnet-home { padding-bottom:calc(112px + var(--safe-bottom))!important; }
+@media(min-width:700px){.app-bottom-nav.konnet-reference-nav{height:92px}.konnet-reference-nav-item{padding-top:18px}}
+
+/* Final upload control: icon-only, raised and overlapping the nav edge like the supplied reference. */
+.app-bottom-nav.konnet-reference-nav {
+  height:104px!important;
+  padding:6px 12px calc(6px + var(--safe-bottom))!important;
+  overflow:visible!important;
+  border-radius:0!important;
+}
+.konnet-reference-center {
+  position:relative;
+  z-index:5;
+  align-items:center;
+  justify-content:flex-start;
+  overflow:visible;
+}
+.konnet-reference-create {
+  width:78px!important;
+  height:78px!important;
+  flex:0 0 78px!important;
+  margin-top:-34px!important;
+  border:6px solid #fff!important;
+  border-radius:50%!important;
+  background:#ee4b43!important;
+  color:#fff!important;
+  box-shadow:0 5px 15px rgba(238,75,67,.24)!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.konnet-reference-create svg { width:30px!important;height:30px!important;stroke-width:2.2!important; }
+.konnet-reference-reels {
+  position:relative;
+  z-index:6;
+  margin-top:0!important;
+  min-height:20px;
+  font-size:10px!important;
+  color:#7B8496!important;
+}
+.konnet-reference-nav-item { padding-top:22px!important; }
+.konnet-home { padding-bottom:calc(104px + var(--safe-bottom))!important; }
+@media(min-width:700px) {
+  .app-bottom-nav.konnet-reference-nav { height:92px!important; }
+  .konnet-reference-create { width:72px!important;height:72px!important;margin-top:-31px!important; }
+}
+
+
+/* Bottom navigation: exact four-item layout and raised centre action from supplied reference. */
+.app-bottom-nav.konnet-reference-nav {
+  position: fixed!important;
+  left: 4%!important;
+  right: 4%!important;
+  bottom: calc(8px + var(--safe-bottom))!important;
+  width: 92%!important;
+  max-width: none!important;
+  height: 78px!important;
+  min-height: 78px!important;
+  display: grid!important;
+  grid-template-columns: repeat(4, minmax(0, 1fr))!important;
+  align-items: stretch!important;
+  gap: 0!important;
+  padding: 7px 8px calc(7px + var(--safe-bottom))!important;
+  overflow: visible!important;
+  border: 0!important;
+  border-radius: 34px!important;
+  background: #fff!important;
+  color: #85858A!important;
+  box-shadow: 0 5px 20px rgba(30,35,55,.10)!important;
+  backdrop-filter: none!important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
+  display: flex!important;
+  min-width: 0!important;
+  width: 100%!important;
+  height: 100%!important;
+  flex-direction: column!important;
+  align-items: center!important;
+  justify-content: center!important;
+  gap: 5px!important;
+  padding: 9px 0 0!important;
+  border: 0!important;
+  border-radius: 0!important;
+  background: transparent!important;
+  color: #89898E!important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item[aria-current="page"] {
+  color: #E94A3F!important;
+  background: linear-gradient(180deg,rgba(255,235,232,0) 0%,rgba(255,235,232,.72) 100%)!important;
+}
+.konnet-reference-nav-icon { width: 42px!important;height: 35px!important;display:grid!important;place-items:center!important; }
+.konnet-reference-nav-icon svg { width: 27px!important;height: 27px!important;stroke-width: 1.65!important; }
+.konnet-reference-nav-label { color: inherit!important;font-size: 12px!important;line-height: 1.1!important;font-weight: 500!important; }
+.app-bottom-nav.konnet-reference-nav::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -35px;
+  width: 84px;
+  height: 70px;
+  transform: translateX(-50%);
+  border-radius: 0 0 44px 44px;
+  background: #fff;
+  pointer-events: none;
+}
+.konnet-reference-create {
+  position: absolute!important;
+  z-index: 8!important;
+  left: 50%!important;
+  top: -30px!important;
+  transform: translateX(-50%)!important;
+  display: grid!important;
+  place-items: center!important;
+  width: 58px!important;
+  height: 58px!important;
+  margin: 0!important;
+  padding: 0!important;
+  border: 5px solid #fff!important;
+  border-radius: 50%!important;
+  background: #F04438!important;
+  color: #fff!important;
+  box-shadow: 0 4px 10px rgba(45,35,35,.22)!important;
+}
+.konnet-reference-create svg { width: 27px!important;height: 27px!important;stroke-width: 2!important; }
+.konnet-home { padding-bottom: calc(94px + var(--safe-bottom))!important; }
+@media (max-width: 380px) {
+  .app-bottom-nav.konnet-reference-nav { height: 72px!important;min-height:72px!important;border-radius:31px!important; }
+  .konnet-reference-nav-create { width:54px!important;height:54px!important;top:-27px!important; }
+  .konnet-reference-create { width:54px!important;height:54px!important;top:-27px!important; }
+  .konnet-reference-nav-label { font-size:11px!important; }
+}
+
+
+/* Keep the entire profile surface vertically scrollable on mobile browsers and PWA. */
+.konnet-profile-page {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.konnet-profile-page > .konnet-profile-topbar { flex-shrink: 0; }
+.konnet-profile-page > .konnet-profile-hero,
+.konnet-profile-page > .konnet-profile-tabs,
+.konnet-profile-page > .konnet-profile-grid { flex-shrink: 0; }
+
+
+/* Konnet application palette — white and orange. Connected K logo gradient remains independent. */
+:root {
+  color-scheme: light;
+  --konnet-primary: #F97316;
+  --konnet-secondary: #EA580C;
+  --konnet-accent: #FDBA74;
+  --konnet-primary-soft: #FFF1E6;
+  --konnet-blue: #F97316;
+  --konnet-purple: #EA580C;
+  --konnet-soft-blue: #FFF1E6;
+  --konnet-lavender: #FFEDD5;
+  --konnet-deep: #C2410C;
+  --konnet-ink: #1C1917;
+  --konnet-muted: #78716C;
+  --konnet-canvas: #FFFFFF;
+  --konnet-surface: #FFFFFF;
+  --konnet-line: #F1E7DF;
+  --konnet-shadow-soft: 0 8px 28px rgba(124, 45, 18, .06);
+}
+.dark {
+  color-scheme: dark;
+  --konnet-primary: #FB923C;
+  --konnet-secondary: #F97316;
+  --konnet-accent: #FDBA74;
+  --konnet-primary-soft: rgba(249, 115, 22, .16);
+  --konnet-blue: #FB923C;
+  --konnet-purple: #F97316;
+  --konnet-soft-blue: rgba(249, 115, 22, .16);
+  --konnet-lavender: rgba(251, 146, 60, .12);
+  --konnet-deep: #7C2D12;
+  --konnet-ink: #F5F5F4;
+  --konnet-muted: #A8A29E;
+  --konnet-canvas: #080808;
+  --konnet-surface: #111111;
+  --konnet-line: #292524;
+  --konnet-shadow-soft: none;
+}
+
+/* Shared interactive states */
+.gradient-bg { background: linear-gradient(120deg, var(--konnet-primary), var(--konnet-secondary)) !important; }
+.gradient-text { background-image: linear-gradient(100deg, var(--konnet-primary), var(--konnet-secondary)) !important; }
+.story-ring, .konnet-story-ring.has-story { background: linear-gradient(135deg, var(--konnet-primary), var(--konnet-secondary)); }
+.konnet-nav-item[aria-current="page"],
+.konnet-reference-nav-item[aria-current="page"] { color: var(--konnet-primary) !important; }
+.konnet-nav-item[aria-current="page"] .konnet-nav-icon { background: var(--konnet-primary-soft); }
+.konnet-reference-nav-item[aria-current="page"] { background: linear-gradient(180deg, transparent, var(--konnet-primary-soft)) !important; }
+.konnet-reference-create,
+.konnet-nav-create { background: linear-gradient(135deg, var(--konnet-primary), var(--konnet-secondary)) !important; box-shadow: 0 5px 16px color-mix(in srgb, var(--konnet-primary) 25%, transparent) !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline-color: var(--konnet-primary); }
+
+/* Home and content surfaces */
+.konnet-home-header, .konnet-home, .konnet-stories { background: var(--konnet-surface) !important; }
+.konnet-home-bell, .konnet-header-action { background: var(--konnet-primary-soft); color: var(--konnet-deep); }
+.konnet-discover-title { color: var(--konnet-ink); }
+.konnet-post-card { background: var(--konnet-surface); }
+.konnet-story-ring.has-story { border-color: var(--konnet-primary); }
+.konnet-story-ring.add-story { background: var(--konnet-primary-soft); color: var(--konnet-primary); }
+
+/* Profile surfaces — replace the previous purple hero and tab indicator. */
+.konnet-profile-topbar,
+.konnet-profile-hero { background: linear-gradient(145deg, var(--konnet-primary), var(--konnet-deep)) !important; }
+.konnet-profile-avatar > div { border-color: var(--konnet-accent); }
+.konnet-profile-tabs { background: var(--konnet-surface); }
+.konnet-profile-tabs button.active { color: var(--konnet-primary); }
+.konnet-profile-tabs button.active::after { background: var(--konnet-primary); }
+
+/* Messages and chat */
+.konnet-messages-page, .konnet-chat-page, .konnet-chat-thread { background: var(--konnet-canvas); color: var(--konnet-ink); }
+.konnet-messages-header, .konnet-chat-header, .konnet-conversation-list { background: var(--konnet-surface); border-color: var(--konnet-line); }
+.konnet-chat-add, .konnet-chat-send, .konnet-chat-call-placeholder,
+.konnet-chat-profile-button { background: linear-gradient(120deg, var(--konnet-primary), var(--konnet-secondary)); color: #fff; border-color: transparent; }
+.konnet-chat-empty-icon { background: var(--konnet-primary-soft); color: var(--konnet-primary); }
+.konnet-message-out { background: linear-gradient(120deg, var(--konnet-primary), var(--konnet-secondary)); color: #fff; }
+.konnet-message-in { background: #E8EDF8; color: #26334B; }
+.dark .konnet-message-in { background: #202D46; color: #F1F4FC; }
+.konnet-chat-search, .konnet-chat-input-wrap { background: var(--konnet-canvas); border-color: var(--konnet-line); }
+.konnet-chat-composer { background: color-mix(in srgb, var(--konnet-surface) 96%, transparent); border-color: var(--konnet-line); }
+
+/* Authentication and creation flow */
+.konnet-auth-page { background: var(--konnet-primary-soft); color: var(--konnet-ink); }
+.konnet-auth-art { background: linear-gradient(135deg, var(--konnet-primary), var(--konnet-secondary), #1E3A8A); }
+.konnet-auth-panel, .konnet-create-page, .konnet-create-sheet { background: var(--konnet-surface); color: var(--konnet-ink); }
+.konnet-auth-field input { background: var(--konnet-surface); color: var(--konnet-ink); border-color: var(--konnet-line); }
+.konnet-auth-field input:focus { border-color: var(--konnet-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--konnet-primary) 14%, transparent); }
+.konnet-auth-submit, .konnet-editor-publish,
+.konnet-editor-tools button.active { background: linear-gradient(110deg, var(--konnet-primary), var(--konnet-secondary)); border-color: var(--konnet-primary); color: #fff; }
+.konnet-format-icon, .konnet-share-link, .konnet-editor-avatar,
+.konnet-gallery-picker > span b, .konnet-upload-complete > b { color: var(--konnet-primary); }
+.konnet-format-icon, .konnet-editor-tools button.active { border-color: var(--konnet-primary); }
+.konnet-editor-avatar, .konnet-upload-complete > b { background: var(--konnet-primary-soft); }
+.konnet-upload-progress span { background: var(--konnet-primary-soft); }
+.konnet-upload-progress i { background: linear-gradient(90deg, var(--konnet-primary), var(--konnet-secondary)); }
+
+/* Explicit dark-theme surface and text pairings across shared screens. */
+.dark .app-shell, .dark .konnet-home, .dark .konnet-home-header,
+.dark .konnet-stories, .dark .konnet-profile-tabs,
+.dark .konnet-create-page { background: var(--konnet-canvas) !important; color: var(--konnet-ink) !important; }
+.dark .konnet-card, .dark .konnet-auth-panel, .dark .konnet-create-sheet,
+.dark .konnet-conversation-list { background: var(--konnet-surface); border-color: var(--konnet-line); color: var(--konnet-ink); }
+.dark .konnet-discover-title, .dark .konnet-story-item,
+.dark .konnet-create-header > button:first-child { color: var(--konnet-ink); }
+.dark .konnet-home-bell, .dark .konnet-header-action { background: var(--konnet-primary-soft); color: #C7D2FE; }
+.dark .konnet-auth-field span { color: #C7D2FE; }
+.dark .konnet-auth-field input, .dark .konnet-google-button { background: #17223A; color: #F1F5F9; border-color: var(--konnet-line); }
+.dark .konnet-chat-search, .dark .konnet-chat-input-wrap { background: #17223A; border-color: var(--konnet-line); }
+.dark .konnet-chat-back { color: #E7ECFA; }
+.dark .konnet-reference-nav { background: rgba(17, 26, 45, .97) !important; border-color: var(--konnet-line) !important; }
+.dark .app-bottom-nav.konnet-reference-nav::before { background: var(--konnet-surface); }
+.dark .konnet-reference-create { border-color: var(--konnet-surface) !important; }
+
+
+/* Chat attachments, voice notes and call interface */
+.konnet-chat-call-button,.konnet-chat-attach{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border:0;border-radius:999px;background:var(--konnet-primary-soft);color:var(--konnet-primary);}
+.konnet-chat-call-button:disabled,.konnet-chat-attach:disabled{opacity:.45;}
+.konnet-chat-attach.is-recording{background:#FEE2E2;color:#DC2626;animation:konnet-record-pulse 1.2s ease-in-out infinite;}
+@keyframes konnet-record-pulse{50%{box-shadow:0 0 0 7px rgba(220,38,38,.12);}}
+.konnet-call-overlay{position:fixed;inset:0;z-index:100;background:rgba(5,10,24,.82);display:flex;align-items:center;justify-content:center;padding:20px;}
+.konnet-call-panel{width:min(100%,440px);max-height:90dvh;overflow:auto;border:1px solid var(--konnet-line);border-radius:28px;padding:22px;background:var(--konnet-surface);color:var(--konnet-ink);box-shadow:0 24px 80px rgba(0,0,0,.28);}
+.konnet-call-video-stage{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:20px;background:#050914;margin:12px 0 20px;}
+.konnet-call-remote-video{width:100%;height:100%;object-fit:cover;}
+.konnet-call-local-video{position:absolute;right:12px;bottom:12px;width:28%;max-height:34%;aspect-ratio:3/4;object-fit:cover;border:2px solid white;border-radius:14px;background:#172033;}
+.konnet-call-avatar-stage{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.konnet-call-control{min-height:44px;padding:0 17px;border-radius:999px;background:var(--konnet-primary-soft);color:var(--konnet-primary);font-weight:650;font-size:13px;}
+.konnet-call-control.is-end{background:#DC2626;color:white;}
+.konnet-call-control.is-accept{background:#16A34A;color:white;}
+.dark .konnet-chat-attach,.dark .konnet-chat-call-button{background:var(--konnet-primary-soft);color:#BFDBFE;}
+@media(prefers-reduced-motion:reduce){.konnet-chat-attach.is-recording{animation:none;}}
+
+
+/* Keep the dock viewport-fixed while the feed scrolls.
+   Remove the transform containing block created by the screen transition. */
+.konnet-screen {
+  transform:none !important;
+  will-change:opacity !important;
+}
+.app-bottom-nav.konnet-reference-nav {
+  position:fixed !important;
+  z-index:1000 !important;
+}
+/* Reference-matched Home, Messages and floating dock.
+   Layout and component positions stay unchanged; colour follows the app theme. */
+.konnet-home {
+  min-height: 100dvh;
+  padding-bottom: calc(94px + var(--safe-bottom)) !important;
+  background: var(--konnet-canvas) !important;
+  color: var(--konnet-ink) !important;
+}
+.konnet-home-header {
+  height: 76px !important;
+  padding: calc(10px + var(--safe-top)) 18px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: var(--konnet-canvas) !important;
+  color: var(--konnet-ink) !important;
+}
+.konnet-home-brand { display:flex; align-items:center; gap:8px; color:var(--konnet-ink) !important; font-size:12px; font-weight:800; letter-spacing:.13em; }
+.konnet-home-brand img { width:34px; height:34px; object-fit:contain; }
+.konnet-home-actions { display:flex; align-items:center; gap:9px; }
+.konnet-home-action {
+  position:relative; display:grid; place-items:center; width:43px; height:43px;
+  border:0; border-radius:50%; background:var(--konnet-primary-soft) !important; color:var(--konnet-primary) !important;
+}
+.konnet-home-action.is-message { background:var(--konnet-primary) !important; color:#fff !important; }
+.konnet-home-action i { position:absolute; right:5px; top:5px; width:8px; height:8px; border-radius:50%; background:#EF4444; border:1px solid var(--konnet-canvas); }
+.konnet-home .konnet-discover-title { margin:3px 18px 12px; color:var(--konnet-ink) !important; font-size:25px; }
+.konnet-home .konnet-stories { background:var(--konnet-canvas) !important; padding:0 0 14px !important; }
+.konnet-home .konnet-stories-track { gap:12px; padding:0 16px; }
+.konnet-home .konnet-story-item { color:var(--konnet-ink) !important; }
+.konnet-home .konnet-story-ring { width:68px !important; height:68px !important; border:2px solid var(--konnet-primary); }
+.konnet-home .konnet-story-ring.add-story { background:var(--konnet-primary-soft) !important; color:var(--konnet-primary) !important; border:2px dashed var(--konnet-accent) !important; }
+.konnet-home .konnet-feed { padding:0 12px 18px !important; }
+.konnet-home .konnet-post-card { background:var(--konnet-surface) !important; border:1px solid var(--konnet-line) !important; border-radius:22px !important; margin-bottom:16px !important; }
+.konnet-home .konnet-post-author,
+.konnet-home .konnet-post-card > p { color:var(--konnet-ink) !important; }
+.konnet-home .konnet-post-media { border-radius:0 !important; }
+.konnet-home .konnet-post-overlay { color:#fff; }
+.konnet-home .konnet-post-overlay button { color:#fff !important; }
+.dark .konnet-home .konnet-post-card { background:var(--konnet-surface) !important; border-color:var(--konnet-line) !important; }
+.dark .konnet-home .konnet-post-author,
+.dark .konnet-home .konnet-post-card > p { color:var(--konnet-ink) !important; }
+
+/* Messages keeps the reference inbox layout and follows the same theme tokens. */
+.konnet-messages-page {
+  min-height:100dvh;
+  padding-bottom:calc(24px + var(--safe-bottom)) !important;
+  background:var(--konnet-canvas) !important;
+  color:var(--konnet-ink) !important;
+}
+.konnet-messages-header {
+  position:relative !important; top:auto !important; z-index:2;
+  padding:calc(16px + var(--safe-top)) 20px 14px !important;
+  background:var(--konnet-canvas) !important; border:0 !important;
+}
+.konnet-messages-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.konnet-messages-heading h1 { margin:0; font-size:25px; line-height:1.2; font-weight:750; letter-spacing:-.04em; color:var(--konnet-ink) !important; }
+.konnet-messages-new { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--konnet-primary-soft) !important; color:var(--konnet-primary) !important; }
+.konnet-messages-page .konnet-chat-search {
+  width:100%; height:44px; border:0 !important; border-radius:14px !important;
+  padding:0 14px; background:var(--konnet-primary-soft) !important; color:var(--konnet-muted) !important;
+}
+.konnet-messages-page .konnet-chat-search input { color:var(--konnet-ink) !important; }
+.konnet-chat-quick-contacts { padding:0 0 16px; background:var(--konnet-canvas) !important; }
+.konnet-chat-quick-contacts .konnet-stories { background:var(--konnet-canvas) !important; padding:2px 0 0 !important; }
+.konnet-chat-quick-contacts .konnet-stories-track { gap:14px; padding:0 20px; }
+.konnet-chat-quick-contacts .konnet-story-item { color:var(--konnet-ink) !important; }
+.konnet-chat-quick-contacts .konnet-story-ring { width:66px !important; height:66px !important; border:0 !important; background:var(--konnet-primary-soft) !important; }
+.konnet-chat-quick-contacts .konnet-story-ring.has-story { padding:2px; background:linear-gradient(135deg,var(--konnet-primary),var(--konnet-secondary)) !important; }
+.konnet-chat-quick-contacts .konnet-story-ring.add-story { border:1.5px dashed var(--konnet-accent) !important; background:var(--konnet-canvas) !important; color:var(--konnet-primary) !important; }
+.konnet-messages-list-section { padding:0 20px 24px; background:var(--konnet-canvas) !important; }
+.konnet-messages-list-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
+.konnet-messages-list-heading h2 { margin:0; color:var(--konnet-ink) !important; font-size:20px; font-weight:750; }
+.konnet-messages-list-heading button { padding:8px; color:var(--konnet-muted) !important; letter-spacing:2px; }
+.konnet-messages-page .konnet-conversation-list { padding:0 !important; background:var(--konnet-canvas) !important; }
+.konnet-messages-page .konnet-conversation-row {
+  min-height:88px; gap:13px; padding:14px 0 !important;
+  border-bottom:1px solid var(--konnet-line) !important; color:var(--konnet-ink) !important;
+}
+.konnet-conversation-avatar { position:relative; display:block; flex:0 0 54px; }
+.konnet-messages-page .konnet-conversation-row strong { color:var(--konnet-ink) !important; }
+.konnet-conversation-row time { color:var(--konnet-muted) !important; }
+.konnet-conversation-preview { color:var(--konnet-muted) !important; }
+.konnet-unread-count { display:grid; place-items:center; flex:0 0 25px; width:25px; height:25px; border-radius:50%; background:var(--konnet-primary) !important; color:white; font-size:12px; font-weight:700; }
+.dark .konnet-messages-page .text-slate-700,
+.dark .konnet-messages-page .text-slate-400 { color:var(--konnet-muted) !important; }
+
+/* Floating dock geometry remains the selected reference style in both themes. */
+.app-bottom-nav.konnet-reference-nav {
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  left:5% !important; right:5% !important; bottom:calc(10px + var(--safe-bottom)) !important;
+  width:90% !important; height:70px !important; min-height:70px !important;
+  padding:6px 9px !important; border:1px solid var(--konnet-line) !important;
+  border-radius:25px !important; background:var(--konnet-surface) !important;
+  box-shadow:0 8px 28px rgba(17,24,39,.14) !important; backdrop-filter:blur(18px) !important;
+}
+.app-bottom-nav.konnet-reference-nav::before { display:none !important; }
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-spacer {
+  display:block !important;
+  min-width:0 !important;
+  width:100% !important;
+  height:100% !important;
+  pointer-events:none !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  min-width:0 !important; padding:0 !important; gap:0 !important;
+  color:var(--konnet-muted) !important; background:transparent !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item[aria-current="page"] {
+  color:var(--konnet-primary) !important; background:transparent !important;
+}
+.konnet-reference-nav-icon { width:100% !important; height:42px !important; display:grid !important; place-items:center !important; }
+.konnet-reference-nav-icon svg { width:25px !important; height:25px !important; stroke-width:1.8 !important; }
+.konnet-reference-nav-label { display:none !important; }
+.konnet-reference-create {
+  position:absolute !important; z-index:8 !important; left:50% !important; top:50% !important;
+  transform:translate(-50%,-50%) !important; display:grid !important; place-items:center !important;
+  width:58px !important; height:58px !important; margin:0 !important; padding:0 !important;
+  border:4px solid var(--konnet-surface) !important; border-radius:50% !important;
+  background:var(--konnet-primary) !important; color:#fff !important;
+  box-shadow:0 7px 18px color-mix(in srgb,var(--konnet-primary) 30%,transparent) !important;
+}
+.konnet-reference-create svg { width:27px !important; height:27px !important; stroke-width:2 !important; }
+.dark .app-bottom-nav.konnet-reference-nav { background:var(--konnet-surface) !important; border-color:var(--konnet-line) !important; }
+.dark .app-bottom-nav.konnet-reference-nav .konnet-reference-nav-item { color:var(--konnet-muted) !important; }
+.dark .app-bottom-nav.konnet-reference-nav .konnet-reference-nav-item[aria-current="page"] { color:var(--konnet-primary) !important; }
+@media(max-width:380px) {
+  .app-bottom-nav.konnet-reference-nav { height:66px !important; min-height:66px !important; }
+  .konnet-reference-create { width:54px !important; height:54px !important; top:50% !important; transform:translate(-50%,-50%) !important; }
+}
+
+
+/* Messages inbox reference: compact header, contact strip, clean chat list and fixed New Chat footer. */
+.konnet-messages-page { padding-bottom:calc(94px + var(--safe-bottom)) !important; }
+.konnet-messages-header { padding:calc(20px + var(--safe-top)) 20px 14px !important; }
+.konnet-messages-heading { margin-bottom:20px !important; }
+.konnet-messages-heading h1 { font-size:23px !important; font-weight:700 !important; letter-spacing:-.035em !important; }
+.konnet-messages-search-toggle {
+  display:grid !important; place-items:center !important; width:42px !important; height:42px !important;
+  border:0 !important; background:transparent !important; color:var(--konnet-ink) !important;
+}
+.konnet-messages-page .konnet-chat-search { margin-top:2px; }
+.konnet-chat-quick-contacts { padding:0 0 20px !important; }
+.konnet-messages-list-section { padding:0 20px 24px !important; }
+.konnet-messages-list-heading { margin-bottom:12px !important; }
+.konnet-messages-list-heading h2 { font-size:20px !important; }
+.konnet-messages-page .konnet-conversation-row { min-height:86px !important; padding:12px 0 !important; border-bottom:0 !important; }
+.konnet-messages-page .konnet-conversation-row strong { font-size:14px !important; font-weight:650 !important; }
+.konnet-messages-page .konnet-conversation-row time { font-size:11px !important; }
+.konnet-messages-page .konnet-conversation-preview { font-size:12px !important; }
+.konnet-messages-bottom-bar {
+  position:fixed !important; z-index:900 !important; left:0 !important; right:0 !important;
+  bottom:0 !important; height:calc(76px + var(--safe-bottom)) !important;
+  padding:8px 26px calc(8px + var(--safe-bottom)) !important;
+  display:grid !important; grid-template-columns:48px minmax(150px,1fr) 48px !important;
+  align-items:center !important; justify-items:center !important; gap:16px !important;
+  background:color-mix(in srgb,var(--konnet-canvas) 88%,transparent) !important;
+  backdrop-filter:blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%) !important;
+  border-top:1px solid color-mix(in srgb,var(--konnet-line) 65%,transparent) !important;
+}
+.konnet-messages-bottom-icon {
+  display:grid !important; place-items:center !important; width:44px !important; height:44px !important;
+  border:0 !important; background:transparent !important; color:var(--konnet-muted) !important;
+}
+.konnet-messages-bottom-icon svg { width:24px !important; height:24px !important; }
+.konnet-messages-new-chat {
+  width:min(100%,196px) !important; height:46px !important; border:0 !important; border-radius:999px !important;
+  background:#171717 !important; color:#fff !important; font-size:14px !important; font-weight:600 !important;
+}
+.dark .konnet-messages-bottom-bar {
+  background:rgba(8,8,8,.88) !important; border-color:var(--konnet-line) !important;
+}
+.dark .konnet-messages-new-chat { background:#F97316 !important; color:#fff !important; }
+
+/* Home floating dock stays pinned above the feed with a translucent glass surface. */
+.app-bottom-nav.konnet-reference-nav {
+  background:rgba(255,255,255,.78) !important;
+  backdrop-filter:blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%) !important;
+  box-shadow:0 8px 30px rgba(28,25,23,.12) !important;
+  border:1px solid rgba(255,255,255,.72) !important;
+}
+.dark .app-bottom-nav.konnet-reference-nav {
+  background:rgba(8,8,8,.76) !important;
+  backdrop-filter:blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(155%) !important;
+  border:1px solid rgba(255,255,255,.09) !important;
+  box-shadow:0 8px 30px rgba(0,0,0,.32) !important;
+}
+.konnet-home { padding-bottom:calc(112px + var(--safe-bottom)) !important; }
+
+
+/* Final positioning pass: fixed glass dock on Home; compact New Chat control on Messages. */
+.konnet-screen,
+.konnet-screen-forward,
+.konnet-screen-back {
+  transform:none !important;
+  animation:none !important;
+  will-change:auto !important;
+}
+.konnet-home {
+  position:relative !important;
+  min-height:100dvh !important;
+  padding-bottom:calc(112px + var(--safe-bottom)) !important;
+}
+.app-bottom-nav.konnet-reference-nav {
+  position:fixed !important;
+  left:5% !important;
+  right:5% !important;
+  bottom:calc(14px + var(--safe-bottom)) !important;
+  top:auto !important;
+  width:90% !important;
+  height:70px !important;
+  min-height:70px !important;
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  align-items:center !important;
+  border-radius:26px !important;
+  background:rgba(255,255,255,.76) !important;
+  border:1px solid rgba(255,255,255,.82) !important;
+  box-shadow:0 10px 32px rgba(28,25,23,.13) !important;
+  backdrop-filter:blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(170%) !important;
+  z-index:1000 !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-item {
+  position:relative !important;
+  height:100% !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.app-bottom-nav.konnet-reference-nav > .konnet-reference-nav-spacer { height:100% !important; }
+.konnet-reference-create {
+  top:50% !important;
+  left:50% !important;
+  transform:translate(-50%,-50%) !important;
+  width:58px !important;
+  height:58px !important;
+}
+.dark .app-bottom-nav.konnet-reference-nav {
+  background:rgba(10,10,10,.76) !important;
+  border-color:rgba(255,255,255,.10) !important;
+  box-shadow:0 10px 32px rgba(0,0,0,.38) !important;
+}
+
+/* Match the Messages reference: a floating black New Chat pill, not a full-width tab bar. */
+.konnet-messages-bottom-bar {
+  position:fixed !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:calc(14px + var(--safe-bottom)) !important;
+  transform:translateX(-50%) !important;
+  width:min(88%,360px) !important;
+  height:58px !important;
+  padding:4px 8px !important;
+  display:grid !important;
+  grid-template-columns:44px minmax(0,196px) 44px !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  gap:10px !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+.konnet-messages-bottom-icon {
+  width:42px !important;
+  height:42px !important;
+  color:var(--konnet-muted) !important;
+}
+.konnet-messages-new-chat {
+  width:100% !important;
+  max-width:196px !important;
+  height:46px !important;
+  border-radius:999px !important;
+  background:#171717 !important;
+  color:#fff !important;
+  font-size:14px !important;
+  font-weight:600 !important;
+}
+.dark .konnet-messages-new-chat { background:#F97316 !important; color:#fff !important; }
+.dark .konnet-messages-bottom-icon { color:#A8A29E !important; }
+@media(max-width:380px) {
+  .app-bottom-nav.konnet-reference-nav { height:66px !important; min-height:66px !important; }
+  .konnet-reference-create { width:54px !important; height:54px !important; }
+}
+
+
+/* Voice-note bubble styled to match the supplied reference. */
+.konnet-voice-note {
+  display:flex; align-items:center; gap:12px; width:min(100%,330px); min-width:245px;
+  min-height:66px; padding:10px 12px; border-radius:999px;
+}
+.konnet-voice-note.is-sent { background:rgba(255,255,255,.13); color:#fff; }
+.konnet-voice-note.is-received { background:rgba(0,0,0,.055); color:#292524; }
+.dark .konnet-voice-note.is-received { background:rgba(255,255,255,.09); color:#fff; }
+.konnet-voice-play {
+  display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px;
+  border:0; border-radius:50%; background:#F97316; color:white;
+}
+.konnet-voice-play svg { width:22px; height:22px; }
+.konnet-voice-wave { display:flex; align-items:center; justify-content:space-between; gap:3px; flex:1; height:34px; min-width:80px; }
+.konnet-voice-wave span { display:block; flex:1; min-width:2px; max-width:4px; border-radius:8px; background:currentColor; transition:opacity .12s linear; }
+.konnet-voice-duration { flex:0 0 auto; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.konnet-voice-download { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.16); color:inherit; }
+.konnet-voice-download svg { width:22px; height:22px; }
+.konnet-message-out:has(.konnet-voice-note),.konnet-message-in:has(.konnet-voice-note) { padding:8px !important; }
+
+
+/* WhatsApp-inspired contact header, adapted to Konnet orange/black branding. */
+.konnet-chat-header {
+  display:flex; align-items:center; gap:clamp(7px,2vw,14px);
+  min-height:82px; padding:calc(10px + var(--safe-top)) 12px 10px;
+  background:#fff; border-bottom:1px solid #eee7e2;
+}
+.dark .konnet-chat-header { background:#111; border-color:#282321; }
+.konnet-chat-back { flex:0 0 38px; width:38px; height:42px; border-radius:50%; color:#292524; }
+.dark .konnet-chat-back { color:#f5f5f5; }
+.konnet-chat-identity { display:flex; align-items:center; gap:10px; flex:1 1 auto; min-width:0; text-align:left; }
+.konnet-chat-avatar { position:relative; flex:0 0 52px; }
+.konnet-chat-identity-copy { display:flex; flex-direction:column; min-width:0; gap:3px; }
+.konnet-chat-identity-copy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; line-height:1.2; font-weight:700; color:#1c1917; }
+.dark .konnet-chat-identity-copy strong { color:#fff; }
+.konnet-chat-identity-copy small { color:#888; font-size:12px; }
+.konnet-chat-profile-button { flex:0 0 auto; padding:10px 16px; border:0; border-radius:999px; background:#F97316; color:white; font-size:14px; font-weight:700; }
+.konnet-chat-call-button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; width:44px; height:44px; border:0; border-radius:50%; background:#292321; color:#fff; }
+.konnet-chat-call-button svg { width:23px; height:23px; stroke:#fff; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+@media (max-width:380px) {
+  .konnet-chat-header { gap:6px; padding-left:8px; padding-right:8px; }
+  .konnet-chat-back { flex-basis:30px; width:30px; }
+  .konnet-chat-avatar { flex-basis:42px; }
+  .konnet-chat-avatar > * { width:42px !important; height:42px !important; }
+  .konnet-chat-profile-button { padding:9px 11px; font-size:12px; }
+  .konnet-chat-call-button { flex-basis:38px; width:38px; height:38px; }
+}
+
+
+.konnet-chat-menu-wrap { position:relative; flex:0 0 auto; }
+.konnet-chat-menu-trigger { display:grid; place-items:center; width:42px; height:42px; border:0; border-radius:50%; background:#292321; color:#fff; }
+.konnet-chat-menu-trigger svg { width:22px; height:22px; stroke:currentColor; fill:currentColor; }
+.konnet-chat-menu { position:absolute; z-index:80; top:calc(100% + 9px); right:0; width:176px; padding:6px; border:1px solid #eee5de; border-radius:16px; background:#fff; box-shadow:0 12px 34px rgba(0,0,0,.2); }
+.dark .konnet-chat-menu { background:#1a1a1a; border-color:#37302c; }
+.konnet-chat-menu button { display:flex; align-items:center; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:transparent; color:#292524; text-align:left; font-size:14px; font-weight:600; }
+.dark .konnet-chat-menu button { color:#f5f5f5; }
+.konnet-chat-menu button:active { background:#fff1e6; }
+.dark .konnet-chat-menu button:active { background:#30231c; }
+
+
+/* Profile page: match the supplied monochrome, full-black creator profile reference. */
+.konnet-profile-page { background:#080808 !important; color:#fff !important; }
+.konnet-profile-topbar { height:calc(66px + var(--safe-top)); background:#080808 !important; }
+.konnet-profile-topbar button { border:0 !important; background:transparent !important; color:#fff !important; }
+.konnet-profile-hero { margin:0 !important; padding:14px 22px 24px !important; border-radius:0 !important; background:#080808 !important; color:#fff !important; text-align:center; }
+.konnet-profile-avatar { margin:0 auto 14px !important; }
+.konnet-profile-avatar > div { padding:0 !important; border:0 !important; }
+.konnet-profile-avatar img { width:104px !important; height:104px !important; border:3px solid #f2f2f2; }
+.konnet-profile-name { margin:0; color:#fff; font-size:22px; line-height:1.25; font-weight:700; letter-spacing:-.035em; }
+.konnet-profile-subtitle { margin:5px 0 0; color:#b9b9b9; font-size:13px; }
+.konnet-profile-bio { max-width:340px; margin:10px auto 0; color:#ddd; font-size:13px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.konnet-profile-meta { display:flex; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:10px; color:#bdbdbd; font-size:12px; }
+.konnet-profile-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:390px; margin:17px auto 0; padding:0; border:0; background:transparent; }
+.konnet-profile-stats > div { display:flex; flex-direction:column; gap:3px; align-items:center; }
+.konnet-profile-stats > div + div { border-left:1px solid #303030; }
+.konnet-profile-stats strong { color:#fff; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+.konnet-profile-stats span { color:#aaa; font-size:12px; }
+.konnet-profile-actions { display:flex; gap:9px; max-width:430px; margin:20px auto 0; }
+.konnet-profile-actions button { min-height:44px; flex:1; border-radius:12px; font-size:14px; font-weight:650; }
+.konnet-profile-primary { background:#f5f5f5; color:#111; border:1px solid #f5f5f5; }
+.konnet-profile-primary.is-following { background:#242424; border-color:#444; color:#fff; }
+.konnet-profile-secondary { background:#1d1d1d; color:#fff; border:1px solid #292929; }
+.konnet-profile-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 !important; padding:8px 18px 0 !important; background:#080808 !important; border:0 !important; }
+.konnet-profile-tabs button { display:grid; place-items:center; min-height:48px; color:#9b9b9b !important; }
+.konnet-profile-tabs button svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.konnet-profile-tabs button.active { color:#fff !important; }
+.konnet-profile-tabs button.active::after { bottom:0; width:46px; height:2px; background:#fff !important; }
+.konnet-profile-page .grid { background:#080808; }
+.dark .konnet-profile-page { background:#080808 !important; }
+@media(max-width:380px) { .konnet-profile-hero { padding-right:16px !important; padding-left:16px !important; } .konnet-profile-avatar img { width:96px !important; height:96px !important; } }
+
+
+/* Refined Konnet call experience: full-screen call stage and compact in-app call bar. */
+.konnet-call-overlay{z-index:1200;background:rgba(4,7,14,.94);padding:calc(14px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));}
+.konnet-call-panel{position:relative;display:flex;flex-direction:column;width:min(100%,520px);height:min(820px,92dvh);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);padding:18px;border:1px solid rgba(255,255,255,.1);border-radius:30px;background:linear-gradient(160deg,#171923,#090a0f 72%);color:#fff;overflow:hidden;}
+.konnet-call-panel.is-video-call{width:min(100%,560px);height:min(860px,94dvh);padding:14px;}
+.konnet-call-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;padding:4px 2px 16px;}
+.konnet-call-minimize{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff16;color:white;font-size:25px;}
+.konnet-call-video-stage{position:relative;flex:1;min-height:0;aspect-ratio:auto;margin:0 0 18px;border-radius:24px;background:#05060a;}
+.konnet-call-remote-video{display:block;width:100%;height:100%;object-fit:cover;}
+.konnet-call-local-video{position:absolute;right:12px;top:12px;bottom:auto;width:27%;height:24%;max-height:none;aspect-ratio:3/4;object-fit:cover;border:2px solid rgba(255,255,255,.85);border-radius:17px;background:#172033;}
+.konnet-call-camera-off{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 14px;border-radius:99px;background:#0009;color:#fff;font-size:13px;}
+.konnet-call-avatar-stage{flex:1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;}
+.konnet-call-avatar-stage>span{color:#aeb3c2;font-size:14px;}
+.konnet-call-audio-wave{display:flex;align-items:center;justify-content:center;gap:5px;height:36px;margin-top:16px;}
+.konnet-call-audio-wave i{display:block;width:4px;height:12px;border-radius:9px;background:#f97316;animation:konnet-call-wave .8s ease-in-out infinite alternate;}
+.konnet-call-audio-wave i:nth-child(2n){animation-delay:.2s}.konnet-call-audio-wave i:nth-child(3n){animation-delay:.4s}
+@keyframes konnet-call-wave{to{height:30px;opacity:.5}}
+.konnet-call-actions{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,22px);flex-shrink:0;padding:16px 0 max(8px,var(--safe-bottom));}
+.konnet-call-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:52px;color:#fff;}
+.konnet-call-action>span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#292c36;font-size:21px;font-weight:700;}
+.konnet-call-action small{font-size:11px;color:#c5c7ce;}
+.konnet-call-action.is-active>span{background:#4b5563;}
+.konnet-call-action.is-end>span{background:#ef3038;color:#fff;}
+.konnet-call-action.is-accept>span{background:#16a34a;color:#fff;}
+.konnet-call-minibar{position:fixed;z-index:1300;left:12px;right:12px;top:calc(8px + var(--safe-top));display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:rgba(18,20,28,.96);color:#fff;box-shadow:0 12px 40px #0007;backdrop-filter:blur(18px);}
+.konnet-call-minibar-open{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-align:left;}
+.konnet-call-minibar-open span{display:flex;flex-direction:column;min-width:0;}
+.konnet-call-minibar-open strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.konnet-call-minibar-open small{font-size:11px;color:#b9bdc8;}
+.konnet-call-minibar-end{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#ef3038;color:white;}
+@media(max-width:420px){.konnet-call-action>span{width:48px;height:48px}.konnet-call-actions{gap:12px}.konnet-call-panel{padding:14px;border-radius:24px}}
+@media(prefers-reduced-motion:reduce){.konnet-call-audio-wave i{animation:none}}
+
+
+/* Snapchat-inspired immersive video calling. */
+.konnet-call-panel.is-video-call{position:relative;width:100%;height:100dvh;height:100svh;max-height:none;padding:0;border:0;border-radius:0;background:#050505;overflow:hidden;}
+.konnet-call-panel.is-video-call .konnet-video-topbar{position:absolute;z-index:4;top:calc(10px + var(--safe-top));left:14px;right:14px;padding:8px 10px;border-radius:18px;background:linear-gradient(180deg,#080808a8,transparent);transition:opacity .2s,transform .2s;}
+.konnet-call-panel.is-video-call .konnet-video-topbar.is-hidden{opacity:0;pointer-events:none;transform:translateY(-8px);}
+.konnet-call-panel.is-video-call .konnet-call-video-stage{position:absolute;inset:0;margin:0;border-radius:0;background:#111;overflow:hidden;}
+.konnet-call-panel.is-video-call .konnet-call-remote-video{width:100%;height:100%;object-fit:cover;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{position:absolute;z-index:3;top:calc(72px + var(--safe-top));right:14px;width:clamp(100px,29vw,148px);height:clamp(145px,23vh,205px);border:2px solid rgba(255,255,255,.9);border-radius:22px;overflow:hidden;background:#252525;box-shadow:0 8px 30px #0008;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame .konnet-call-local-video{position:static;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;border:0;border-radius:0;}
+.konnet-video-self-frame>span{position:absolute;inset:0;display:grid;place-items:center;background:#222;color:white;font-size:12px;}
+.konnet-video-connecting{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:30px;background:#0009;color:#fff;font-size:13px;backdrop-filter:blur(10px);}
+.konnet-call-panel.is-video-call .konnet-call-actions{position:absolute;z-index:5;left:0;right:0;bottom:calc(12px + var(--safe-bottom));justify-content:space-evenly;gap:8px;margin:0;padding:18px 12px 12px;background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);transition:opacity .2s,transform .2s;}
+.konnet-call-panel.is-video-call .konnet-call-actions.is-hidden{opacity:0;pointer-events:none;transform:translateY(12px);}
+.konnet-call-panel.is-video-call .konnet-call-action>span{width:52px;height:52px;background:#24252a;color:#fff;}
+.konnet-call-panel.is-video-call .konnet-call-action.is-end>span{background:#ed3038;}
+.konnet-call-panel.is-video-call .konnet-call-action small{color:#fff;}
+@media(min-width:700px){.konnet-call-panel.is-video-call .konnet-video-self-frame{right:24px;width:160px;height:220px}.konnet-call-panel.is-video-call .konnet-call-actions{bottom:20px;left:50%;right:auto;width:min(520px,90%);transform:translateX(-50%);border-radius:28px}.konnet-call-panel.is-video-call .konnet-call-actions.is-hidden{transform:translate(-50%,12px)}}
+
+
+/* Reference-matched Snapchat-style connected video call. */
+.konnet-call-panel.is-video-call{background:#30363a;}
+.konnet-call-panel.is-video-call .konnet-video-topbar{top:calc(12px + var(--safe-top));left:16px;right:16px;display:flex;justify-content:center;background:transparent;padding:8px 52px;text-align:center;}
+.konnet-call-panel.is-video-call .konnet-video-topbar>div{justify-content:center;}
+.konnet-call-panel.is-video-call .konnet-video-topbar>div>div{text-align:center;}
+.konnet-call-panel.is-video-call .konnet-video-topbar .konnet-call-minimize{position:absolute;left:0;top:0;width:48px;height:48px;background:#171b1dcc;font-size:24px;}
+.konnet-call-panel.is-video-call .konnet-video-topbar .konnet-call-minimize::after{content:"";display:none;}
+.konnet-call-panel.is-video-call .konnet-video-topbar::after{content:"";position:absolute;right:0;top:0;width:48px;height:48px;border-radius:50%;background:#171b1dcc;}
+.konnet-call-panel.is-video-call .konnet-video-topbar::before{content:"";position:absolute;z-index:1;right:14px;top:12px;width:20px;height:15px;border:2px solid white;border-radius:4px;pointer-events:none;}
+.konnet-call-panel.is-video-call .konnet-call-video-stage{background:#30363a;}
+.konnet-call-panel.is-video-call .konnet-call-remote-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent;}
+.konnet-video-remote-avatar{position:absolute;z-index:0;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:white;}
+.konnet-video-remote-avatar strong{font-size:20px;font-weight:600;}
+.konnet-video-remote-avatar>span{font-size:13px;color:#d4d7dc;}
+.konnet-video-remote-avatar .konnet-avatar{width:clamp(170px,56vw,260px)!important;height:clamp(170px,56vw,260px)!important;border-radius:50%!important;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{top:auto;right:22px;bottom:calc(120px + var(--safe-bottom));width:clamp(132px,43vw,190px);height:clamp(205px,31vh,270px);border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#191d21;box-shadow:none;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame>button{position:absolute;z-index:2;right:10px;top:10px;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:#101619e8;color:white;font-size:27px;}
+.konnet-call-panel.is-video-call .konnet-call-actions{bottom:calc(18px + var(--safe-bottom));left:50%;right:auto;width:calc(100% - 48px);max-width:640px;min-height:110px;transform:translateX(-50%);justify-content:space-around;gap:6px;padding:12px 10px;border:1px solid rgba(255,255,255,.08);border-radius:38px;background:rgba(13,17,20,.94);backdrop-filter:blur(20px);}
+.konnet-call-panel.is-video-call .konnet-call-actions.is-hidden{transform:translate(-50%,14px);}
+.konnet-call-panel.is-video-call .konnet-call-action{min-width:48px;gap:7px;}
+.konnet-call-panel.is-video-call .konnet-call-action>span{width:clamp(48px,13vw,66px);height:clamp(48px,13vw,66px);background:#1d2529;font-size:22px;}
+.konnet-call-panel.is-video-call .konnet-call-action:nth-child(2)>span,.konnet-call-panel.is-video-call .konnet-call-action:nth-child(3)>span{background:#fff;color:#111;}
+.konnet-call-panel.is-video-call .konnet-call-action.is-end>span{background:#e90046;color:white;}
+.konnet-call-panel.is-video-call .konnet-call-action small{font-size:10px;color:#fff;}
+.konnet-call-more-menu{position:absolute;bottom:calc(100% + 10px);left:10px;display:flex;flex-direction:column;gap:3px;min-width:160px;padding:8px;border:1px solid #ffffff20;border-radius:18px;background:#171b20;box-shadow:0 10px 30px #0008;}
+.konnet-call-more-menu button{padding:11px 12px;border-radius:10px;color:white;text-align:left;font-size:13px;}
+.konnet-call-more-menu button:active{background:#ffffff18;}
+@media(min-width:700px){.konnet-call-panel.is-video-call .konnet-video-self-frame{right:28px;bottom:150px;width:190px;height:270px}.konnet-call-panel.is-video-call .konnet-call-actions{bottom:24px;}}
+
+
+/* Keep the contact avatar as the fallback only when their camera is off or not connected. */
+.konnet-video-remote-avatar.has-remote-video{opacity:0;pointer-events:none;}
+.konnet-video-remote-avatar:not(.has-remote-video){z-index:2;background:#30363a;}
+.konnet-call-panel.is-video-call .konnet-call-remote-video{z-index:1;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{z-index:4;}
+
+
+/* Mobile call screen sizing: keep all five controls inside the dock. */
+.konnet-call-overlay:has(.konnet-call-panel.is-video-call){position:fixed;inset:0;display:block;padding:0!important;background:#30363a;}
+.konnet-call-panel.is-video-call{position:absolute;inset:0;width:100%;height:100%;height:100dvh;max-height:none;min-height:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;}
+.konnet-call-panel.is-video-call .konnet-call-actions{box-sizing:border-box;left:50%;right:auto;width:calc(100% - 44px);max-width:600px;min-height:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:clamp(2px,1vw,10px);padding:14px clamp(8px,2vw,16px);border-radius:38px;overflow:visible;}
+.konnet-call-panel.is-video-call .konnet-call-action{flex:1 1 0;min-width:0;max-width:92px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.konnet-call-panel.is-video-call .konnet-call-action>span{flex:0 0 auto;width:clamp(44px,12vw,62px);height:clamp(44px,12vw,62px);font-size:clamp(18px,5vw,23px);}
+.konnet-call-panel.is-video-call .konnet-call-action small{display:block;max-width:100%;white-space:nowrap;font-size:clamp(9px,2.6vw,12px);line-height:1.15;}
+.konnet-call-panel.is-video-call .konnet-call-actions .konnet-call-action:nth-child(2)>span{background:#fff;color:#111;}
+.konnet-call-panel.is-video-call .konnet-call-actions .konnet-call-action:nth-child(3)>span{background:#fff;color:#111;}
+.konnet-call-panel.is-video-call .konnet-video-self-frame{bottom:calc(142px + var(--safe-bottom));}
+@media(max-width:390px){.konnet-call-panel.is-video-call .konnet-call-actions{width:calc(100% - 28px);gap:2px;padding:12px 6px}.konnet-call-panel.is-video-call .konnet-call-action>span{width:44px;height:44px}.konnet-call-panel.is-video-call .konnet-call-action small{font-size:9px}}

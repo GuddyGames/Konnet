@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Konnet",
+  "short_name": "Konnet",
+  "description": "Connect with your people, share moments and build your community.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "portrait",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": [
+    {
+      "src": "/icons/konnet-icon.svg?v=connected-k-1",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
+}
