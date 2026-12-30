@@ -76,6 +76,8 @@ export default function Chat({ conversationId, navigate }) {
   const [callError, setCallError] = useState('');
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
+  const [speakerOn, setSpeakerOn] = useState(true);
+  const [callMinimized, setCallMinimized] = useState(false);
   const bottomRef = useRef();
   const threadRef = useRef(null);
   const shouldStickToBottom = useRef(true);
@@ -155,6 +157,7 @@ export default function Chat({ conversationId, navigate }) {
         if (active && data && !callRef.current) {
           callRef.current = data;
           setCall(data);
+          setCallMinimized(false);
           setCallStatus('Incoming ' + data.call_type + ' call');
         }
       });
@@ -261,6 +264,7 @@ export default function Chat({ conversationId, navigate }) {
   };
 
   const cleanupCall = useCallback(() => {
+    setCallMinimized(false);
     if (callChannelRef.current) supabase.removeChannel(callChannelRef.current);
     if (iceChannelRef.current) supabase.removeChannel(iceChannelRef.current);
     callChannelRef.current = null;
@@ -340,6 +344,7 @@ export default function Chat({ conversationId, navigate }) {
       const placeholder = { id: null, ...sessionBase, status: 'ringing' };
       callRef.current = placeholder;
       setCall(placeholder);
+      setCallMinimized(false);
       setCallStatus('Calling…');
       const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
       peerRef.current = pc;
@@ -475,6 +480,7 @@ export default function Chat({ conversationId, navigate }) {
           if (!active || !row) return;
           callRef.current = row;
           setCall(row);
+          setCallMinimized(false);
           setCallStatus('Incoming ' + row.call_type + ' call');
         }
         if (payload.eventType === 'UPDATE' && session.id === callRef.current?.id && ['ended', 'rejected', 'missed'].includes(session.status)) cleanupCall();
@@ -502,6 +508,17 @@ export default function Chat({ conversationId, navigate }) {
     const next = !cameraOff;
     localStreamRef.current?.getVideoTracks().forEach(track => { track.enabled = !next; });
     setCameraOff(next);
+  };
+  const toggleSpeaker = () => {
+    const next = !speakerOn;
+    if (remoteAudioRef.current) remoteAudioRef.current.muted = !next;
+    setSpeakerOn(next);
+  };
+  const openVideoPictureInPicture = async () => {
+    try {
+      if (remoteVideoRef.current?.requestPictureInPicture) await remoteVideoRef.current.requestPictureInPicture();
+      else setCallError('Picture-in-picture is not supported by this browser.');
+    } catch (err) { setCallError(err.message || 'Could not open picture-in-picture.'); }
   };
 
   const renderAttachment = (message, isMe) => {
@@ -569,28 +586,47 @@ export default function Chat({ conversationId, navigate }) {
         {callError && <p role="alert" className="mt-2 text-center text-xs text-red-500">{callError}</p>}
       </footer>
 
-      {call && <div className="konnet-call-overlay" role="dialog" aria-modal="true" aria-label={call.call_type + ' call'}>
-        <div className="konnet-call-panel">
-          <div className="mb-4 flex items-center gap-3">
-            <Avatar user={other || {}} size={48}/>
-            <div><strong className="block">{other?.name || 'Konnet contact'}</strong><span className="text-sm opacity-70">{callStatus || 'Call in progress'}</span></div>
-          </div>
-          <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
-          {call.call_type === 'video' && <div className="konnet-call-video-stage">
+      {call && <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />}
+      {call && !callMinimized && <div className="konnet-call-overlay" role="dialog" aria-modal="true" aria-label={call.call_type + ' call'}>
+        <div className={'konnet-call-panel ' + (call.call_type === 'video' ? 'is-video-call' : 'is-audio-call')}>
+          <header className="konnet-call-topbar">
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar user={other || {}} size={44}/>
+              <div className="min-w-0"><strong className="block truncate">{other?.name || 'Konnet contact'}</strong><span className="text-xs opacity-70">{callStatus || 'Calling…'}</span></div>
+            </div>
+            <button type="button" onClick={() => setCallMinimized(true)} className="konnet-call-minimize" aria-label="Minimize call">—</button>
+          </header>
+          {call.call_type === 'video' ? <div className="konnet-call-video-stage">
             <video ref={remoteVideoRef} autoPlay playsInline className="konnet-call-remote-video"/>
             <video ref={localVideoRef} autoPlay muted playsInline className="konnet-call-local-video"/>
+            {cameraOff && <span className="konnet-call-camera-off">Camera off</span>}
+          </div> : <div className="konnet-call-avatar-stage">
+            <Avatar user={other || {}} size={116}/>
+            <strong>{other?.name || 'Konnet contact'}</strong>
+            <span>{callStatus || 'Calling…'}</span>
+            <span className="konnet-call-audio-wave" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></span>
           </div>}
-          {call.call_type === 'voice' && <div className="konnet-call-avatar-stage"><Avatar user={other || {}} size={104}/><span>{callStatus}</span></div>}
-          {callError && <p role="alert" className="mb-3 text-sm text-red-500">{callError}</p>}
-          {call.callee_id === currentUser.id && call.status === 'ringing' ? <div className="flex justify-center gap-4">
-            <button type="button" onClick={declineCall} className="konnet-call-control is-end">Decline</button>
-            <button type="button" onClick={acceptCall} className="konnet-call-control is-accept">Accept</button>
-          </div> : <div className="flex justify-center gap-3">
-            <button type="button" onClick={toggleMute} className="konnet-call-control">{muted ? 'Unmute' : 'Mute'}</button>
-            {call.call_type === 'video' && <button type="button" onClick={toggleCamera} className="konnet-call-control">{cameraOff ? 'Camera on' : 'Camera off'}</button>}
-            <button type="button" onClick={endCall} className="konnet-call-control is-end">End call</button>
+          {callError && <p role="alert" className="mb-3 text-center text-sm text-red-500">{callError}</p>}
+          {call.callee_id === currentUser.id && call.status === 'ringing' ? <div className="konnet-call-actions">
+            <button type="button" onClick={declineCall} className="konnet-call-action is-end"><span>✕</span><small>Decline</small></button>
+            <button type="button" onClick={acceptCall} className="konnet-call-action is-accept"><span>⌕</span><small>Accept</small></button>
+          </div> : <div className="konnet-call-actions">
+            <button type="button" onClick={toggleMute} className={'konnet-call-action ' + (muted ? 'is-active' : '')}><span>♩</span><small>{muted ? 'Unmute' : 'Mute'}</small></button>
+            {call.call_type === 'voice' ? <button type="button" onClick={toggleSpeaker} className={'konnet-call-action ' + (!speakerOn ? 'is-active' : '')}><span>◖))</span><small>Speaker</small></button> : <>
+              <button type="button" onClick={toggleCamera} className={'konnet-call-action ' + (cameraOff ? 'is-active' : '')}><span>▣</span><small>{cameraOff ? 'Camera on' : 'Camera off'}</small></button>
+              <button type="button" onClick={openVideoPictureInPicture} className="konnet-call-action"><span>▢</span><small>Pop out</small></button>
+            </>}
+            <button type="button" onClick={() => setCallMinimized(true)} className="konnet-call-action"><span>▢</span><small>Chat</small></button>
+            <button type="button" onClick={endCall} className="konnet-call-action is-end"><span>☎</span><small>End</small></button>
           </div>}
         </div>
+      </div>}
+      {call && callMinimized && <div className="konnet-call-minibar" role="status">
+        <button type="button" onClick={() => setCallMinimized(false)} className="konnet-call-minibar-open">
+          <Avatar user={other || {}} size={38}/>
+          <span><strong>{other?.name || 'Konnet contact'}</strong><small>{callStatus || 'Call in progress'} · Tap to return</small></span>
+        </button>
+        <button type="button" onClick={endCall} className="konnet-call-minibar-end" aria-label="End call">☎</button>
       </div>}
     </main>
   );
