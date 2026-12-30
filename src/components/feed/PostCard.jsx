@@ -21,6 +21,7 @@ export default function PostCard({ post, navigate, onUpdate }) {
   const [commentAuthors, setCommentAuthors] = useState({});
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const lastTap = useRef(0);
 
   useEffect(() => {
@@ -131,6 +132,20 @@ export default function PostCard({ post, navigate, onUpdate }) {
     finally { setSaving(false); }
   };
 
+  const archivePost = async () => {
+    if (archiving || post.authorId !== currentUser?.id) return;
+    setArchiving(true);
+    try {
+      const { error } = await supabase.from('posts').update({ archived_at: new Date().toISOString() })
+        .eq('id', post.id).eq('author_id', currentUser.id);
+      if (error) throw error;
+      onUpdate?.();
+    } catch (err) {
+      console.error('Could not archive post:', err);
+      alert('Could not archive this post. Please try again.');
+    } finally { setArchiving(false); }
+  };
+
   const handleShare = async () => {
     const url = `${window.location.origin}?post=${post.id}`;
     try {
@@ -164,6 +179,7 @@ export default function PostCard({ post, navigate, onUpdate }) {
         {post.caption && <p className="konnet-post-caption">{post.caption}</p>}
         {post.video && <button type="button" onClick={event => { event.stopPropagation(); navigate(`reels/${post.id}`); }} className="absolute left-4 top-4 z-20 rounded-full bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-sm">▶ Watch in Reels</button>}
         <div className="konnet-post-overlay">
+          {post.authorId === currentUser?.id && <button type="button" disabled={archiving} onClick={event => { event.stopPropagation(); archivePost(); }} aria-label="Archive post"><Icon><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></Icon><span>{archiving ? 'Archiving…' : 'Archive'}</span></button>}
           <button type="button" onClick={event => { event.stopPropagation(); toggleSaved(); }} aria-label={saved ? 'Remove saved post' : 'Save post'}>
             <Icon><path fill={saved ? 'currentColor' : 'none'} d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z"/></Icon><span>{saved ? 'Saved' : 'Save'}</span>
           </button>
