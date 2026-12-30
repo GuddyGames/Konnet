@@ -683,7 +683,6 @@ export default function Chat({ conversationId, navigate }) {
             <button type="button" onClick={declineCall} className="konnet-call-action is-end"><span>✕</span><small>Decline</small></button>
             <button type="button" onClick={acceptCall} className="konnet-call-action is-accept"><span>⌕</span><small>Accept</small></button>
           </div> : <div className={'konnet-call-actions ' + (call.call_type === 'video' && !callControlsVisible ? 'is-hidden' : '')}>
-            <button type="button" onClick={toggleMute} className={'konnet-call-action ' + (muted ? 'is-active' : '')}><span>♩</span><small>{muted ? 'Unmute' : 'Mute'}</small></button>
             <button type="button" onClick={() => setShowCallMore(value => !value)} className={'konnet-call-action ' + (showCallMore ? 'is-active' : '')}><span>•••</span><small>More</small></button>
             <button type="button" onClick={toggleSpeaker} className={'konnet-call-action ' + (!speakerOn ? 'is-active' : '')}><span>◖))</span><small>Speaker</small></button>
             {call.call_type === 'video' && <button type="button" onClick={toggleCamera} className={'konnet-call-action ' + (cameraOff ? 'is-active' : '')}><span>▣</span><small>{cameraOff ? 'Camera on' : 'Camera'}</small></button>}
