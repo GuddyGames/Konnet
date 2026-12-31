@@ -22,7 +22,9 @@ export default function PostCard({ post, navigate, onUpdate }) {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [archiving, setArchiving] = useState(false);
-  const lastTap = useRef(0);
+  const tapTimer = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => () => clearTimeout(tapTimer.current), []);
 
   useEffect(() => {
     let active = true;
@@ -95,14 +97,20 @@ export default function PostCard({ post, navigate, onUpdate }) {
     }
   };
 
-  const handleDoubleTap = () => {
-    const now = Date.now();
-    if (now - lastTap.current < 300) {
+  // One tap opens the post; two quick taps like it.
+  const handleMediaTap = () => {
+    if (tapTimer.current) {
+      clearTimeout(tapTimer.current);
+      tapTimer.current = null;
       if (!liked) toggleLike();
       setShowHeart(true);
       setTimeout(() => setShowHeart(false), 800);
+      return;
     }
-    lastTap.current = now;
+    tapTimer.current = setTimeout(() => {
+      tapTimer.current = null;
+      navigate(post.video ? `reels/${post.id}` : post.image ? `photos/${post.id}` : `post/${post.id}`);
+    }, 280);
   };
 
   const addComment = async () => {
@@ -157,50 +165,42 @@ export default function PostCard({ post, navigate, onUpdate }) {
   if (!author) return null;
 
   return (
-    <article className="konnet-post-card animate-fadeSlideIn">
-      <div className="konnet-post-media relative w-full cursor-pointer overflow-hidden" onClick={() => navigate(post.image ? `photos/${post.id}` : `post/${post.id}`)}>
-        {post.video
-          ? <video src={post.video} playsInline muted preload="metadata" className="h-full w-full object-cover pointer-events-none" />
-          : post.image
-            ? <img src={post.image} alt="Post by user" className="h-full w-full object-cover" onError={event => { event.currentTarget.style.display = 'none'; }} />
-            : <div className="konnet-post-image-fallback" />}
-        {showHeart && <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"><span className="text-8xl">❤️</span></div>}
-        <div className="konnet-post-shade" />
-        <div className="konnet-post-author">
-          <button type="button" onClick={event => { event.stopPropagation(); navigate(`profile/${author.username}`); }} className="shrink-0">
-            <Avatar user={author} size={48} />
-          </button>
-          <button type="button" onClick={event => { event.stopPropagation(); navigate(`profile/${author.username}`); }} className="min-w-0 text-left">
-            <span className="block truncate font-poppins text-[15px] font-bold leading-5">{author.name || author.username}</span>
-            <span className="block truncate text-xs opacity-80">@{author.username}</span>
-          </button>
-          <span className="konnet-post-time">{formatTime(post.timestamp)}</span>
+    <article className="kp-card animate-fadeSlideIn">
+      <header className="kp-head">
+        <button type="button" className="kp-author" onClick={() => navigate(`profile/${author.username}`)}>
+          <Avatar user={author} size={40} />
+          <span><strong>{author.name || author.username}</strong><small>@{author.username} · {formatTime(post.timestamp)}</small></span>
+        </button>
+        {post.authorId === currentUser?.id && (
+          <div className="kp-more">
+            <button type="button" aria-label="Post options" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>•••</button>
+            {menuOpen && <button type="button" className="kp-menu" disabled={archiving} onClick={() => { setMenuOpen(false); archivePost(); }}>Archive post</button>}
+          </div>
+        )}
+      </header>
+      {(post.video || post.image) && (
+        <div className="kp-media" onClick={handleMediaTap}>
+          {post.video
+            ? <video src={post.video} playsInline muted preload="metadata" />
+            : <img src={post.image} alt={post.caption || 'Post'} />}
+          {post.video && <span className="kp-play" aria-hidden="true">▶</span>}
+          {showHeart && <span className="kp-heart">❤️</span>}
         </div>
-        {post.caption && <p className="konnet-post-caption">{post.caption}</p>}
-        {post.video && <button type="button" onClick={event => { event.stopPropagation(); navigate(`reels/${post.id}`); }} className="absolute left-4 top-4 z-20 rounded-full bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-sm">▶ Watch in Reels</button>}
-        <div className="konnet-post-overlay">
-          {post.authorId === currentUser?.id && <button type="button" disabled={archiving} onClick={event => { event.stopPropagation(); archivePost(); }} aria-label="Archive post"><Icon><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></Icon><span>{archiving ? 'Archiving…' : 'Archive'}</span></button>}
-          <button type="button" onClick={event => { event.stopPropagation(); toggleSaved(); }} aria-label={saved ? 'Remove saved post' : 'Save post'}>
-            <Icon><path fill={saved ? 'currentColor' : 'none'} d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z"/></Icon><span>{saved ? 'Saved' : 'Save'}</span>
-          </button>
-          <button type="button" onClick={event => { event.stopPropagation(); handleShare(); }} aria-label="Share post">
-            <Icon><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></Icon><span>Share</span>
-          </button>
-          <button type="button" onClick={event => { event.stopPropagation(); setShowComments(value => !value); }} aria-label="Comments">
-            <Icon><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></Icon><span>{comments.length}</span>
-          </button>
-          <button type="button" onClick={event => { event.stopPropagation(); toggleLike(); }} aria-label={liked ? 'Unlike post' : 'Like post'}>
-            <Icon><path fill={liked ? 'currentColor' : 'none'} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></Icon><span>{likeCount}</span>
-          </button>
-        </div>
+      )}
+      {post.caption && <p className="kp-caption">{post.caption}</p>}
+      <div className="kp-actions">
+        <button type="button" className={liked ? 'is-liked' : ''} onClick={toggleLike} aria-label={liked ? 'Unlike post' : 'Like post'}><Icon><path fill={liked ? 'currentColor' : 'none'} d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></Icon><span>{likeCount}</span></button>
+        <button type="button" onClick={() => setShowComments(v => !v)} aria-label="Comments"><Icon><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></Icon><span>{comments.length}</span></button>
+        <button type="button" onClick={handleShare} aria-label="Share post"><Icon><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></Icon></button>
+        <button type="button" className="kp-save" onClick={toggleSaved} aria-label={saved ? 'Remove saved post' : 'Save post'}><Icon><path fill={saved ? 'currentColor' : 'none'} d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z"/></Icon></button>
       </div>
       {showComments && (
         <div className="px-3 pb-3 pt-2">
           {comments.map(comment => <p key={comment.id} className="py-1 text-sm"><strong>{commentAuthors[comment.authorId]?.username || 'user'}</strong> {comment.text}</p>)}
-          <div className="mt-2 flex items-center gap-2 border-t border-slate-200 pt-2">
+          <div className="mt-2 flex items-center gap-2 border-t pt-2 kp-line">
             <Avatar user={currentUser} size={28}/>
             <input value={commentText} onChange={event => setCommentText(event.target.value)} onKeyDown={event => event.key === 'Enter' && addComment()} placeholder="Add a comment…" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>
-            {commentText.trim() && <button type="button" onClick={addComment} className="text-sm font-semibold text-[#315DB4]">Post</button>}
+            {commentText.trim() && <button type="button" onClick={addComment} className="text-sm font-semibold kp-accent">Post</button>}
           </div>
         </div>
       )}

@@ -1,0 +1,35 @@
+/* Post card: every colour comes from the app theme. */
+.kp-card { margin: 0 0 16px; overflow: hidden; border: 1px solid var(--konnet-line); border-radius: var(--konnet-radius-card); background: var(--konnet-surface); color: var(--konnet-ink); }
+.kp-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
+.kp-author { display: flex; min-width: 0; align-items: center; gap: 10px; text-align: left; }
+.kp-author strong, .kp-author small { display: block; line-height: 1.3; }
+.kp-author small { font-size: 12px; color: var(--konnet-muted); }
+.kp-more { position: relative; }
+.kp-more > button:first-child { min-width: 40px; min-height: 40px; color: var(--konnet-muted); }
+.kp-menu { position: absolute; z-index: 5; right: 0; top: 40px; white-space: nowrap; padding: 12px 18px; border: 1px solid var(--konnet-line); border-radius: 12px; background: var(--konnet-surface); }
+.kp-media { position: relative; aspect-ratio: 4 / 5; background: var(--konnet-canvas); cursor: pointer; }
+.kp-media img, .kp-media video { width: 100%; height: 100%; object-fit: cover; }
+.kp-play, .kp-heart { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #fff; font-size: 48px; text-shadow: 0 2px 12px #0008; }
+.kp-heart { font-size: 88px; }
+.kp-caption { padding: 12px 14px 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.kp-actions { display: flex; gap: 6px; padding: 6px 8px; }
+.kp-actions button { display: flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
+.kp-actions .is-liked { color: #e5484d; }
+.kp-actions .kp-save { margin-left: auto; }
+.kp-line { border-color: var(--konnet-line); }
+.kp-accent { color: var(--konnet-primary, var(--konnet-blue)); }
+
+/* Pages that were written with light colours only now follow dark mode. */
+.dark .bg-white:not(.rounded-full):not(.text-black):not([class*="dark:"]) { background-color: var(--konnet-surface) !important; }
+.dark :is(.bg-gray-50, .bg-gray-100, .bg-slate-100, .bg-slate-200, .bg-\[\#FFFFFF\], .bg-\[\#F8F9FC\], .bg-\[\#F5F6FB\], .bg-\[\#F4F6FA\], .bg-\[\#FFF7F1\]):not([class*="dark:"]) { background-color: var(--konnet-canvas) !important; }
+.dark :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-gray-900, .text-gray-800, .text-gray-700, .text-\[\#1C1917\], .text-\[\#292524\], .text-\[\#171717\]):not(.bg-white):not([class*="dark:"]) { color: var(--konnet-ink) !important; }
+.dark :is(.border-slate-100, .border-slate-200, .border-gray-200, .border-gray-300):not([class*="dark:"]) { border-color: var(--konnet-line) !important; }
+
+/* Replace the leftover orange colours with the Konnet accent. */
+.bg-\[\#F97316\] { background-color: var(--konnet-primary, var(--konnet-blue)) !important; }
+:is(.text-\[\#F97316\], .text-\[\#EA580C\]) { color: var(--konnet-primary, var(--konnet-blue)) !important; }
+:is(.border-\[\#F97316\], .border-\[\#FDBA74\]) { border-color: var(--konnet-primary, var(--konnet-blue)) !important; }
+.bg-\[\#FFF1E6\] { background-color: var(--konnet-soft-blue) !important; }
+.dark .bg-\[\#FFF1E6\] { background-color: var(--konnet-canvas) !important; }
+.border-\[\#F1E7DF\] { border-color: var(--konnet-line) !important; }
+.text-\[\#78716C\] { color: var(--konnet-muted) !important; }

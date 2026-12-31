@@ -30,9 +30,6 @@ export default function TopNav({ navigate }) {
           <img src="/konnet-network-mark.svg" alt="" />
         </button>
         <div className="konnet-home-actions">
-          <button type="button" onClick={() => navigate('new-post')} aria-label="Create a post" className="konnet-home-action">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
           <button type="button" onClick={() => navigate('notifications')} aria-label="Notifications" className="konnet-home-action">
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM10 21h4a2 2 0 0 1-4 0Z"/></svg>
             {unreadNotifs > 0 && <i aria-label={unreadNotifs + " unread notifications"} className="!absolute -right-0.5 -top-0.5 !h-2.5 !w-2.5 rounded-full bg-[#F04438]" />}

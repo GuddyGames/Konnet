@@ -4,6 +4,7 @@ import './index.css';
 import App from './App.jsx';
 import { UserProvider } from './context/UserContext.jsx';
 import './styles/animations.css';
+import './styles/theme.css';
 
  // Capture the browser's one-time install event before React screens mount.
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
