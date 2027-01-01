@@ -5,7 +5,6 @@ import { getUserConversations } from '../utils/supabaseMessages';
 import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
-import StoriesBar from '../components/stories/StoriesBar';
 
 export default function Messages({ navigate }) {
   const { currentUser } = useUser();
@@ -59,16 +58,12 @@ export default function Messages({ navigate }) {
         </label>}
       </header>
 
-      <section className="konnet-chat-quick-contacts" aria-label="Stories and active contacts">
-        <StoriesBar navigate={navigate} />
-      </section>
-
       <section className="konnet-messages-list-section">
         <div className="konnet-messages-list-heading">
           <div className="kx-tabs flex-1">{['Chats', 'Requests'].map(name => <button type="button" key={name} className={box === name ? 'is-on' : ''} onClick={() => setBox(name)}>{name}{name === 'Requests' && requests.some(r => !r.declined) ? ` (${requests.filter(r => !r.declined).length})` : ''}</button>)}</div>
           <button type="button" onClick={() => navigate('explore')} aria-label="Find people to chat with">•••</button>
         </div>
-        {loading ? <div className="py-20 text-center text-sm text-slate-400" role="status">Loading messages...</div>
+        {loading ? <div className="py-20 text-center text-sm text-slate-400" role="status">​</div>
         : error ? <div className="flex flex-col items-center gap-3 py-20"><p className="text-sm text-red-500">{error}</p><button onClick={() => window.location.reload()} className="font-semibold text-blue-600">Retry</button></div>
         : filtered.length === 0 ? <div className="flex flex-col items-center gap-3 px-8 py-24 text-center"><div className="konnet-chat-empty-icon">✉</div><p className="font-semibold text-slate-700 dark:text-white">{search ? 'No matching conversations' : box === 'Requests' ? 'No message requests' : 'No messages yet'}</p><p className="text-sm text-slate-400">{search ? 'Try another name or keyword.' : "Visit someone's profile and tap Message to start a conversation."}</p>{!search && <button onClick={() => navigate('explore')} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white">Find people</button>}</div>
         : <div className="konnet-conversation-list" aria-label="Conversations">

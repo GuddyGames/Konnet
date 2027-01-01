@@ -20,6 +20,9 @@ export default function NewStory({ navigate, goBack }) {
     setPreview(URL.createObjectURL(next));
     setError('');
   };
+  // A newly picked photo or video goes straight into the editor.
+  const pick = event => { const next = event.target.files?.[0]; if (next) { selectFile(next); setEditing(true); } event.target.value = ''; };
+  const cameraRef = useRef(null);
 
   const share = async () => {
     if (!file) { setError('Choose a photo or video for your story.'); return; }
@@ -40,16 +43,26 @@ export default function NewStory({ navigate, goBack }) {
         <h2 className="font-bold text-white">New Story</h2>
         <button onClick={share} disabled={posting || !file} className="font-bold text-blue-400 disabled:opacity-40">{posting ? 'Sharing…' : 'Share'}</button>
       </header>
-      <button type="button" onClick={() => inputRef.current?.click()} className="relative mx-4 flex min-h-[52vh] flex-1 items-center justify-center overflow-hidden rounded-2xl bg-slate-800 text-center text-white">
-        {preview && file?.type.startsWith('video/') ? <video src={preview} controls playsInline className="max-h-full max-w-full" /> : preview ? <img src={preview} alt="Story preview" className="max-h-full max-w-full object-contain" /> : <span className="px-6"><span className="block text-5xl">＋</span><span className="mt-3 block font-semibold">Tap to choose a photo or video</span><span className="mt-1 block text-sm text-white/60">Visible for 24 hours</span></span>}
-      </button>
-      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" className="hidden" onChange={e => selectFile(e.target.files?.[0])} />
+      {preview ? (
+        <div className="relative mx-4 flex min-h-[52vh] flex-1 items-center justify-center overflow-hidden rounded-3xl bg-black">
+          {file.type.startsWith('video/') ? <video src={preview} controls playsInline className="max-h-full max-w-full" /> : <img src={preview} alt="Story preview" className="max-h-full max-w-full object-contain" />}
+        </div>
+      ) : (
+        <div className="kx-pick">
+          <h3>Share a moment</h3>
+          <p>Your story disappears after 24 hours.</p>
+          <button type="button" onClick={() => inputRef.current?.click()}><b>▦</b><span><strong>Gallery</strong><small>Choose a photo or video</small></span></button>
+          <button type="button" onClick={() => cameraRef.current?.click()}><b>◉</b><span><strong>Camera</strong><small>Capture something now</small></span></button>
+        </div>
+      )}
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" className="hidden" onChange={pick} />
+      <input ref={cameraRef} type="file" accept="image/*,video/*" capture="environment" className="hidden" onChange={pick} />
       <div className="px-4 pt-4">
-        <input value={caption} onChange={e => setCaption(e.target.value)} placeholder="Add a caption…" className="w-full rounded-xl bg-gray-800 px-4 py-3 text-sm text-white outline-none placeholder:text-gray-500" />
+        {file && <input value={caption} onChange={e => setCaption(e.target.value)} placeholder="Add a caption…" className="w-full rounded-xl bg-gray-800 px-4 py-3 text-sm text-white outline-none placeholder:text-gray-500" />}
         {file && <button type="button" onClick={() => setEditing(true)} className="mt-3 w-full rounded-xl bg-white/15 py-3 text-sm font-semibold text-white">✎ Edit story</button>}
-        {editing && <MediaEditor file={file} startAspect={0.5625} onCancel={() => setEditing(false)} onDone={next => { selectFile(next); setEditing(false); }} />}
+        {editing && <MediaEditor file={file} startAspect={0.5625} title="Edit Story" onCancel={() => setEditing(false)} onDone={next => { selectFile(next); setEditing(false); }} />}
         {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
-        <button onClick={() => inputRef.current?.click()} className="mt-3 w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white">Choose media</button>
+        {file && <button type="button" onClick={() => inputRef.current?.click()} className="mt-3 w-full py-3 text-sm font-semibold text-white">Choose different media</button>}
       </div>
     </div>
   );

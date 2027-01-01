@@ -92,7 +92,7 @@ export default function PhotoPosts({ navigate, postId }) {
     <div className="fixed inset-0 z-[90] h-[100dvh] overflow-y-auto snap-y snap-mandatory bg-black text-white">
       <button type="button" onClick={() => navigate('home')} aria-label="Back to home"
         className="fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-40 text-3xl">‹</button>
-      {loading ? <div className="flex h-full items-center justify-center text-white/60">Loading photo posts…</div>
+      {loading ? <div className="flex h-full items-center justify-center text-white/60">​</div>
         : error ? <div className="flex h-full items-center justify-center px-6 text-center text-white/70">{error}</div>
         : posts.length ? posts.map(post => <PhotoPostSlide key={post.id} post={post} navigate={navigate}/>)
         : <div className="flex h-full items-center justify-center text-white/60">No photo posts yet.</div>}

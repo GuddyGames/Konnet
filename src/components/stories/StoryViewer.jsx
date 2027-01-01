@@ -149,7 +149,7 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
             <button type="button" onClick={() => setShowViewers(false)} className="text-gray-500 text-xl" aria-label="Close viewers">&times;</button>
           </div>
           {viewersLoading ? (
-            <p className="py-5 text-center text-sm text-gray-500">Loading viewers…</p>
+            <p className="py-5 text-center text-sm text-gray-500">​</p>
           ) : viewers.length ? (
             <div className="space-y-3">
               {viewers.map(row => (

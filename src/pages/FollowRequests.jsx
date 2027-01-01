@@ -51,7 +51,7 @@ export default function FollowRequests({ navigate, goBack }) {
           <button type="button" onClick={() => setTab('outgoing')} className={`rounded-lg py-2.5 text-sm font-semibold ${tab === 'outgoing' ? 'bg-white text-slate-900 shadow dark:bg-white/15 dark:text-white' : 'text-slate-500'}`}>Sent</button>
         </div>
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600 dark:bg-red-500/10">{error}</p>}
-        {loading ? <p className="py-16 text-center text-sm text-slate-400">Loading requests…</p> : requests.length === 0 ? <p className="py-16 text-center text-sm text-slate-400">{tab === 'incoming' ? 'No follow requests yet.' : 'You have not sent any follow requests.'}</p> : (
+        {loading ? <p className="py-16 text-center text-sm text-slate-400">​</p> : requests.length === 0 ? <p className="py-16 text-center text-sm text-slate-400">{tab === 'incoming' ? 'No follow requests yet.' : 'You have not sent any follow requests.'}</p> : (
           <div className="mt-3 divide-y divide-slate-100 dark:divide-white/10">
             {requests.map(request => {
               const person = request.person;

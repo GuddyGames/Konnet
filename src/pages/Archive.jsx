@@ -61,7 +61,7 @@ export default function Archive({ navigate, goBack }) {
           <button onClick={() => setTab('stories')} className={'rounded-lg py-2.5 text-sm font-semibold ' + (tab === 'stories' ? 'bg-white text-orange-600 shadow-sm dark:bg-[#242424]' : 'text-slate-500')}>Stories ({stories.length})</button>
         </div>
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
-        {loading ? <p className="py-16 text-center text-sm text-slate-500">Loading archive…</p> : items.length ? <div className="space-y-3">
+        {loading ? <p className="py-16 text-center text-sm text-slate-500">​</p> : items.length ? <div className="space-y-3">
           {items.map(item => <article key={item.id} className="flex items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 dark:border-white/10 dark:bg-[#111111]">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-50 text-xl text-orange-500 dark:bg-white/10">{tab === 'posts' ? (item.post_type === 'reel' ? '▶' : '▧') : '◷'}</div>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{item.caption || (tab === 'stories' ? 'Story' : item.post_type === 'reel' ? 'Reel' : 'Post')}</p><p className="mt-1 text-xs text-slate-500">Archived {item.archived_at ? new Date(item.archived_at).toLocaleDateString() : ''}</p></div>

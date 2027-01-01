@@ -84,7 +84,7 @@ export default function Reels({ navigate, reelId }) {
       <button type="button" onClick={()=>navigate('home')} aria-label="Back to home" className="fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-30 text-3xl">‹</button>
       <nav className="rl-tabs">{['Following', 'For You'].map(name => <button type="button" key={name} className={tab === name ? 'is-on' : ''}
         onClick={() => { if (name === tab) return; setTab(name); setReels([]); setLoading(true); setActiveId(null); setLimit(8); feedRef.current.scrollTop = 0; }}>{name}</button>)}</nav>
-      {loading ? <div className="flex h-full items-center justify-center text-white/60">Loading Reels…</div>
+      {loading ? <div className="flex h-full items-center justify-center text-white/60">​</div>
         : reels.length ? reels.map((reel, i) => {
           const current = Math.max(0, reels.findIndex(r => r.id === activeId));
           return <ReelItem key={reel.id} reel={reel} active={i === current} near={Math.abs(i - current) <= 1} userId={currentUser?.id} navigate={navigate} />;

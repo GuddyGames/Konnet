@@ -49,7 +49,7 @@ export default function PostDetail({ postId, navigate }) {
         <span className="text-sm font-semibold">Post</span>
         {post?.media?.some(item => item.media_type === 'video') ? <button type="button" onClick={() => navigate('reels/' + postId)} className="rounded-full bg-white/15 px-3 py-2 text-xs font-semibold">Open Reels</button> : <span />}
       </header>
-      {!post && !error ? <div className="m-auto text-sm text-white/60">Loading post…</div>
+      {!post && !error ? <div className="m-auto text-sm text-white/60">​</div>
         : error ? <div className="m-auto text-sm">{error}</div>
         : current ? <div className="relative flex min-h-0 flex-1 items-center justify-center">
           {current.media_type === 'video'

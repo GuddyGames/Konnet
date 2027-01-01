@@ -16,6 +16,7 @@ export default function StoriesBar({ navigate }) {
     const load = async () => {
       const { data, error } = await supabase.from('stories')
         .select('id, author_id, media_path, media_type, caption, created_at, expires_at, archived_at')
+        .in('author_id', [currentUser.id, ...(currentUser.following || [])])
         .is('archived_at', null)
         .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: true });
       if (error) { console.error('Could not load stories:', error); return; }
@@ -34,7 +35,7 @@ export default function StoriesBar({ navigate }) {
     const channel = supabase.channel('home-stories-' + currentUser.id)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'stories' }, load).subscribe();
     return () => { active = false; supabase.removeChannel(channel); };
-  }, [currentUser?.id, getUserById]);
+  }, [currentUser?.id, (currentUser?.following || []).join(), getUserById]);
 
   if (!currentUser) return null;
   const ownStories = stories.filter(story => story.author_id === currentUser.id);

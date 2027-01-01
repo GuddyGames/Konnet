@@ -65,7 +65,7 @@ export default function Feed({ navigate }) {
   }, [currentUser?.id]);
 
   if (loading) {
-    return <div className="flex justify-center px-4 py-20 text-sm text-gray-400" role="status">Loading posts...</div>;
+    return <div className="flex justify-center px-4 py-20 text-sm text-gray-400" role="status">​</div>;
   }
 
   if (error) {

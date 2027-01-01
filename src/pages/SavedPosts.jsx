@@ -54,7 +54,7 @@ export default function SavedPosts({ navigate, goBack }) {
         <div><h1 className="text-lg font-bold">Saved posts</h1><p className="text-xs text-slate-500 dark:text-slate-400">Posts you have bookmarked</p></div>
       </header>
       <main className="mx-auto max-w-xl px-4 pt-5">
-        {loading ? <p className="py-16 text-center text-sm text-slate-500">Loading saved posts…</p>
+        {loading ? <p className="py-16 text-center text-sm text-slate-500">​</p>
           : error ? <div className="py-12 text-center"><p className="text-sm text-slate-500">{error}</p><button onClick={load} className="mt-3 rounded-full bg-orange-500 px-5 py-2 text-sm font-semibold text-white">Try again</button></div>
           : posts.length ? <div className="grid grid-cols-2 gap-3">
             {posts.map(post => {

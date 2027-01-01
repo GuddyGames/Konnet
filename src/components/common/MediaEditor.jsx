@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const ASPECTS = [['Original', 0], ['1:1', 1], ['4:5', 0.8], ['9:16', 0.5625], ['16:9', 1.7778]];
 const FILTERS = { Normal: null, Bright: [1.15, 1, 1], Vivid: [1, 1.1, 1.4], Soft: [1.08, 0.9, 0.9], Mono: [1, 1.05, 0] };
@@ -72,13 +73,17 @@ async function exportVideo(video, o) {
   return new File(chunks, `edit.${type.split('/')[1]}`, { type });
 }
 
-export default function MediaEditor({ file, onDone, onCancel, startAspect = 0 }) {
+export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, title }) {
   const isVideo = file.type.startsWith('video/');
   const [o, setO] = useState({ ...START, aspect: startAspect });
   const [duration, setDuration] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [source, setSource] = useState(null);
+  const [panel, setPanel] = useState('');
+  const [playing, setPlaying] = useState(false);
+  const [now, setNow] = useState(0);
+  const [thumbs, setThumbs] = useState([]);
   const canvasRef = useRef(null), drag = useRef(null);
   const set = patch => setO(value => ({ ...value, ...patch }));
 
@@ -87,7 +92,19 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0 })
     const el = document.createElement(isVideo ? 'video' : 'img');
     if (isVideo) {
       el.playsInline = true; el.muted = true; el.preload = 'auto';
-      el.onloadeddata = () => { setSource(el); setDuration(el.duration); set({ to: el.duration }); el.currentTime = 0.001; };
+      el.onloadeddata = async () => {
+        el.onloadeddata = null;
+        // Make the timeline pictures before the editor starts using the video.
+        const small = document.createElement('canvas'); small.width = 60; small.height = 80;
+        const shots = [];
+        for (let i = 0; i < 8 && Number.isFinite(el.duration); i += 1) {
+          await new Promise(done => { el.onseeked = done; el.currentTime = (el.duration * i) / 8 + 0.001; });
+          small.getContext('2d').drawImage(el, 0, 0, 60, 80);
+          shots.push(small.toDataURL('image/jpeg', 0.5));
+        }
+        el.onseeked = null;
+        setThumbs(shots); setSource(el); setDuration(el.duration); set({ to: el.duration }); el.currentTime = 0.001;
+      };
     } else el.onload = () => setSource(el);
     el.onerror = () => setError('This file could not be opened.');
     el.src = url;
@@ -103,7 +120,23 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0 })
     return () => { source.onseeked = null; };
   }, [source, o, busy, isVideo]);
 
+  useEffect(() => {
+    if (!playing || !source || busy) return undefined;
+    let frame;
+    source.muted = o.mute;
+    if (source.currentTime < o.from || source.currentTime >= o.to - 0.05) source.currentTime = o.from;
+    source.play().catch(() => setPlaying(false));
+    const tick = () => {
+      draw(canvasRef.current, source, o, 480);
+      setNow(source.currentTime);
+      if (source.ended || source.currentTime >= o.to) setPlaying(false); else frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); source.pause(); };
+  }, [playing, source, o, busy]);
+
   const apply = async () => {
+    setPlaying(false);
     // An untouched video keeps its original quality.
     if (isVideo && JSON.stringify({ ...o, to: 0 }) === JSON.stringify({ ...START, aspect: startAspect }) && o.to === duration) { onCancel(); return; }
     setBusy(true); setError('');
@@ -122,37 +155,65 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0 })
     <label className="me-row">{label}<input type="range" min={min} max={max} step="0.01" value={value} onChange={e => onChange(Number(e.target.value))} /></label>
   );
   const chips = (items, active, onPick) => <div className="me-chips">{items.map(([label, value]) => <button type="button" key={label} className={active === value ? 'is-on' : ''} onClick={() => onPick(value)}>{label}</button>)}</div>;
+  const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const seek = t => { setPlaying(false); source.currentTime = t; setNow(t); };
+  const tools = [['text', 'Aa', 'Text'], ['filter', '◐', 'Filters'], ['crop', '⛶', 'Crop'], ['rotate', '↻', 'Rotate'], ...(isVideo ? [['sound', o.mute ? '🔇' : '🔊', o.mute ? 'Muted' : 'Sound']] : [])];
+  const use = id => {
+    if (id === 'rotate') set({ turn: (o.turn + 1) % 4 });
+    else if (id === 'sound') set({ mute: !o.mute });
+    else setPanel(value => value === id ? '' : id);
+  };
 
-  return (
-    <div className="me">
-      <header><button type="button" onClick={onCancel}>Cancel</button><button type="button" onClick={apply} disabled={busy || !source}>{busy ? 'Saving…' : 'Done'}</button></header>
-      <canvas
-        ref={canvasRef}
-        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, x: o.x, y: o.y }; }}
-        onPointerMove={e => {
-          const d = drag.current; if (!d) return;
-          const clamp = v => Math.max(-1, Math.min(1, v));
-          set({ x: clamp(d.x + (e.clientX - d.px) / 120), y: clamp(d.y + (e.clientY - d.py) / 120) });
-        }}
-        onPointerUp={() => { drag.current = null; }}
-      />
-      <div className="me-tools">
-        {error && <p role="alert">{error}</p>}
-        <small>Drag the picture to reposition it.{isVideo && ' Saving a video takes as long as the clip plays; keep this screen open.'}</small>
-        {chips(ASPECTS, o.aspect, aspect => set({ aspect }))}
-        {chips(Object.keys(FILTERS).map(k => [k, k]), o.filter, filter => set({ filter }))}
-        {slider('Zoom', o.zoom, 1, 3, zoom => set({ zoom }))}
-        <button type="button" onClick={() => set({ turn: (o.turn + 1) % 4 })}>Rotate ↻</button>
-        <div className="me-row"><input value={o.text} maxLength={60} placeholder="Add text on top" onChange={e => set({ text: e.target.value })} /><input type="color" aria-label="Text colour" value={o.color} onChange={e => set({ color: e.target.value })} /></div>
-        {o.text && slider('Text height', o.textY, 0.1, 0.95, textY => set({ textY }))}
-        {isVideo && <>
-          {slider('Start', o.from, 0, duration, from => { const v = Math.min(from, o.to - 0.5); set({ from: v }); source.currentTime = v; })}
-          {slider('End', o.to, 0, duration, to => { const v = Math.max(to, o.from + 0.5); set({ to: v }); source.currentTime = v; })}
-          <label className="me-row"><input type="checkbox" checked={o.mute} onChange={e => set({ mute: e.target.checked })} />Remove sound</label>
-        </>}
+  return createPortal(
+    <div className={isVideo ? 'me is-video' : 'me is-photo'}>
+      <header>
+        <button type="button" onClick={onCancel} aria-label="Close editor">✕</button>
+        <strong>{title || (isVideo ? 'Edit video' : 'Edit photo')}</strong>
+        <button type="button" className="me-done" onClick={apply} disabled={busy || !source}>{busy ? 'Saving' : isVideo ? 'Export' : 'Next'}</button>
+      </header>
+      <div className="me-stage">
+        <canvas
+          ref={canvasRef}
+          onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, x: o.x, y: o.y }; }}
+          onPointerMove={e => {
+            const d = drag.current; if (!d) return;
+            const clamp = v => Math.max(-1, Math.min(1, v));
+            set({ x: clamp(d.x + (e.clientX - d.px) / 120), y: clamp(d.y + (e.clientY - d.py) / 120) });
+          }}
+          onPointerUp={() => { drag.current = null; }}
+        />
+        {!isVideo && <div className="me-tools-bar">{tools.map(([id, icon, label]) => <button type="button" key={id} className={panel === id ? 'is-on' : ''} onClick={() => use(id)}><b>{icon}</b><small>{label}</small></button>)}</div>}
       </div>
-    </div>
-  );
+      {error && <p role="alert">{error}</p>}
+      {isVideo && <>
+        <div className="me-transport">
+          <button type="button" onClick={() => setPlaying(v => !v)} disabled={!source || busy} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>
+          <span>{clock(now)} / {clock(duration)}</span>
+          <span>Clip {clock(o.to - o.from)}</span>
+        </div>
+        <div className="me-timeline">
+          {thumbs.map((src, i) => <img key={i} src={src} alt="" />)}
+          {duration > 0 && <>
+            <i className="me-cut" style={{ left: 0, width: `${(o.from / duration) * 100}%` }} />
+            <i className="me-cut" style={{ right: 0, width: `${(1 - o.to / duration) * 100}%` }} />
+            <i className="me-head" style={{ left: `${(now / duration) * 100}%` }} />
+            <input type="range" aria-label="Trim start" min="0" max={duration} step="0.05" value={o.from} onChange={e => { const v = Math.min(Number(e.target.value), o.to - 0.5); set({ from: v }); seek(v); }} />
+            <input type="range" aria-label="Trim end" min="0" max={duration} step="0.05" value={o.to} onChange={e => { const v = Math.max(Number(e.target.value), o.from + 0.5); set({ to: v }); seek(v); }} />
+          </>}
+        </div>
+      </>}
+      {panel && <div className="me-panel">
+        {panel === 'filter' && chips(Object.keys(FILTERS).map(k => [k, k]), o.filter, filter => set({ filter }))}
+        {panel === 'crop' && <>{chips(ASPECTS, o.aspect, aspect => set({ aspect }))}{slider('Zoom', o.zoom, 1, 3, zoom => set({ zoom }))}</>}
+        {panel === 'text' && <>
+          <div className="me-row"><input value={o.text} maxLength={60} placeholder="Type your text" onChange={e => set({ text: e.target.value })} /><input type="color" aria-label="Text colour" value={o.color} onChange={e => set({ color: e.target.value })} /></div>
+          {slider('Height', o.textY, 0.1, 0.95, textY => set({ textY }))}
+        </>}
+      </div>}
+      {isVideo
+        ? <nav className="me-tools-bar">{tools.map(([id, icon, label]) => <button type="button" key={id} className={panel === id ? 'is-on' : ''} onClick={() => use(id)}><b>{icon}</b><small>{label}</small></button>)}</nav>
+        : panel !== 'text' && <button type="button" className="me-addtext" onClick={() => setPanel('text')}>{o.text || 'Add text…'}</button>}
+    </div>, document.body);
 }
 
 // A text-only post is saved as a picture card.

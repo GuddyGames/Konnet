@@ -636,9 +636,9 @@ export default function Chat({ conversationId, navigate }) {
     if (!media) return null;
     const url = mediaUrls[message.id];
     const common = 'mt-1 block max-w-full overflow-hidden rounded-xl';
-    if (media.kind === 'image') return url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={media.fileName || 'Photo'} className={common + ' max-h-80 object-cover'}/></a> : <span className="text-xs opacity-70">Loading photo…</span>;
-    if (media.kind === 'video') return url ? <video src={url} controls playsInline className={common + ' max-h-80 w-full'}/> : <span className="text-xs opacity-70">Loading video…</span>;
-    if (media.kind === 'audio') return url ? <VoiceNote url={url} isMe={isMe} fileName={media.fileName}/> : <span className="text-xs opacity-70">Loading voice note…</span>;
+    if (media.kind === 'image') return url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={media.fileName || 'Photo'} className={common + ' max-h-80 object-cover'}/></a> : <span className="text-xs opacity-70">​</span>;
+    if (media.kind === 'video') return url ? <video src={url} controls playsInline className={common + ' max-h-80 w-full'}/> : <span className="text-xs opacity-70">​</span>;
+    if (media.kind === 'audio') return url ? <VoiceNote url={url} isMe={isMe} fileName={media.fileName}/> : <span className="text-xs opacity-70">​</span>;
     return <a href={url || '#'} onClick={event => { if (!url) event.preventDefault(); }} target="_blank" rel="noreferrer" download={media.fileName} className="flex items-center gap-2 rounded-xl bg-black/5 p-3 text-sm dark:bg-white/10">📄 <span className="max-w-48 truncate">{media.fileName || 'Document'}</span><span>↓</span></a>;
   };
 
@@ -663,7 +663,7 @@ export default function Chat({ conversationId, navigate }) {
       </header>
 
       <section ref={threadRef} onScroll={handleThreadScroll} className="konnet-chat-thread flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-5 scrollbar-hide" aria-label="Messages" style={{ WebkitOverflowScrolling: 'touch', overflowAnchor: 'auto' }}>
-        {loading && <p className="py-8 text-center text-sm text-slate-400">Loading conversation...</p>}
+        {loading && <p className="py-8 text-center text-sm text-slate-400">​</p>}
         {error && <p role="alert" className="mb-3 text-center text-sm text-red-500">{error}</p>}
         {messages.map(msg => {
           const isMe = msg.fromId === currentUser?.id;

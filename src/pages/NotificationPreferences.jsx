@@ -82,7 +82,7 @@ export default function NotificationPreferences({ navigate, goBack }) {
                 </button>
               </div>
             ))}
-            {loading && !preferences && <p className="px-4 py-5 text-sm text-slate-500">Loading preferences…</p>}
+            {loading && !preferences && <p className="px-4 py-5 text-sm text-slate-500">​</p>}
           </div>
         </section>
 

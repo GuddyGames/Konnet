@@ -115,7 +115,7 @@ export default function Notifications({ navigate }) {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20 text-gray-400">Loading...</div>
+        <div className="flex justify-center py-20 text-gray-400">​</div>
       ) : notifs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <p className="text-gray-500 font-semibold">No notifications yet</p>

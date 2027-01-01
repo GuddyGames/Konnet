@@ -29,7 +29,7 @@ export default function FollowList({ user, start, navigate, onClose }) {
       <header className="kx-bar"><button type="button" onClick={onClose} aria-label="Back">‹</button><h1>{user.username}</h1><span /></header>
       <nav className="kx-tabs">{['Following', 'Followers'].map(name => <button type="button" key={name} className={tab === name ? 'is-on' : ''} onClick={() => setTab(name)}>{name} {(name === 'Followers' ? user.followers : user.following)?.length || 0}</button>)}</nav>
       {error && <p role="alert" className="kx-note">{error}</p>}
-      {!people ? <p className="kx-note">Loading…</p> : !people.length ? <p className="kx-note">Nobody here yet.</p> : people.map(p => (
+      {!people ? <p className="kx-note">​</p> : !people.length ? <p className="kx-note">Nobody here yet.</p> : people.map(p => (
         <div key={p.id} className="kx-row">
           <button type="button" className="kx-who" onClick={() => { onClose(); navigate(`profile/${p.username}`); }}>
             <Avatar user={{ ...p, name: p.display_name, avatarImage: p.avatar_url }} size={50} />
