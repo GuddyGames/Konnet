@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import playWithSound from '../../utils/playWithSound';
+import { createPortal } from 'react-dom';
 import Avatar from '../common/Avatar';
 import { supabase } from '../../lib/supabase';
 import { recordStoryView, getStoryViewers } from '../../utils/supabaseStoryViews';
@@ -86,9 +87,10 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
 
   if (!current) return null;
 
-  return (
+  // Rendered on <body> so it covers the whole screen, including the bottom bar.
+  return createPortal(
     <div
-      className="animate-fadeIn fixed inset-0 z-50 flex flex-col cursor-pointer"
+      className="animate-fadeIn fixed inset-0 z-[200] h-[100dvh] flex flex-col cursor-pointer"
       style={{ background: current.image ? '#000' : current.color || 'linear-gradient(135deg, #1a1a2e, #533483)' }}
       onClick={handleTap}
     >
@@ -166,6 +168,7 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
           )}
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

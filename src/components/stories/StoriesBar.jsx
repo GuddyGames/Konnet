@@ -40,19 +40,29 @@ export default function StoriesBar({ navigate }) {
   const ownStories = stories.filter(story => story.author_id === currentUser.id);
   const others = [...new Set(stories.filter(story => story.author_id !== currentUser.id).map(story => story.author_id))];
 
+  // Each tile shows the newest story, so you can see what was posted.
+  const preview = items => {
+    const latest = items[items.length - 1];
+    return latest.media_type === 'video'
+      ? <video src={latest.image + '#t=0.5'} muted playsInline preload="metadata" />
+      : <img src={latest.image} alt="" />;
+  };
+
   return (
-    <section aria-label="Stories" className="konnet-stories">
-      <div className="konnet-stories-track">
-        <button type="button" className="konnet-story-item" onClick={() => ownStories.length ? setActiveStory({ author: currentUser, stories: ownStories }) : navigate('new-story')} aria-label="Add story">
-          <span className={ownStories.length ? 'konnet-story-ring has-story' : 'konnet-story-ring add-story'}>{ownStories.length ? <Avatar user={currentUser} size={66}/> : <b>＋</b>}</span>
-          <span>{ownStories.length ? 'Your story' : 'Add story'}</span>
+    <section aria-label="Stories">
+      <div className="kx-stories">
+        <button type="button" className="kx-story" onClick={() => navigate('new-story')} aria-label="Add story">
+          {ownStories.length ? preview(ownStories) : <Avatar user={currentUser} size={56} />}
+          <b>＋</b><span>Add story</span>
         </button>
-        {others.map(id => {
-          const author = authors[id];
-          if (!author) return null;
-          return <button type="button" key={id} className="konnet-story-item" onClick={() => setActiveStory({ author, stories: stories.filter(story => story.author_id === id) })}>
-            <span className="konnet-story-ring has-story"><Avatar user={author} size={66}/></span>
-            <span>{author.username || author.name}</span>
+        {[currentUser.id, ...others].map(id => {
+          const author = id === currentUser.id ? currentUser : authors[id];
+          const items = stories.filter(story => story.author_id === id);
+          if (!author || !items.length) return null;
+          return <button type="button" key={id} className="kx-story" onClick={() => setActiveStory({ author, stories: items })}>
+            {preview(items)}
+            <i><Avatar user={author} size={30} /></i>
+            <span>{id === currentUser.id ? 'Your story' : author.username || author.name}</span>
           </button>;
         })}
       </div>

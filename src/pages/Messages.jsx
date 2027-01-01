@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { supabase } from '../lib/supabase';
 import { useUser } from '../context/UserContext';
 import { getUserConversations } from '../utils/supabaseMessages';
 import { formatTime } from '../utils/helpers';
@@ -12,6 +13,8 @@ export default function Messages({ navigate }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [requests, setRequests] = useState([]);
+  const [box, setBox] = useState('Chats');
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -20,7 +23,8 @@ export default function Messages({ navigate }) {
       if (!currentUser?.id) { setLoading(false); return; }
       setLoading(true); setError('');
       try {
-        const rows = await getUserConversations(currentUser.id);
+        const [rows, pending] = await Promise.all([getUserConversations(currentUser.id), supabase.rpc('my_message_requests')]);
+        if (active) setRequests(pending.data || []);
         if (active) setConvos(rows);
       } catch (err) {
         console.error('Failed to load Supabase conversations:', err);
@@ -31,10 +35,14 @@ export default function Messages({ navigate }) {
     return () => { active = false; };
   }, [currentUser?.id]);
 
-  const filtered = useMemo(() => convos.filter(convo =>
+  const filtered = useMemo(() => convos.filter(convo => {
+    const request = requests.find(r => r.conversation_id === convo.id);
+    if (request?.declined || Boolean(request) !== (box === 'Requests')) return false;
+    return (
     (convo.other?.username || '').toLowerCase().includes(search.toLowerCase()) ||
     (convo.lastMessage || '').toLowerCase().includes(search.toLowerCase())
-  ), [convos, search]);
+    );
+  }), [convos, search, requests, box]);
 
   return (
     <main className="konnet-messages-page min-h-[100dvh]">
@@ -57,12 +65,12 @@ export default function Messages({ navigate }) {
 
       <section className="konnet-messages-list-section">
         <div className="konnet-messages-list-heading">
-          <h2>Chats</h2>
+          <div className="kx-tabs flex-1">{['Chats', 'Requests'].map(name => <button type="button" key={name} className={box === name ? 'is-on' : ''} onClick={() => setBox(name)}>{name}{name === 'Requests' && requests.some(r => !r.declined) ? ` (${requests.filter(r => !r.declined).length})` : ''}</button>)}</div>
           <button type="button" onClick={() => navigate('explore')} aria-label="Find people to chat with">•••</button>
         </div>
         {loading ? <div className="py-20 text-center text-sm text-slate-400" role="status">Loading messages...</div>
         : error ? <div className="flex flex-col items-center gap-3 py-20"><p className="text-sm text-red-500">{error}</p><button onClick={() => window.location.reload()} className="font-semibold text-blue-600">Retry</button></div>
-        : filtered.length === 0 ? <div className="flex flex-col items-center gap-3 px-8 py-24 text-center"><div className="konnet-chat-empty-icon">✉</div><p className="font-semibold text-slate-700 dark:text-white">{search ? 'No matching conversations' : 'No messages yet'}</p><p className="text-sm text-slate-400">{search ? 'Try another name or keyword.' : "Visit someone's profile and tap Message to start a conversation."}</p>{!search && <button onClick={() => navigate('explore')} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white">Find people</button>}</div>
+        : filtered.length === 0 ? <div className="flex flex-col items-center gap-3 px-8 py-24 text-center"><div className="konnet-chat-empty-icon">✉</div><p className="font-semibold text-slate-700 dark:text-white">{search ? 'No matching conversations' : box === 'Requests' ? 'No message requests' : 'No messages yet'}</p><p className="text-sm text-slate-400">{search ? 'Try another name or keyword.' : "Visit someone's profile and tap Message to start a conversation."}</p>{!search && <button onClick={() => navigate('explore')} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white">Find people</button>}</div>
         : <div className="konnet-conversation-list" aria-label="Conversations">
             {filtered.map(convo => (
               <button type="button" key={convo.id} className="konnet-conversation-row" onClick={() => navigate(`chat/${convo.id}`)}>

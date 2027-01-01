@@ -127,8 +127,8 @@ export default function VideoCall({
   );
   const other = (
     <>
-      {/* Stays mounted so sound keeps playing when the picture is hidden. */}
-      <Stream stream={remoteStream} muted={!soundOn} videoRef={remoteVideoRef} />
+      {/* Picture only: sound comes from the call's audio player. */}
+      <Stream stream={remoteStream} muted videoRef={remoteVideoRef} />
       {!remoteVisible && (
         <span className="vc-placeholder">
           <Avatar user={person || {}} size={96} />

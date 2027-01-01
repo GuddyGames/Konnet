@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { startPresenceHeartbeat } from './utils/supabasePresence';
 import { useUser } from './context/UserContext';
 
+import { savedSessions, switchTo } from './utils/accounts';
 import Login from './pages/Login';
 const UsernameOnboarding = lazy(() => import('./pages/UsernameOnboarding'));
 import Home from './pages/Home';
@@ -109,7 +110,8 @@ export default function App() {
   }
 
   if (profileSetupRequired) return <><UsernameOnboarding /><PWAInstallPrompt /></>;
-  if (!currentUser) return <><Login /><PWAInstallPrompt /></>;
+  if (!currentUser) return <><Login />
+    <div className="fixed inset-x-0 bottom-2 z-50 flex flex-wrap justify-center gap-2">{Object.entries(savedSessions()).map(([id, a]) => <button type="button" key={id} className="kx-btn is-on" onClick={() => switchTo(id).catch(err => alert(err.message))}>Back to @{a.username}</button>)}</div><PWAInstallPrompt /></>;
 
   const { name, params } = page;
 

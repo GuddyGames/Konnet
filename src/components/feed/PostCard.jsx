@@ -32,7 +32,9 @@ export default function PostCard({ post, navigate, onUpdate }) {
       if (entry.intersectionRatio >= 0.6) playWithSound(video); else video.pause();
     }, { threshold: [0, 0.6] });
     observer.observe(video);
-    return () => observer.disconnect();
+    const hidden = () => { if (document.hidden) video.pause(); };
+    document.addEventListener('visibilitychange', hidden);
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', hidden); video.pause(); };
   }, [post.video, author]);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => () => clearTimeout(tapTimer.current), []);

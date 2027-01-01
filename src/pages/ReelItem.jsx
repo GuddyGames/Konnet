@@ -18,6 +18,7 @@ export default function ReelItem({ reel, active, near, userId, navigate }) {
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const [note, setNote] = useState('');
+  const [status, setStatus] = useState('loading');
 
   useEffect(() => {
     if (!near || !userId) return;
@@ -36,7 +37,7 @@ export default function ReelItem({ reel, active, near, userId, navigate }) {
     if (active) { setPaused(false); playWithSound(video); } else { video.pause(); setOpen(false); }
     const hidden = () => { if (document.hidden) video.pause(); else if (active) playWithSound(video); };
     document.addEventListener('visibilitychange', hidden);
-    return () => document.removeEventListener('visibilitychange', hidden);
+    return () => { document.removeEventListener('visibilitychange', hidden); video.pause(); };
   }, [active, near]);
 
   useEffect(() => () => clearTimeout(tap.current), []);
@@ -69,8 +70,12 @@ export default function ReelItem({ reel, active, near, userId, navigate }) {
 
   return (
     <section id={'konnet-reel-' + reel.id} className="rl">
-      <video ref={ref} src={near ? reel.video : undefined} loop playsInline preload="auto" onClick={onTap}
+      <video ref={ref} src={near ? reel.video : undefined} loop playsInline preload={active ? 'auto' : 'metadata'} onClick={onTap}
+        onLoadedData={() => setStatus('ready')} onWaiting={() => setStatus('loading')} onPlaying={() => setStatus('ready')}
+        onError={e => { if (near) setStatus(`Video could not load (error ${e.currentTarget.error?.code || '?'})`); }}
         onTimeUpdate={e => setProgress((e.currentTarget.currentTime / e.currentTarget.duration) * 100 || 0)} />
+      {status === 'loading' && <span className="rl-note">Loading video…</span>}
+      {status !== 'loading' && status !== 'ready' && <button type="button" className="rl-note" onClick={() => { setStatus('loading'); ref.current.load(); playWithSound(ref.current); }}>{status}. Tap to retry</button>}
       {paused && <span className="rl-play">▶</span>}
       <div className="rl-info">
         <strong>@{reel.author?.username || 'konnet'}</strong>

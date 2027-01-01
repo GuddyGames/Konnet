@@ -1,3 +1,4 @@
+import FollowList from './FollowList';
 import { useEffect, useState } from 'react';
 import { useUser } from '../../context/UserContext';
 import { getFollowRequestState, sendFollowRequest, cancelFollowRequest } from '../../utils/supabaseFollowRequests';
@@ -10,6 +11,7 @@ export default function ProfileHeader({ user, posts, navigate, onUpdate }) {
   const [request, setRequest] = useState(null);
   const [requestBusy, setRequestBusy] = useState(false);
   const isMe = currentUser?.id === user?.id;
+  const [list, setList] = useState(null);
   const isFollowing = currentUser?.following?.includes(user?.id);
   useEffect(() => {
     let active = true;
@@ -49,7 +51,8 @@ export default function ProfileHeader({ user, posts, navigate, onUpdate }) {
       {user.bio && <p className="konnet-profile-bio">{user.bio}</p>}
       {user.location && <div className="konnet-profile-meta"><span>⌖ {user.location}</span></div>}
       <div className="konnet-profile-stats">
-        {stats.map(({ label, value }) => <div key={label}><strong>{value.toLocaleString()}</strong><span>{label}</span></div>)}
+        {stats.map(({ label, value }) => <button type="button" key={label} onClick={() => label !== 'Posts' && setList(label)}><strong>{value.toLocaleString()}</strong><span>{label}</span></button>)}
+        {list && <FollowList user={user} start={list} navigate={navigate} onClose={() => setList(null)} />}
       </div>
       <div className="konnet-profile-actions">
         {isMe ? <><button type="button" onClick={() => navigate('edit-profile')} className="konnet-profile-primary">Edit profile</button><button type="button" onClick={() => navigate('settings')} className="konnet-profile-secondary">Settings</button></> : <><button type="button" onClick={handleFollow} disabled={requestBusy} className={`konnet-profile-primary ${isFollowing || request?.status === 'pending' ? 'is-following' : ''}`}>{isFollowing ? 'Following' : user.isPrivate ? (request?.status === 'pending' ? 'Requested' : 'Request to follow') : 'Follow'}</button><button type="button" onClick={async () => { const convoId = await findOrCreateConversation(currentUser.id, user.id); navigate(`chat/${convoId}`); }} className="konnet-profile-secondary">Message</button></>}

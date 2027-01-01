@@ -8,6 +8,7 @@ import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
 import AudioCall from '../components/call/AudioCall';
+import RequestBar from '../components/common/RequestBar';
 import VideoCall from '../components/call/VideoCall';
 
 
@@ -229,7 +230,7 @@ export default function Chat({ conversationId, navigate }) {
         catch (notificationError) { console.error('Could not create message notification:', notificationError); }
       }
     } catch (err) {
-      console.error('Failed to send Supabase message:', err); setInput(content); setError('Message was not sent. Please try again.');
+      console.error('Failed to send Supabase message:', err); setInput(content); setError(err.code === 'P0001' ? err.message : 'Message was not sent. Please try again.');
     } finally { setSending(false); }
   };
 
@@ -340,6 +341,18 @@ export default function Chat({ conversationId, navigate }) {
       } catch (err) { console.warn('Unreadable call message:', err); }
     };
   }, []);
+
+  // Voice and video calls both play the other person through the same audio player.
+  useEffect(() => {
+    const audio = remoteAudioRef.current;
+    if (!audio || !remoteStream) return undefined;
+    audio.srcObject = remoteStream;
+    audio.muted = !speakerOn;
+    const play = () => audio.play().catch(err => console.warn('Call audio is waiting for a tap:', err));
+    play();
+    document.addEventListener('pointerup', play);
+    return () => document.removeEventListener('pointerup', play);
+  }, [remoteStream, speakerOn]);
 
   const setupPeer = useCallback(async (session, stream, isCaller) => {
     const pc = new RTCPeerConnection({
@@ -594,7 +607,6 @@ export default function Chat({ conversationId, navigate }) {
   const toggleSpeaker = () => {
     const next = !speakerOn;
     if (remoteAudioRef.current) remoteAudioRef.current.muted = !next;
-    if (remoteVideoRef.current) remoteVideoRef.current.muted = !next;
     setSpeakerOn(next);
   };
   const switchCamera = async () => {
@@ -667,6 +679,7 @@ export default function Chat({ conversationId, navigate }) {
       </section>
       {showLatestButton && <button type="button" onClick={scrollToLatest} className="absolute bottom-[calc(88px+var(--safe-bottom))] right-4 z-30 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg">↓ Latest messages</button>}
 
+      <RequestBar conversationId={conversationId} onDeclined={() => navigate('messages')} />
       <footer className="konnet-chat-composer shrink-0">
         <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
           <div className="relative">
@@ -708,7 +721,7 @@ export default function Chat({ conversationId, navigate }) {
         onEnd={endCall}
         onMute={toggleMute}
         onCamera={toggleCamera}
-        onSound={() => setSpeakerOn(value => !value)}
+        onSound={toggleSpeaker}
         onFlip={switchCamera}
         onMinimize={() => setCallMinimized(true)}
         onRestore={() => setCallMinimized(false)}
