@@ -56,7 +56,7 @@ export default function StoriesBar({ navigate }) {
           </button>;
         })}
       </div>
-      {activeStory && <StoryViewer story={activeStory} viewerId={currentUser.id} getUserById={getUserById} onArchived={id => { setStories(items => items.filter(item => item.id !== id)); setActiveStory(null); }} onClose={() => setActiveStory(null)} />}
+      {activeStory && <StoryViewer story={activeStory} viewerId={currentUser.id} getUserById={getUserById} onArchived={id => { setStories(items => items.filter(item => item.id !== id)); setActiveStory(open => open && { ...open, stories: open.stories.filter(item => item.id !== id) }); }} onClose={() => setActiveStory(null)} />}
     </section>
   );
 }

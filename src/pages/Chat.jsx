@@ -7,6 +7,7 @@ import { addNotification } from '../utils/supabaseNotifications';
 import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
 import PresenceDot from '../components/common/PresenceDot';
+import AudioCall from '../components/call/AudioCall';
 import VideoCall from '../components/call/VideoCall';
 
 
@@ -713,39 +714,16 @@ export default function Chat({ conversationId, navigate }) {
         onRestore={() => setCallMinimized(false)}
         onPictureInPicture={openVideoPictureInPicture}
       />}
-      {call && call.call_type !== 'video' && !callMinimized && <div className="konnet-call-overlay" role="dialog" aria-modal="true" aria-label={call.call_type + ' call'}>
-        <div className={'konnet-call-panel ' + (call.call_type === 'video' ? 'is-video-call' : 'is-audio-call')}>
-          <div className="konnet-call-avatar-stage">
-            <Avatar user={other || {}} size={116}/>
-            <strong>{other?.name || 'Konnet contact'}</strong>
-            <span>{callStatus || 'Calling…'}</span>
-            <span className="konnet-call-audio-wave" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></span>
-          </div>
-          {callError && <p role="alert" className="mb-3 text-center text-sm text-red-500">{callError}</p>}
-          {call.callee_id === currentUser.id && call.status === 'ringing' ? <div className="konnet-call-actions">
-            <button type="button" onClick={declineCall} className="konnet-call-action is-end"><span>✕</span><small>Decline</small></button>
-            <button type="button" onClick={acceptCall} className="konnet-call-action is-accept"><span>⌕</span><small>Accept</small></button>
-          </div> : <div className={'konnet-call-actions ' + (call.call_type === 'video' && !callControlsVisible ? 'is-hidden' : '')}>
-            <button type="button" onClick={() => setShowCallMore(value => !value)} className={'konnet-call-action ' + (showCallMore ? 'is-active' : '')}><span>•••</span><small>More</small></button>
-            <button type="button" onClick={toggleSpeaker} className={'konnet-call-action ' + (!speakerOn ? 'is-active' : '')}><span>◖))</span><small>Speaker</small></button>
-            {call.call_type === 'video' && <button type="button" onClick={toggleCamera} className={'konnet-call-action ' + (cameraOff ? 'is-active' : '')}><span>▣</span><small>{cameraOff ? 'Camera on' : 'Camera'}</small></button>}
-            <button type="button" onClick={toggleMute} className={'konnet-call-action ' + (muted ? 'is-active' : '')}><span>{muted ? '♪' : '♩'}</span><small>{muted ? 'Unmute' : 'Mute'}</small></button>
-            <button type="button" onClick={endCall} className="konnet-call-action is-end"><span>☎</span><small>End</small></button>
-            {showCallMore && <div className="konnet-call-more-menu">
-              <button type="button" onClick={() => { setCallMinimized(true); setShowCallMore(false); }}>Open chat</button>
-              {call.call_type === 'video' && <button type="button" onClick={() => { switchCamera(); setShowCallMore(false); }}>Switch camera</button>}
-              {call.call_type === 'video' && <button type="button" onClick={() => { openVideoPictureInPicture(); setShowCallMore(false); }}>Picture in picture</button>}
-            </div>}
-          </div>}
-        </div>
-      </div>}
-      {call && call.call_type !== 'video' && callMinimized && <div className="konnet-call-minibar" role="status">
-        <button type="button" onClick={() => setCallMinimized(false)} className="konnet-call-minibar-open">
-          <Avatar user={other || {}} size={38}/>
-          <span><strong>{other?.name || 'Konnet contact'}</strong><small>{callStatus || 'Call in progress'} · Tap to return</small></span>
-        </button>
-        <button type="button" onClick={endCall} className="konnet-call-minibar-end" aria-label="End call">☎</button>
-      </div>}
+      {call && call.call_type !== 'video' && <AudioCall
+        person={other}
+        incoming={call.callee_id === currentUser.id && call.status === 'ringing'}
+        accepted={call.status === 'accepted'}
+        status={callStatus} seconds={callSeconds} error={callError}
+        muted={muted} soundOn={speakerOn} remoteMuted={remoteMuted} minimized={callMinimized}
+        onAccept={acceptCall} onDecline={declineCall} onEnd={endCall} onMute={toggleMute} onSound={toggleSpeaker}
+        onMinimize={() => setCallMinimized(true)} onRestore={() => setCallMinimized(false)}
+      />}
+      
     </main>
   );
 }

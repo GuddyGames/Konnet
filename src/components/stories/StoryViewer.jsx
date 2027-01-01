@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import playWithSound from '../../utils/playWithSound';
 import Avatar from '../common/Avatar';
 import { supabase } from '../../lib/supabase';
 import { recordStoryView, getStoryViewers } from '../../utils/supabaseStoryViews';
@@ -41,21 +42,19 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
     }
   }, [current?.id, viewerId, isOwnStory, getUserById]);
 
+  // Photos run for 5 seconds. The timer pauses while the viewers list is open.
   useEffect(() => {
-    if (current?.media_type === 'video') return undefined;
-    const interval = setInterval(() => {
-      setProgress(value => {
-        if (value >= 100) {
-          clearInterval(interval);
-          if (index < stories.length - 1) setIndex(i => i + 1);
-          else onClose();
-          return 100;
-        }
-        return value + 2;
-      });
-    }, 100);
+    if (current?.media_type === 'video' || showViewers) return undefined;
+    const interval = setInterval(() => setProgress(value => Math.min(100, value + 2)), 100);
     return () => clearInterval(interval);
-  }, [index, current?.media_type, stories.length, onClose]);
+  }, [current?.id, current?.media_type, showViewers]);
+
+  useEffect(() => {
+    if (progress < 100) return;
+    setProgress(0);
+    if (index < stories.length - 1) setIndex(index + 1);
+    else onClose();
+  }, [progress]);
 
   const archiveStory = async () => {
     if (!isOwnStory || archiving || !current?.id) return;
@@ -65,8 +64,8 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
         .eq('id', current.id).eq('author_id', viewerId);
       if (error) throw error;
       onArchived?.(current.id);
-      if (index < stories.length - 1) setIndex(value => value + 1);
-      else onClose();
+      // The next story slides into this position; close only if this was the last one.
+      if (index >= stories.length - 1) onClose();
     } catch (error) {
       console.error('Could not archive story:', error);
       alert('Could not archive this story. Please try again.');
@@ -109,7 +108,7 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
 
       <div className="flex-1 flex items-center justify-center min-h-0">
         {current.image && current.media_type === 'video' ? (
-          <video src={current.image} autoPlay controls playsInline onEnded={() => {
+          <video key={current.id} src={current.image} controls playsInline onCanPlay={e => { if (!e.currentTarget.dataset.started) { e.currentTarget.dataset.started = '1'; playWithSound(e.currentTarget); } }} onTimeUpdate={event => { const v = event.currentTarget; if (v.duration) setProgress(Math.min(99, (v.currentTime / v.duration) * 100)); }} onEnded={() => {
             if (index < stories.length - 1) setIndex(value => value + 1);
             else onClose();
           }} className="max-w-full max-h-full object-contain" />
@@ -119,6 +118,10 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
           <p className="text-white text-xl font-bold text-center px-8">{current.caption || `${author.name}'s Story`}</p>
         )}
       </div>
+
+      {current.image && current.caption && (
+        <p className="px-6 py-2 text-center text-sm text-white">{current.caption}</p>
+      )}
 
       {isOwnStory && (
         <div className="px-4 pb-5 pt-3 flex justify-center">
@@ -130,6 +133,9 @@ export default function StoryViewer({ story, onClose, viewerId, getUserById, onA
           >
             <span aria-hidden="true">◉</span>
             {viewers.length} {viewers.length === 1 ? 'view' : 'views'}
+          </button>
+          <button type="button" disabled={archiving} onClick={event => { event.stopPropagation(); archiveStory(); }} className="ml-3 rounded-full bg-white/15 px-4 py-2 text-white text-sm font-semibold">
+            {archiving ? 'Archiving…' : 'Archive'}
           </button>
         </div>
       )}

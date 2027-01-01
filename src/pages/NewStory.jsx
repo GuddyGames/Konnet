@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useUser } from '../context/UserContext';
+import MediaEditor from '../components/common/MediaEditor';
 import { publishStory } from '../utils/supabaseMedia';
 
 export default function NewStory({ navigate, goBack }) {
@@ -10,6 +11,7 @@ export default function NewStory({ navigate, goBack }) {
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef(null);
+  const [editing, setEditing] = useState(false);
 
   const selectFile = next => {
     if (!next) return;
@@ -44,6 +46,8 @@ export default function NewStory({ navigate, goBack }) {
       <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" className="hidden" onChange={e => selectFile(e.target.files?.[0])} />
       <div className="px-4 pt-4">
         <input value={caption} onChange={e => setCaption(e.target.value)} placeholder="Add a caption…" className="w-full rounded-xl bg-gray-800 px-4 py-3 text-sm text-white outline-none placeholder:text-gray-500" />
+        {file && <button type="button" onClick={() => setEditing(true)} className="mt-3 w-full rounded-xl bg-white/15 py-3 text-sm font-semibold text-white">✎ Edit story</button>}
+        {editing && <MediaEditor file={file} startAspect={0.5625} onCancel={() => setEditing(false)} onDone={next => { selectFile(next); setEditing(false); }} />}
         {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
         <button onClick={() => inputRef.current?.click()} className="mt-3 w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white">Choose media</button>
       </div>

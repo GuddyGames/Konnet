@@ -4,6 +4,7 @@ import { useUser } from '../../context/UserContext';
 import { formatTime, getGradient, genId } from '../../utils/helpers';
 import { addNotification } from '../../utils/supabaseNotifications';
 import { getPostLikeState, toggleSupabasePostLike, getPostComments, createSupabasePostComment } from '../../utils/supabasePostInteractions';
+import playWithSound from '../../utils/playWithSound';
 import Avatar from '../common/Avatar';
 import { getSavedPostIds, savePost, unsavePost } from '../../utils/supabaseSavedPosts';
 
@@ -23,6 +24,16 @@ export default function PostCard({ post, navigate, onUpdate }) {
   const [saving, setSaving] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const tapTimer = useRef(null);
+  const videoRef = useRef(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.6) playWithSound(video); else video.pause();
+    }, { threshold: [0, 0.6] });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [post.video, author]);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => () => clearTimeout(tapTimer.current), []);
 
@@ -181,9 +192,9 @@ export default function PostCard({ post, navigate, onUpdate }) {
       {(post.video || post.image) && (
         <div className="kp-media" onClick={handleMediaTap}>
           {post.video
-            ? <video src={post.video} playsInline muted preload="metadata" />
+            ? <video ref={videoRef} src={post.video} loop playsInline preload="metadata" />
             : <img src={post.image} alt={post.caption || 'Post'} />}
-          {post.video && <span className="kp-play" aria-hidden="true">▶</span>}
+          
           {showHeart && <span className="kp-heart">❤️</span>}
         </div>
       )}

@@ -1,3 +1,4 @@
+import playWithSound from '../utils/playWithSound';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useUser } from '../context/UserContext';
@@ -52,7 +53,7 @@ export default function PostDetail({ postId, navigate }) {
         : error ? <div className="m-auto text-sm">{error}</div>
         : current ? <div className="relative flex min-h-0 flex-1 items-center justify-center">
           {current.media_type === 'video'
-            ? <video key={current.id} src={current.url} controls autoPlay playsInline className="max-h-full w-full object-contain" />
+            ? <video key={current.id} src={current.url} controls playsInline onLoadedData={e => playWithSound(e.currentTarget)} className="max-h-full w-full object-contain" />
             : <img src={current.url} alt={post.caption || 'Post media'} className="max-h-full w-full object-contain" />}
           {items.length > 1 && <div className="absolute bottom-28 flex gap-2">{items.map((item,i)=><button key={item.id} onClick={()=>setIndex(i)} aria-label={'Show media '+(i+1)} className={'h-2 w-2 rounded-full '+(i===index?'bg-white':'bg-white/40')}/>)}</div>}
         </div> : <div className="m-auto text-sm text-white/60">No media attached to this post.</div>}

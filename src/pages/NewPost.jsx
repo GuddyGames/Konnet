@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUser } from '../context/UserContext';
 import { publishPostWithMedia } from '../utils/supabaseMedia';
+import MediaEditor, { makeTextCard } from '../components/common/MediaEditor';
 
 const formats = [
   { key: 'reel', title: 'Reels', subtitle: 'Share video moments with your followers.', icon: '▶' },
@@ -19,7 +20,17 @@ export default function NewPost({ goBack, navigate }) {
   const [progress, setProgress] = useState(0);
   const [audience, setAudience] = useState('Everyone');
   const fileRef = useRef(null);
-  const previews = files.map(file => ({ file, url: URL.createObjectURL(file) }));
+  const previews = useMemo(() => files.map(file => ({ file, url: URL.createObjectURL(file) })), [files]);
+  useEffect(() => () => previews.forEach(item => URL.revokeObjectURL(item.url)), [previews]);
+  const [editing, setEditing] = useState(null);
+  const [cardText, setCardText] = useState('');
+  const [cardColor, setCardColor] = useState('#315DB4');
+  const addTextCard = async () => {
+    if (!cardText.trim()) return;
+    const card = await makeTextCard(cardText, cardColor);
+    setFiles(list => [...list, card].slice(0, 10));
+    setCardText('');
+  };
 
   const choose = key => {
     if (key === 'story') { navigate('new-story'); return; }
@@ -80,16 +91,24 @@ export default function NewPost({ goBack, navigate }) {
           </div>
           <textarea value={caption} onChange={event => setCaption(event.target.value)} placeholder="Write a caption…" rows={2} className="konnet-editor-caption" />
           <button type="button" className="konnet-gallery-picker" onClick={() => fileRef.current?.click()}>
-            {previews.length ? <div className="konnet-gallery-grid">{previews.map((item, index) => item.file.type.startsWith('video/') ? <video key={item.url} src={item.url} muted className="konnet-gallery-thumb" /> : <img key={item.url} src={item.url} alt={'Selected media ' + (index + 1)} className="konnet-gallery-thumb" />)}</div> : <span><b>＋</b><small>Choose photos or videos from gallery</small></span>}
+            {previews.length ? <div className="konnet-gallery-grid">{previews.map((item, index) => item.file.type.startsWith('video/') ? <video key={item.url} src={item.url} muted className="konnet-gallery-thumb" /> : <img key={item.url} src={item.url} alt={'Selected media ' + (index + 1)} className="konnet-gallery-thumb" />)}</div> : <span><b>＋</b><small>Choose from gallery (videos go under Reels)</small></span>}
           </button>
-          <input ref={fileRef} type="file" accept={selected === 'reel' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp,video/mp4,video/webm'} multiple={selected === 'photo'} onChange={selectFiles} className="hidden" />
+          {previews.length > 0 && <div className="flex gap-2 overflow-x-auto px-4 py-2">{previews.map((item, index) => (
+            <span key={item.url} className="flex shrink-0 gap-2 text-sm font-semibold">
+              <button type="button" onClick={() => setEditing(index)}>✎ Edit {index + 1}</button>
+              <button type="button" aria-label={'Remove item ' + (index + 1)} onClick={() => setFiles(list => list.filter((_, i) => i !== index))}>✕</button>
+            </span>))}</div>}
+          {selected === 'photo' && <div className="flex items-center gap-2 px-4 py-2">
+            <textarea value={cardText} maxLength={220} onChange={e => setCardText(e.target.value)} placeholder="Or write a text post…" rows={2} className="konnet-editor-caption flex-1" />
+            <input type="color" aria-label="Card colour" value={cardColor} onChange={e => setCardColor(e.target.value)} />
+            <button type="button" onClick={addTextCard} className="text-sm font-semibold">Add card</button>
+          </div>}
+          {editing !== null && files[editing] && <MediaEditor file={files[editing]} onCancel={() => setEditing(null)} onDone={next => { setFiles(list => list.map((f, i) => i === editing ? next : f)); setEditing(null); }} />}
+          <input ref={fileRef} type="file" accept={selected === 'reel' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'} multiple={selected === 'photo'} onChange={selectFiles} className="hidden" />
           <div className="konnet-editor-tools">
             <button type="button" className="active">Description</button>
             <button type="button" onClick={() => setAudience(value => value === 'Everyone' ? 'Followers' : 'Everyone')}>Audience · {audience}</button>
-            <button type="button" onClick={() => setError('Mention tagging will be available in a future update.')}>Mention</button>
-            <button type="button" onClick={() => setError('Location tagging will be available in a future update.')}>Add location</button>
           </div>
-          <div className="konnet-editor-bottom-tools"><span>▧</span><span>☺</span><span>＋</span><span>◎</span><span>See More ›</span></div>
           {error && <p role="alert" className="px-4 py-2 text-sm text-red-500">{error}</p>}
           {posting && <div className="konnet-upload-progress"><div><strong>Preparing your Post</strong><b>{progress}%</b></div><span><i style={{ width: progress + '%' }} /></span><small>Hang tight! We're getting your post ready to share.</small></div>}
           <button type="button" onClick={share} disabled={posting || !files.length} className="konnet-editor-publish">{posting ? 'Preparing…' : 'Share post'}</button>

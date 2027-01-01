@@ -1,29 +1,29 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { startPresenceHeartbeat } from './utils/supabasePresence';
 import { useUser } from './context/UserContext';
 
 import Login from './pages/Login';
-import UsernameOnboarding from './pages/UsernameOnboarding';
+const UsernameOnboarding = lazy(() => import('./pages/UsernameOnboarding'));
 import Home from './pages/Home';
-import Explore from './pages/Explore';
-import Profile from './pages/Profile';
-import EditProfile from './pages/EditProfile';
-import Messages from './pages/Messages';
-import Chat from './pages/Chat';
-import Notifications from './pages/Notifications';
-import NewPost from './pages/NewPost';
-import NewStory from './pages/NewStory';
-import PostDetail from './pages/PostDetail';
-import Reels from './pages/Reels';
-import PhotoPosts from './pages/PhotoPosts';
-import Settings from './pages/Settings';
-import SavedPosts from './pages/SavedPosts';
-import NotificationPreferences from './pages/NotificationPreferences';
-import LanguageRegion from './pages/LanguageRegion';
-import PrivacySecurity from './pages/PrivacySecurity';
-import FollowRequests from './pages/FollowRequests';
-import SwitchAccount from './pages/SwitchAccount';
-import Archive from './pages/Archive';
+const Explore = lazy(() => import('./pages/Explore'));
+const Profile = lazy(() => import('./pages/Profile'));
+const EditProfile = lazy(() => import('./pages/EditProfile'));
+const Messages = lazy(() => import('./pages/Messages'));
+const Chat = lazy(() => import('./pages/Chat'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const NewPost = lazy(() => import('./pages/NewPost'));
+const NewStory = lazy(() => import('./pages/NewStory'));
+const PostDetail = lazy(() => import('./pages/PostDetail'));
+const Reels = lazy(() => import('./pages/Reels'));
+const PhotoPosts = lazy(() => import('./pages/PhotoPosts'));
+const Settings = lazy(() => import('./pages/Settings'));
+const SavedPosts = lazy(() => import('./pages/SavedPosts'));
+const NotificationPreferences = lazy(() => import('./pages/NotificationPreferences'));
+const LanguageRegion = lazy(() => import('./pages/LanguageRegion'));
+const PrivacySecurity = lazy(() => import('./pages/PrivacySecurity'));
+const FollowRequests = lazy(() => import('./pages/FollowRequests'));
+const SwitchAccount = lazy(() => import('./pages/SwitchAccount'));
+const Archive = lazy(() => import('./pages/Archive'));
 
 import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
@@ -34,7 +34,7 @@ import './styles/animations.css';
 
 export default function App() {
   const { currentUser, darkMode, authLoading, profileSetupRequired } = useUser();
-  const [page, setPage] = useState({ name: 'home', params: {} });
+  const [page, setPage] = useState(() => { const id = new URLSearchParams(window.location.search).get('reel'); return id ? { name: 'reels', params: { id } } : { name: 'home', params: {} }; });
   const [history, setHistory] = useState([]);
   const [transitionDirection, setTransitionDirection] = useState('forward');
   const [showSplash, setShowSplash] = useState(true);
@@ -119,6 +119,7 @@ export default function App() {
       <PWAInstallPrompt />
       <IncomingCallRouter userId={currentUser.id} navigate={navigate} />
       <main className={"app-shell konnet-screen konnet-screen-" + transitionDirection} key={name + "-" + (params.id || "")}>
+        <Suspense fallback={<Loader />}>
         {name === 'home' && <Home navigate={navigate} />}
         {name === 'explore' && <Explore navigate={navigate} />}
         {name === 'new-post' && <NewPost navigate={navigate} goBack={goBack} />}
@@ -139,6 +140,7 @@ export default function App() {
         {name === 'language-region' && <LanguageRegion navigate={navigate} goBack={goBack} />}
         {name === 'privacy-security' && <PrivacySecurity navigate={navigate} goBack={goBack} />}
         {name === 'follow-requests' && <FollowRequests navigate={navigate} goBack={goBack} />}
+        </Suspense>
       </main>
     </>
   );

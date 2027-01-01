@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { useUser } from '../context/UserContext';
 import { fileToBase64 } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
+import { supabase } from '../lib/supabase';
 
 export default function EditProfile({ navigate, goBack }) {
   const { currentUser, updateProfile } = useUser();
@@ -17,12 +18,20 @@ export default function EditProfile({ navigate, goBack }) {
     try { const image = await fileToBase64(file); setForm(value => ({ ...value, avatarImage: image })); }
     catch { alert('Failed to load image.'); }
   };
+  const [username, setUsername] = useState(currentUser?.username || '');
   const save = async () => {
     if (!form.name.trim()) return alert('Name cannot be empty.');
     setSaving(true);
     try {
       const result = await updateProfile({ name: form.name.trim(), bio: form.bio.trim(), avatarImage: form.avatarImage });
       if (result?.error) throw new Error(result.error);
+      if (username !== currentUser.username) {
+        const { error } = await supabase.rpc('change_my_username', { input_username: username });
+        if (error) throw error;
+        await supabase.auth.refreshSession();
+        window.location.reload();
+        return;
+      }
       setSuccess(true);
       setTimeout(() => { setSuccess(false); navigate(`profile/${currentUser.username}`); }, 700);
     } catch (error) { alert(error.message || 'Could not update profile.'); }
@@ -48,7 +57,7 @@ export default function EditProfile({ navigate, goBack }) {
         </section>
         <section className="mt-5 space-y-5 rounded-3xl border border-[#E6EAF3] bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-[#15213A]">
           <div><label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#7181A6]">Display name</label><input value={form.name} onChange={event => setForm(value => ({ ...value, name: event.target.value }))} maxLength={40} className="w-full rounded-xl border border-[#E0E5F0] bg-[#F8F9FC] px-4 py-3 text-base text-slate-900 outline-none focus:border-[#5274C8] dark:border-slate-600 dark:bg-[#0D172B] dark:text-white" placeholder="Your name" /></div>
-          <div><label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#7181A6]">Username</label><div className="rounded-xl border border-[#E8EBF2] bg-[#F4F6FA] px-4 py-3 text-sm text-slate-500 dark:border-slate-700 dark:bg-[#0D172B]">@{currentUser?.username} <span className="float-right text-xs">Not editable</span></div></div>
+          <div><label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#7181A6]">Username</label><input value={username} maxLength={20} autoCapitalize="none" onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} className="w-full rounded-xl border border-[#E0E5F0] bg-[#F8F9FC] px-4 py-3 text-base text-slate-900 dark:border-slate-600 dark:bg-[#0D172B] dark:text-white" /><p className="mt-1 text-xs text-slate-400">3–20 letters, numbers or underscores. You will log in with the new name.</p></div>
           <div><div className="mb-2 flex items-center justify-between"><label className="text-xs font-bold uppercase tracking-wider text-[#7181A6]">Bio</label><span className="text-xs text-slate-400">{form.bio.length}/150</span></div><textarea value={form.bio} onChange={event => setForm(value => ({ ...value, bio: event.target.value }))} rows={4} maxLength={150} className="w-full resize-none rounded-xl border border-[#E0E5F0] bg-[#F8F9FC] px-4 py-3 text-base text-slate-900 outline-none focus:border-[#5274C8] dark:border-slate-600 dark:bg-[#0D172B] dark:text-white" placeholder="Tell people a little about yourself…" /></div>
         </section>
       </div>

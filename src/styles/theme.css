@@ -22,7 +22,7 @@
 /* Pages that were written with light colours only now follow dark mode. */
 .dark .bg-white:not(.rounded-full):not(.text-black):not([class*="dark:"]) { background-color: var(--konnet-surface) !important; }
 .dark :is(.bg-gray-50, .bg-gray-100, .bg-slate-100, .bg-slate-200, .bg-\[\#FFFFFF\], .bg-\[\#F8F9FC\], .bg-\[\#F5F6FB\], .bg-\[\#F4F6FA\], .bg-\[\#FFF7F1\]):not([class*="dark:"]) { background-color: var(--konnet-canvas) !important; }
-.dark :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-gray-900, .text-gray-800, .text-gray-700, .text-\[\#1C1917\], .text-\[\#292524\], .text-\[\#171717\]):not(.bg-white):not([class*="dark:"]) { color: var(--konnet-ink) !important; }
+.dark :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-gray-900, .text-gray-800, .text-gray-700, .text-\[\#1C1917\], .text-\[\#292524\], .text-\[\#171717\]):not(.bg-white.rounded-full):not([class*="dark:"]) { color: var(--konnet-ink) !important; }
 .dark :is(.border-slate-100, .border-slate-200, .border-gray-200, .border-gray-300):not([class*="dark:"]) { border-color: var(--konnet-line) !important; }
 
 /* Replace the leftover orange colours with the Konnet accent. */
@@ -33,3 +33,28 @@
 .dark .bg-\[\#FFF1E6\] { background-color: var(--konnet-canvas) !important; }
 .border-\[\#F1E7DF\] { border-color: var(--konnet-line) !important; }
 .text-\[\#78716C\] { color: var(--konnet-muted) !important; }
+
+.me { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; background: var(--konnet-canvas); color: var(--konnet-ink); }
+.me header { display: flex; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 18px 10px; font-weight: 700; }
+.me canvas { max-width: 100%; max-height: 45vh; align-self: center; touch-action: none; background: #000; }
+.me-tools { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+.me-chips { display: flex; gap: 8px; overflow-x: auto; }
+.me button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--konnet-line); white-space: nowrap; }
+.me button.is-on { background: var(--konnet-primary, var(--konnet-blue)); color: #fff; }
+.me-row { display: flex; align-items: center; gap: 10px; }
+.me-row input:not([type=color], [type=checkbox]) { flex: 1; min-width: 0; background: var(--konnet-surface); }
+
+.rl { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; background: #000; color: #fff; }
+.rl > video { width: 100%; height: 100%; object-fit: cover; }
+.rl-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 72px; opacity: .6; pointer-events: none; }
+.rl-info { position: absolute; left: 14px; right: 84px; bottom: calc(34px + env(safe-area-inset-bottom)); text-shadow: 0 1px 4px #000; font-size: 14px; }
+.rl-rail { position: absolute; right: 8px; bottom: calc(44px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 18px; filter: drop-shadow(0 1px 3px #000a); }
+.rl-rail button { display: flex; flex-direction: column; align-items: center; font-size: 12px; }
+.rl-rail .is-liked svg { color: #fe2c55; }
+.rl-progress { position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom); width: 100%; height: 14px; accent-color: #fff; }
+.rl-note { position: absolute; top: 45%; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 99px; background: #000c; white-space: nowrap; }
+.rl-sheet { position: absolute; inset: auto 0 0; height: 60%; display: flex; flex-direction: column; border-radius: 18px 18px 0 0; background: var(--konnet-surface); color: var(--konnet-ink); }
+.rl-sheet header, .rl-sheet footer { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+.rl-sheet footer { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.rl-sheet > div { flex: 1; overflow-y: auto; padding: 0 16px; font-size: 14px; }
+.rl-sheet input { flex: 1; min-width: 0; padding: 8px 14px; border: 1px solid var(--konnet-line); border-radius: 99px; background: var(--konnet-canvas); }
