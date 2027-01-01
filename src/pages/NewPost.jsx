@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUser } from '../context/UserContext';
 import { publishPostWithMedia } from '../utils/supabaseMedia';
+import Camera from '../components/common/Camera';
+import { publishStory } from '../utils/supabaseMedia';
 import MediaEditor, { makeTextCard } from '../components/common/MediaEditor';
 
 const formats = [
@@ -25,6 +27,7 @@ export default function NewPost({ goBack, navigate }) {
   const [editing, setEditing] = useState(null);
   const [cardText, setCardText] = useState('');
   const [cardColor, setCardColor] = useState('#315DB4');
+  const [camera, setCamera] = useState(false);
   const addTextCard = async () => {
     if (!cardText.trim()) return;
     const card = await makeTextCard(cardText, cardColor);
@@ -37,22 +40,22 @@ export default function NewPost({ goBack, navigate }) {
     setSelected(key);
     setStage('editor');
     setError('');
-    window.setTimeout(() => fileRef.current?.click(), 80);
   };
 
   const selectFiles = event => {
     const selectedFiles = Array.from(event.target.files || []);
     setFiles(selectedFiles);
+    if (selectedFiles.length) setEditing(0);
     setError('');
     event.target.value = '';
   };
 
-  const share = async () => {
-    if (!files.length) { setError('Choose a photo or video first.'); return; }
+  const share = async (media = files) => {
+    if (!media.length) { setError('Choose a photo or video first.'); return; }
     setPosting(true); setProgress(15); setError('');
     const timer = window.setInterval(() => setProgress(value => Math.min(value + 12, 90)), 350);
     try {
-      await publishPostWithMedia({ userId: currentUser.id, files, caption, postType: selected });
+      await publishPostWithMedia({ userId: currentUser.id, files: media, caption, postType: selected });
       setProgress(100);
       setStage('complete');
       window.setTimeout(() => navigate('home'), 700);
@@ -67,7 +70,7 @@ export default function NewPost({ goBack, navigate }) {
       <header className="konnet-create-header">
         <button type="button" onClick={stage === 'editor' ? () => setStage('choose') : goBack} aria-label="Back">‹</button>
         <span className="konnet-create-heading">{stage === 'editor' ? 'New Post' : 'Create'}</span>
-        {stage === 'editor' ? <button type="button" onClick={share} disabled={posting || !files.length} className="konnet-share-link">{posting ? 'Sharing…' : 'Share'}</button> : <span />}
+        {stage === 'editor' ? <button type="button" onClick={() => share()} disabled={posting || !files.length} className="konnet-share-link">{posting ? 'Sharing…' : 'Share'}</button> : <span />}
       </header>
 
       {stage === 'choose' && (
@@ -90,9 +93,15 @@ export default function NewPost({ goBack, navigate }) {
             <span>{currentUser?.name || currentUser?.username || 'Your profile'}</span>
           </div>
           <textarea value={caption} onChange={event => setCaption(event.target.value)} placeholder="Write a caption…" rows={2} className="konnet-editor-caption" />
-          <button type="button" className="konnet-gallery-picker" onClick={() => fileRef.current?.click()}>
+          {!files.length && <div className="kx-pick">
+            <h3>{selected === 'reel' ? 'Create a reel' : 'Create a post'}</h3>
+            <button type="button" onClick={() => fileRef.current?.click()}><b>▦</b><span><strong>Gallery</strong><small>{selected === 'reel' ? 'Pick a video' : 'Pick up to 10 photos'}</small></span></button>
+            <button type="button" onClick={() => setCamera(true)}><b>◉</b><span><strong>Camera</strong><small>{selected === 'reel' ? 'Record up to 60 seconds' : 'Snap a photo'}</small></span></button>
+          </div>}
+          {camera && <Camera modes={selected === 'reel' ? ['Video'] : ['Photo']} onClose={() => setCamera(false)} onCapture={next => { setCamera(false); setFiles(list => { const kept = selected === 'reel' ? [] : list.slice(0, 9); setEditing(kept.length); return [...kept, next]; }); }} />}
+          {files.length > 0 && <button type="button" className="konnet-gallery-picker" onClick={() => fileRef.current?.click()}>
             {previews.length ? <div className="konnet-gallery-grid">{previews.map((item, index) => item.file.type.startsWith('video/') ? <video key={item.url} src={item.url} muted className="konnet-gallery-thumb" /> : <img key={item.url} src={item.url} alt={'Selected media ' + (index + 1)} className="konnet-gallery-thumb" />)}</div> : <span><b>＋</b><small>Choose from gallery (videos go under Reels)</small></span>}
-          </button>
+          </button>}
           {previews.length > 0 && <div className="flex gap-2 overflow-x-auto px-4 py-2">{previews.map((item, index) => (
             <span key={item.url} className="flex shrink-0 gap-2 text-sm font-semibold">
               <button type="button" onClick={() => setEditing(index)}>✎ Edit {index + 1}</button>
@@ -103,15 +112,18 @@ export default function NewPost({ goBack, navigate }) {
             <input type="color" aria-label="Card colour" value={cardColor} onChange={e => setCardColor(e.target.value)} />
             <button type="button" onClick={addTextCard} className="text-sm font-semibold">Add card</button>
           </div>}
-          {editing !== null && files[editing] && <MediaEditor file={files[editing]} onCancel={() => setEditing(null)} onDone={next => { setFiles(list => list.map((f, i) => i === editing ? next : f)); setEditing(null); }} />}
+          {editing !== null && files[editing] && <MediaEditor file={files[editing]} onCancel={() => setEditing(null)} onDone={next => { setFiles(list => list.map((f, i) => i === editing ? next : f)); setEditing(null); }}
+            onPost={async next => { const media = files.map((f, i) => i === editing ? next : f); setFiles(media); setEditing(null); await share(media); }}
+            onStory={selected === 'photo' ? async next => { await publishStory({ userId: currentUser.id, file: next, caption }); navigate('home'); } : undefined} />}
           <input ref={fileRef} type="file" accept={selected === 'reel' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'} multiple={selected === 'photo'} onChange={selectFiles} className="hidden" />
+          {files.length > 0 && <button type="button" onClick={() => setCamera(true)} className="px-4 py-3 text-sm font-semibold">📷 {selected === 'reel' ? 'Record another' : 'Take another photo'}</button>}
           <div className="konnet-editor-tools">
             <button type="button" className="active">Description</button>
             <button type="button" onClick={() => setAudience(value => value === 'Everyone' ? 'Followers' : 'Everyone')}>Audience · {audience}</button>
           </div>
           {error && <p role="alert" className="px-4 py-2 text-sm text-red-500">{error}</p>}
           {posting && <div className="konnet-upload-progress"><div><strong>Preparing your Post</strong><b>{progress}%</b></div><span><i style={{ width: progress + '%' }} /></span><small>Hang tight! We're getting your post ready to share.</small></div>}
-          <button type="button" onClick={share} disabled={posting || !files.length} className="konnet-editor-publish">{posting ? 'Preparing…' : 'Share post'}</button>
+          <button type="button" onClick={() => share()} disabled={posting || !files.length} className="konnet-editor-publish">{posting ? 'Preparing…' : 'Share post'}</button>
         </div>
       )}
       {stage === 'complete' && <div className="konnet-upload-complete"><b>✓</b><h2>Post shared</h2><p>Your post is now on Konnet.</p></div>}

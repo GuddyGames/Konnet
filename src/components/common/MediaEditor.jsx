@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 const ASPECTS = [['Original', 0], ['1:1', 1], ['4:5', 0.8], ['9:16', 0.5625], ['16:9', 1.7778]];
 const FILTERS = { Normal: null, Bright: [1.15, 1, 1], Vivid: [1, 1.1, 1.4], Soft: [1.08, 0.9, 0.9], Mono: [1, 1.05, 0] };
-const START = { aspect: 0, zoom: 1, x: 0, y: 0, turn: 0, filter: 'Normal', text: '', textY: 0.85, color: '#ffffff', from: 0, to: 0, mute: false };
+const START = { aspect: 0, zoom: 1, x: 0, y: 0, turn: 0, filter: 'Normal', text: '', textY: 0.85, color: '#ffffff', from: 0, to: 0, mute: false, music: null };
 
 // One drawing routine for the preview and the saved file, so they always match.
 function draw(canvas, source, o, width) {
@@ -39,7 +39,7 @@ function draw(canvas, source, o, width) {
   }
 }
 
-async function exportVideo(video, o) {
+async function exportVideo(video, o, song) {
   const type = ['video/mp4', 'video/webm'].find(t => window.MediaRecorder?.isTypeSupported(t));
   if (!type) throw new Error('This browser cannot save edited videos. Use the original instead.');
   const canvas = document.createElement('canvas');
@@ -48,10 +48,11 @@ async function exportVideo(video, o) {
   draw(canvas, video, o, 720);
   const stream = canvas.captureStream(30);
   let audio;
-  if (!o.mute) {
+  if (!o.mute || song) {
     audio = new AudioContext();
     const out = audio.createMediaStreamDestination();
-    audio.createMediaElementSource(video).connect(out);
+    if (!o.mute) audio.createMediaElementSource(video).connect(out);
+    if (song) { song.currentTime = 0; audio.createMediaElementSource(song).connect(out); }
     out.stream.getAudioTracks().forEach(track => stream.addTrack(track));
     await audio.resume();
   }
@@ -61,6 +62,7 @@ async function exportVideo(video, o) {
   const stopped = new Promise(done => { recorder.onstop = done; });
   video.muted = o.mute;
   await video.play();
+  await song?.play();
   recorder.start();
   await new Promise(done => {
     const frame = () => {
@@ -69,11 +71,11 @@ async function exportVideo(video, o) {
     };
     frame();
   });
-  recorder.stop(); video.pause(); await stopped; audio?.close();
+  recorder.stop(); video.pause(); song?.pause(); await stopped; audio?.close();
   return new File(chunks, `edit.${type.split('/')[1]}`, { type });
 }
 
-export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, title }) {
+export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, title, onPost, onStory }) {
   const isVideo = file.type.startsWith('video/');
   const [o, setO] = useState({ ...START, aspect: startAspect });
   const [duration, setDuration] = useState(0);
@@ -94,6 +96,10 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
       el.playsInline = true; el.muted = true; el.preload = 'auto';
       el.onloadeddata = async () => {
         el.onloadeddata = null;
+        // Camera recordings have no length until the browser has seeked to the end.
+        if (!Number.isFinite(el.duration)) {
+          await new Promise(done => { el.onseeked = done; el.currentTime = 1e7; });
+        }
         // Make the timeline pictures before the editor starts using the video.
         const small = document.createElement('canvas'); small.width = 60; small.height = 80;
         const shots = [];
@@ -135,20 +141,33 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
     return () => { cancelAnimationFrame(frame); source.pause(); };
   }, [playing, source, o, busy]);
 
-  const apply = async () => {
-    setPlaying(false);
-    // An untouched video keeps its original quality.
-    if (isVideo && JSON.stringify({ ...o, to: 0 }) === JSON.stringify({ ...START, aspect: startAspect }) && o.to === duration) { onCancel(); return; }
-    setBusy(true); setError('');
+  const [song, setSong] = useState(null);
+  useEffect(() => {
+    if (!o.music) return undefined;
+    const url = URL.createObjectURL(o.music);
+    const el = new Audio(url); el.loop = true; setSong(el);
+    return () => { el.pause(); URL.revokeObjectURL(url); };
+  }, [o.music]);
+  useEffect(() => {
+    if (!song || busy) return undefined;
+    if (playing) { song.currentTime = 0; song.play().catch(() => {}); }
+    return () => song.pause();
+  }, [playing, song, busy]);
+
+  const apply = async (handler = onDone) => {
+    setPlaying(false); setBusy(true); setError('');
     try {
-      if (isVideo) onDone(await exportVideo(source, o));
-      else {
+      if (isVideo) {
+        const untouched = JSON.stringify({ ...o, to: 0 }) === JSON.stringify({ ...START, aspect: startAspect }) && o.to === duration && !o.music;
+        await handler(untouched ? file : await exportVideo(source, o, song));
+      } else {
         const canvas = document.createElement('canvas');
         draw(canvas, source, o, 1440);
         const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.85));
-        onDone(new File([blob], 'edit.jpg', { type: 'image/jpeg' }));
+        await handler(new File([blob], 'edit.jpg', { type: 'image/jpeg' }));
       }
-    } catch (err) { setError(err.message); setBusy(false); }
+    } catch (err) { setError(err.message); }
+    setBusy(false);
   };
 
   const slider = (label, value, min, max, onChange) => (
@@ -167,9 +186,9 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
   return createPortal(
     <div className={isVideo ? 'me is-video' : 'me is-photo'}>
       <header>
-        <button type="button" onClick={onCancel} aria-label="Close editor">✕</button>
-        <strong>{title || (isVideo ? 'Edit video' : 'Edit photo')}</strong>
-        <button type="button" className="me-done" onClick={apply} disabled={busy || !source}>{busy ? 'Saving' : isVideo ? 'Export' : 'Next'}</button>
+        <button type="button" onClick={onCancel} aria-label="Close editor">{isVideo ? '✕' : '‹'}</button>
+        <strong>{title || ''}</strong>
+        {isVideo ? <button type="button" className="me-done" onClick={() => apply(onPost || onDone)} disabled={busy || !source}>{busy ? 'Posting…' : 'Post'}</button> : <span />}
       </header>
       <div className="me-stage">
         <canvas
@@ -191,6 +210,8 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
           <span>{clock(now)} / {clock(duration)}</span>
           <span>Clip {clock(o.to - o.from)}</span>
         </div>
+        <div className="me-ruler">{[0, 0.25, 0.5, 0.75, 1].map(n => <span key={n}>{clock(duration * n)}</span>)}</div>
+        <button type="button" className="me-track" onClick={() => set({ mute: !o.mute })}>{o.mute ? '🔇 Clip muted' : '🔊 Mute clip'}</button>
         <div className="me-timeline">
           {thumbs.map((src, i) => <img key={i} src={src} alt="" />)}
           {duration > 0 && <>
@@ -201,6 +222,8 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
             <input type="range" aria-label="Trim end" min="0" max={duration} step="0.05" value={o.to} onChange={e => { const v = Math.max(Number(e.target.value), o.from + 0.5); set({ to: v }); seek(v); }} />
           </>}
         </div>
+        <label className="me-track">{o.music ? `♫ ${o.music.name}` : '+ Add audio'}<input type="file" accept="audio/*" hidden onChange={e => set({ music: e.target.files?.[0] || null })} /></label>
+        <button type="button" className="me-track" onClick={() => setPanel('text')}>{o.text ? `T ${o.text}` : '+ Add text'}</button>
       </>}
       {panel && <div className="me-panel">
         {panel === 'filter' && chips(Object.keys(FILTERS).map(k => [k, k]), o.filter, filter => set({ filter }))}
@@ -212,7 +235,10 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
       </div>}
       {isVideo
         ? <nav className="me-tools-bar">{tools.map(([id, icon, label]) => <button type="button" key={id} className={panel === id ? 'is-on' : ''} onClick={() => use(id)}><b>{icon}</b><small>{label}</small></button>)}</nav>
-        : panel !== 'text' && <button type="button" className="me-addtext" onClick={() => setPanel('text')}>{o.text || 'Add text…'}</button>}
+        : <footer className="me-actions">
+            {onStory && <button type="button" disabled={busy || !source} onClick={() => apply(onStory)}>◎ Your Story</button>}
+            {!title && <button type="button" className="is-next" disabled={busy || !source} onClick={() => apply(onDone)}>Next</button>}
+          </footer>}
     </div>, document.body);
 }
 

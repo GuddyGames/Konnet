@@ -26,6 +26,7 @@ const FollowRequests = lazy(() => import('./pages/FollowRequests'));
 const SwitchAccount = lazy(() => import('./pages/SwitchAccount'));
 const Archive = lazy(() => import('./pages/Archive'));
 
+import Loader from './components/common/Loader';
 import Splash from './components/common/Splash';
 import NotificationToast from './components/common/NotificationToast';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt';
@@ -101,7 +102,7 @@ export default function App() {
     return (
       <>
         <div className="min-h-[100dvh] flex items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-white dark:bg-slate-900">
-          <div className="kx-load" />
+          <Loader />
         </div>
         <PWAInstallPrompt />
       </>
@@ -120,7 +121,7 @@ export default function App() {
       <PWAInstallPrompt />
       <IncomingCallRouter userId={currentUser.id} navigate={navigate} />
       <main className={"app-shell konnet-screen konnet-screen-" + transitionDirection} key={name + "-" + (params.id || "")}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loader />}>
         {name === 'home' && <Home navigate={navigate} />}
         {name === 'explore' && <Explore navigate={navigate} />}
         {name === 'new-post' && <NewPost navigate={navigate} goBack={goBack} />}

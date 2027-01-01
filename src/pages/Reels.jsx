@@ -82,6 +82,7 @@ export default function Reels({ navigate, reelId }) {
   return (
     <div ref={feedRef} className="fixed inset-0 z-[90] h-[100dvh] overflow-y-auto snap-y snap-mandatory overscroll-y-contain bg-black text-white">
       <button type="button" onClick={()=>navigate('home')} aria-label="Back to home" className="fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-30 text-3xl">‹</button>
+      <button type="button" className="rl-search" aria-label="Search" onClick={() => navigate('explore')}>⌕</button>
       <nav className="rl-tabs">{['Following', 'For You'].map(name => <button type="button" key={name} className={tab === name ? 'is-on' : ''}
         onClick={() => { if (name === tab) return; setTab(name); setReels([]); setLoading(true); setActiveId(null); setLimit(8); feedRef.current.scrollTop = 0; }}>{name}</button>)}</nav>
       {loading ? <div className="flex h-full items-center justify-center text-white/60">​</div>

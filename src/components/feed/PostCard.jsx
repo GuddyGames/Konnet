@@ -3,8 +3,9 @@ import { supabase } from '../../lib/supabase';
 import { useUser } from '../../context/UserContext';
 import { formatTime, getGradient, genId } from '../../utils/helpers';
 import { addNotification } from '../../utils/supabaseNotifications';
-import { getPostLikeState, toggleSupabasePostLike, getPostComments, createSupabasePostComment } from '../../utils/supabasePostInteractions';
+import { getPostLikeState, toggleSupabasePostLike, getPostComments } from '../../utils/supabasePostInteractions';
 import playWithSound from '../../utils/playWithSound';
+import CommentsSheet from './CommentsSheet';
 import Avatar from '../common/Avatar';
 import { getSavedPostIds, savePost, unsavePost } from '../../utils/supabaseSavedPosts';
 
@@ -17,7 +18,6 @@ export default function PostCard({ post, navigate, onUpdate }) {
   const [likeCount, setLikeCount] = useState(0);
   const [showHeart, setShowHeart] = useState(false);
   const [showComments, setShowComments] = useState(false);
-  const [commentText, setCommentText] = useState('');
   const [comments, setComments] = useState([]);
   const [commentAuthors, setCommentAuthors] = useState({});
   const [saved, setSaved] = useState(false);
@@ -126,22 +126,6 @@ export default function PostCard({ post, navigate, onUpdate }) {
     }, 280);
   };
 
-  const addComment = async () => {
-    if (!commentText.trim() || !currentUser?.id) return;
-    try {
-      const newComment = await createSupabasePostComment(post.id, currentUser.id, commentText.trim());
-      if (author) {
-        try { await addNotification(author.id, currentUser.id, 'comment', post.id); }
-        catch (notificationError) { console.error('Could not create comment notification:', notificationError); }
-      }
-      setComments(items => [...items, newComment]);
-      setCommentText('');
-      onUpdate?.();
-    } catch (err) {
-      console.error('Failed to add Supabase comment:', err);
-    }
-  };
-
   const toggleSaved = async () => {
     if (saving) return;
     setSaving(true);
@@ -207,16 +191,10 @@ export default function PostCard({ post, navigate, onUpdate }) {
         <button type="button" onClick={handleShare} aria-label="Share post"><Icon><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></Icon></button>
         <button type="button" className="kp-save" onClick={toggleSaved} aria-label={saved ? 'Remove saved post' : 'Save post'}><Icon><path fill={saved ? 'currentColor' : 'none'} d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.5L6 21V4.5Z"/></Icon></button>
       </div>
-      {showComments && (
-        <div className="px-3 pb-3 pt-2">
-          {comments.map(comment => <p key={comment.id} className="py-1 text-sm"><strong>{commentAuthors[comment.authorId]?.username || 'user'}</strong> {comment.text}</p>)}
-          <div className="mt-2 flex items-center gap-2 border-t pt-2 kp-line">
-            <Avatar user={currentUser} size={28}/>
-            <input value={commentText} onChange={event => setCommentText(event.target.value)} onKeyDown={event => event.key === 'Enter' && addComment()} placeholder="Add a comment…" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>
-            {commentText.trim() && <button type="button" onClick={addComment} className="text-sm font-semibold kp-accent">Post</button>}
-          </div>
-        </div>
-      )}
+      {showComments && <CommentsSheet postId={post.id} currentUser={currentUser} likeCount={likeCount} navigate={navigate}
+        onClose={() => setShowComments(false)}
+        onChanged={() => getPostComments(post.id).then(setComments).catch(console.error)}
+        onAdded={() => { if (author) addNotification(author.id, currentUser.id, 'comment', post.id).catch(console.error); onUpdate?.(); }} />}
     </article>
   );
 }
