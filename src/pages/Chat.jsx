@@ -9,58 +9,12 @@ import Avatar from '../components/common/Avatar';
 import { listenToUserPresence } from '../utils/supabasePresence';
 import PresenceDot from '../components/common/PresenceDot';
 import AudioCall from '../components/call/AudioCall';
+import VoiceNote, { cacheVoice } from '../components/common/VoiceNote';
+import VoiceRecorder from '../components/common/VoiceRecorder';
 import RequestBar from '../components/common/RequestBar';
 import VideoCall from '../components/call/VideoCall';
 
 
-const VoiceNote = ({ url, isMe, fileName }) => {
-  const audioRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  const [duration, setDuration] = useState(0);
-  const [current, setCurrent] = useState(0);
-  const bars = [12,22,30,18,10,25,34,42,28,50,62,40,24,48,58,36,22,14,30,44,26,18,12,24,32,20,14,26,18,10];
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const update = () => setCurrent(audio.currentTime || 0);
-    const metadata = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
-    const ended = () => { setPlaying(false); setCurrent(0); };
-    audio.addEventListener('timeupdate', update);
-    audio.addEventListener('loadedmetadata', metadata);
-    audio.addEventListener('ended', ended);
-    return () => {
-      audio.removeEventListener('timeupdate', update);
-      audio.removeEventListener('loadedmetadata', metadata);
-      audio.removeEventListener('ended', ended);
-    };
-  }, [url]);
-
-  const toggle = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      try { await audio.play(); setPlaying(true); } catch (error) { console.error('Voice note playback failed:', error); }
-    } else { audio.pause(); setPlaying(false); }
-  };
-  const time = value => {
-    const seconds = Math.max(0, Math.floor(value || 0));
-    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-  };
-  const progress = duration ? current / duration : 0;
-
-  return <div className={'konnet-voice-note ' + (isMe ? 'is-sent' : 'is-received')}>
-    <audio ref={audioRef} src={url} preload="metadata"/>
-    <button type="button" onClick={toggle} className="konnet-voice-play" aria-label={playing ? 'Pause voice note' : 'Play voice note'}>
-      {playing ? <svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z" fill="currentColor"/></svg> : <svg viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg>}
-    </button>
-    <div className="konnet-voice-wave" role="progressbar" aria-label="Voice note progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
-      {bars.map((height,index) => <span key={index} style={{height:height + '%',opacity:index / bars.length <= progress ? 1 : .48}}/>)}
-    </div>
-    <span className="konnet-voice-duration">{time(duration || current)}</span>
-    {!isMe && <a className="konnet-voice-download" href={url} download={fileName || 'voice-note'} aria-label="Download voice note" title="Download voice note"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></a>}
-  </div>;
-};
 
 const icon = (path) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{path}</svg>;
 
@@ -87,6 +41,7 @@ export default function Chat({ conversationId, navigate }) {
   const [remoteCameraOff, setRemoteCameraOff] = useState(false);
   const [remoteVideoReady, setRemoteVideoReady] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
+  const [pending, setPending] = useState([]);
   const [receipt, setReceipt] = useState({});
   const [online, setOnline] = useState(false);
   const [localStream, setLocalStream] = useState(null);
@@ -237,6 +192,25 @@ export default function Chat({ conversationId, navigate }) {
     } finally { setSending(false); }
   };
 
+  // The bubble appears at once; the upload carries on behind it.
+  const sendVoice = async (file, id = `pending-${Date.now()}`, local = URL.createObjectURL(file)) => {
+    setPending(list => [...list.filter(p => p.id !== id), { id, file, local, chat: conversationId }]);
+    try {
+      const content = await uploadChatMedia({ conversationId, userId: currentUser.id, file, kind: 'audio' });
+      await cacheVoice(isChatMediaMessage(content).storagePath, file);
+      const sent = await sendSupabaseMessage(conversationId, currentUser.id, content);
+      setMessages(previous => previous.some(m => m.id === sent.id) ? previous : [...previous, sent]);
+      setPending(list => list.filter(p => p.id !== id));
+      URL.revokeObjectURL(local);
+      if (other?.id) addNotification(other.id, currentUser.id, 'message').catch(console.error);
+    } catch (err) {
+      setPending(list => list.map(p => (p.id === id ? { ...p, failed: true } : p)));
+      if (err.code === 'P0001') setError(err.message);
+    }
+  };
+
+  useEffect(() => { if (pending.length) bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [pending.length]);
+
   const sendFile = async file => {
     if (!file || sending) return;
     const kind = getChatMediaKind(file);
@@ -252,35 +226,6 @@ export default function Chat({ conversationId, navigate }) {
     } finally { setSending(false); }
   };
 
-  const startRecording = async () => {
-    try {
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Voice recording is not supported in this browser.');
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      recorderStreamRef.current = stream;
-      const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(type => MediaRecorder.isTypeSupported(type)) || '';
-      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-      const chunks = [];
-      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-      recorder.onstop = async () => {
-        stream.getTracks().forEach(track => track.stop());
-        recorderStreamRef.current = null;
-        setRecording(false);
-        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-        if (!blob.size) return;
-        const extension = blob.type.includes('mp4') ? 'm4a' : 'webm';
-        const file = new File([blob], `voice-note-${Date.now()}.${extension}`, { type: blob.type });
-        await sendFile(file);
-      };
-      recorderRef.current = recorder;
-      recorder.start();
-      setRecording(true);
-    } catch (err) {
-      setError(err.message || 'Microphone permission is required to record a voice note.');
-    }
-  };
-  const stopRecording = () => {
-    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
-  };
 
   const cleanupCall = useCallback(() => {
     setCallMinimized(false);
@@ -679,7 +624,7 @@ export default function Chat({ conversationId, navigate }) {
     const common = 'mt-1 block max-w-full overflow-hidden rounded-xl';
     if (media.kind === 'image') return url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={media.fileName || 'Photo'} className={common + ' max-h-80 object-cover'}/></a> : <span className="text-xs opacity-70">​</span>;
     if (media.kind === 'video') return url ? <video src={url} controls playsInline className={common + ' max-h-80 w-full'}/> : <span className="text-xs opacity-70">​</span>;
-    if (media.kind === 'audio') return url ? <VoiceNote url={url} isMe={isMe} fileName={media.fileName}/> : <span className="text-xs opacity-70">​</span>;
+    if (media.kind === 'audio') return <VoiceNote path={media.storagePath} url={url} isMe={isMe} />;
     return <a href={url || '#'} onClick={event => { if (!url) event.preventDefault(); }} target="_blank" rel="noreferrer" download={media.fileName} className="flex items-center gap-2 rounded-xl bg-black/5 p-3 text-sm dark:bg-white/10">📄 <span className="max-w-48 truncate">{media.fileName || 'Document'}</span><span>↓</span></a>;
   };
 
@@ -716,6 +661,14 @@ export default function Chat({ conversationId, navigate }) {
             </div>
           </div>;
         })}
+        {pending.filter(p => p.chat === conversationId).map(p => <div key={p.id} className="mb-3 flex justify-end">
+          <div className="max-w-[84%] px-4 py-3 konnet-message-out">
+            <VoiceNote path={p.id} local={p.local} isMe />
+            <p className="mt-1 text-right text-[10px] text-white/70">{p.failed
+              ? <button type="button" onClick={() => sendVoice(p.file, p.id, p.local)}>⚠ Not sent. Tap to retry</button>
+              : '🕓 Sending'}</p>
+          </div>
+        </div>)}
         <div ref={bottomRef}/>
       </section>
       {showLatestButton && <button type="button" onClick={scrollToLatest} className="absolute bottom-[calc(88px+var(--safe-bottom))] right-4 z-30 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg">↓ Latest messages</button>}
@@ -730,10 +683,9 @@ export default function Chat({ conversationId, navigate }) {
           <div className="konnet-chat-input-wrap flex min-w-0 flex-1 items-center gap-2">
             <input aria-label="Write a message" value={input} onChange={e => setInput(e.target.value)} placeholder="Write a message…" />
           </div>
-          <button type="button" disabled={sending || loading} onClick={recording ? stopRecording : startRecording} className={`konnet-chat-attach ${recording ? 'is-recording' : ''}`} aria-label={recording ? 'Stop and send voice note' : 'Record voice note'} title={recording ? 'Stop and send' : 'Record voice note'}>{icon(<><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></>)}</button>
+          <VoiceRecorder disabled={loading} onSend={sendVoice} onError={setError} />
           <button type="submit" disabled={!input.trim() || sending || loading} className="konnet-chat-send" aria-label="Send message">{icon(<path d="m22 2-7 20-4-9-9-4Z M22 2 11 13"/>)}</button>
         </form>
-        {recording && <p className="mt-2 text-center text-xs font-semibold text-red-500">● Recording voice note — tap microphone to send</p>}
         {sending && <p className="mt-1 text-center text-xs text-slate-400">Sending attachment…</p>}
         {callError && <p role="alert" className="mt-2 text-center text-xs text-red-500">{callError}</p>}
       </footer>
