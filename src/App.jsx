@@ -27,6 +27,7 @@ const SwitchAccount = lazy(() => import('./pages/SwitchAccount'));
 const Archive = lazy(() => import('./pages/Archive'));
 
 import Loader from './components/common/Loader';
+import { supabase } from './lib/supabase';
 import Splash from './components/common/Splash';
 import NotificationToast from './components/common/NotificationToast';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt';
@@ -88,7 +89,13 @@ export default function App() {
 
   useEffect(() => {
     if (!currentUser) return;
-    return startPresenceHeartbeat(currentUser.id);
+    const stop = startPresenceHeartbeat(currentUser.id);
+    // Tell senders their messages reached this phone.
+    const delivered = () => supabase.rpc('mark_delivered').then(() => {});
+    delivered();
+    const inbox = supabase.channel('inbox-delivery')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, delivered).subscribe();
+    return () => { stop(); supabase.removeChannel(inbox); };
   }, [currentUser?.id]);
 
   if (showSplash) return (

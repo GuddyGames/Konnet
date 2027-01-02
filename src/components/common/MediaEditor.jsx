@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 const ASPECTS = [['Original', 0], ['1:1', 1], ['4:5', 0.8], ['9:16', 0.5625], ['16:9', 1.7778]];
 const FILTERS = { Normal: null, Bright: [1.15, 1, 1], Vivid: [1, 1.1, 1.4], Soft: [1.08, 0.9, 0.9], Mono: [1, 1.05, 0] };
-const START = { aspect: 0, zoom: 1, x: 0, y: 0, turn: 0, filter: 'Normal', text: '', textY: 0.85, color: '#ffffff', from: 0, to: 0, mute: false, music: null };
+const START = { aspect: 0, zoom: 1, x: 0, y: 0, turn: 0, filter: 'Normal', text: '', textY: 0.85, color: '#ffffff', from: 0, to: 0, mute: false, music: null, speed: 1, cuts: [], removed: [] };
 
 // One drawing routine for the preview and the saved file, so they always match.
 function draw(canvas, source, o, width) {
@@ -61,11 +61,17 @@ async function exportVideo(video, o, song) {
   recorder.ondataavailable = e => chunks.push(e.data);
   const stopped = new Promise(done => { recorder.onstop = done; });
   video.muted = o.mute;
+  video.playbackRate = o.speed;
   await video.play();
   await song?.play();
   recorder.start();
   await new Promise(done => {
     const frame = () => {
+      const gap = o.removed.find(([a, b]) => video.currentTime >= a && video.currentTime < b - 0.05);
+      if (gap) {
+        recorder.pause(); video.onseeked = () => { video.onseeked = null; recorder.resume(); frame(); }; video.currentTime = gap[1];
+        return;
+      }
       draw(canvas, video, o, 720);
       if (video.ended || video.currentTime >= o.to) done(); else requestAnimationFrame(frame);
     };
@@ -74,6 +80,8 @@ async function exportVideo(video, o, song) {
   recorder.stop(); video.pause(); song?.pause(); await stopped; audio?.close();
   return new File(chunks, `edit.${type.split('/')[1]}`, { type });
 }
+
+const PX = 60; // timeline pixels per second
 
 export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, title, onPost, onStory }) {
   const isVideo = file.type.startsWith('video/');
@@ -86,6 +94,9 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState(0);
   const [thumbs, setThumbs] = useState([]);
+  const strip = useRef(null), trim = useRef(null);
+  // Keep the timeline under the centre line while the video plays.
+  useEffect(() => { if (playing && strip.current) strip.current.scrollLeft = now * PX; }, [now, playing]);
   const canvasRef = useRef(null), drag = useRef(null);
   const set = patch => setO(value => ({ ...value, ...patch }));
 
@@ -130,11 +141,14 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
     if (!playing || !source || busy) return undefined;
     let frame;
     source.muted = o.mute;
+    source.playbackRate = o.speed;
     if (source.currentTime < o.from || source.currentTime >= o.to - 0.05) source.currentTime = o.from;
     source.play().catch(() => setPlaying(false));
     const tick = () => {
       draw(canvasRef.current, source, o, 480);
       setNow(source.currentTime);
+      const gap = o.removed.find(([a, b]) => source.currentTime >= a && source.currentTime < b - 0.05);
+      if (gap) source.currentTime = gap[1];
       if (source.ended || source.currentTime >= o.to) setPlaying(false); else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -153,6 +167,17 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
     if (playing) { song.currentTime = 0; song.play().catch(() => {}); }
     return () => song.pause();
   }, [playing, song, busy]);
+
+  const split = () => {
+    if (now > o.from + 0.2 && now < o.to - 0.2) set({ cuts: [...o.cuts, now].sort((a, b) => a - b) });
+  };
+  // Deletes the piece under the centre line, if another piece is left.
+  const remove = () => {
+    const points = [o.from, ...o.cuts, o.to];
+    const pieces = points.slice(1).map((end, i) => [points[i], end]).filter(([a]) => !o.removed.some(r => r[0] === a));
+    const piece = pieces.find(([a, b]) => now >= a && now < b);
+    if (piece && pieces.length > 1) set({ removed: [...o.removed, piece] });
+  };
 
   const apply = async (handler = onDone) => {
     setPlaying(false); setBusy(true); setError('');
@@ -176,7 +201,7 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
   const chips = (items, active, onPick) => <div className="me-chips">{items.map(([label, value]) => <button type="button" key={label} className={active === value ? 'is-on' : ''} onClick={() => onPick(value)}>{label}</button>)}</div>;
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const seek = t => { setPlaying(false); source.currentTime = t; setNow(t); };
-  const tools = [['text', 'Aa', 'Text'], ['filter', '◐', 'Filters'], ['crop', '⛶', 'Crop'], ['rotate', '↻', 'Rotate'], ...(isVideo ? [['sound', o.mute ? '🔇' : '🔊', o.mute ? 'Muted' : 'Sound']] : [])];
+  const tools = [['text', 'Aa', 'Text'], ['filter', '◐', 'Filters'], ['crop', '⛶', 'Crop'], ['rotate', '↻', 'Rotate'], ...(isVideo ? [['speed', `${o.speed}x`, 'Speed'], ['sound', o.mute ? '🔇' : '🔊', o.mute ? 'Muted' : 'Sound']] : [])];
   const use = id => {
     if (id === 'rotate') set({ turn: (o.turn + 1) % 4 });
     else if (id === 'sound') set({ mute: !o.mute });
@@ -188,18 +213,22 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
       <header>
         <button type="button" onClick={onCancel} aria-label="Close editor">{isVideo ? '✕' : '‹'}</button>
         <strong>{title || ''}</strong>
-        {isVideo ? <button type="button" className="me-done" onClick={() => apply(onPost || onDone)} disabled={busy || !source}>{busy ? 'Posting…' : 'Post'}</button> : <span />}
+        {isVideo ? <button type="button" className="me-done" onClick={() => apply(onPost || onDone)} disabled={busy || !source}>{busy ? 'Saving…' : onPost ? 'Post' : 'Next'}</button> : <span />}
       </header>
       <div className="me-stage">
         <canvas
           ref={canvasRef}
-          onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, x: o.x, y: o.y }; }}
+          onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, x: o.x, y: o.y, textY: o.textY, moved: false }; }}
           onPointerMove={e => {
             const d = drag.current; if (!d) return;
+            const dx = e.clientX - d.px, dy = e.clientY - d.py;
+            if (Math.hypot(dx, dy) > 6) d.moved = true;
+            if (!d.moved) return;
             const clamp = v => Math.max(-1, Math.min(1, v));
-            set({ x: clamp(d.x + (e.clientX - d.px) / 120), y: clamp(d.y + (e.clientY - d.py) / 120) });
+            if (panel === 'text' && o.text) set({ textY: Math.max(0.1, Math.min(0.95, d.textY + dy / e.currentTarget.clientHeight)) });
+            else set({ x: clamp(d.x + dx / 120), y: clamp(d.y + dy / 120) });
           }}
-          onPointerUp={() => { drag.current = null; }}
+          onPointerUp={() => { if (isVideo && drag.current && !drag.current.moved) setPlaying(v => !v); drag.current = null; }}
         />
         {!isVideo && <div className="me-tools-bar">{tools.map(([id, icon, label]) => <button type="button" key={id} className={panel === id ? 'is-on' : ''} onClick={() => use(id)}><b>{icon}</b><small>{label}</small></button>)}</div>}
       </div>
@@ -210,22 +239,41 @@ export default function MediaEditor({ file, onDone, onCancel, startAspect = 0, t
           <span>{clock(now)} / {clock(duration)}</span>
           <span>Clip {clock(o.to - o.from)}</span>
         </div>
-        <div className="me-ruler">{[0, 0.25, 0.5, 0.75, 1].map(n => <span key={n}>{clock(duration * n)}</span>)}</div>
         <button type="button" className="me-track" onClick={() => set({ mute: !o.mute })}>{o.mute ? '🔇 Clip muted' : '🔊 Mute clip'}</button>
-        <div className="me-timeline">
-          {thumbs.map((src, i) => <img key={i} src={src} alt="" />)}
-          {duration > 0 && <>
-            <i className="me-cut" style={{ left: 0, width: `${(o.from / duration) * 100}%` }} />
-            <i className="me-cut" style={{ right: 0, width: `${(1 - o.to / duration) * 100}%` }} />
-            <i className="me-head" style={{ left: `${(now / duration) * 100}%` }} />
-            <input type="range" aria-label="Trim start" min="0" max={duration} step="0.05" value={o.from} onChange={e => { const v = Math.min(Number(e.target.value), o.to - 0.5); set({ from: v }); seek(v); }} />
-            <input type="range" aria-label="Trim end" min="0" max={duration} step="0.05" value={o.to} onChange={e => { const v = Math.max(Number(e.target.value), o.from + 0.5); set({ to: v }); seek(v); }} />
-          </>}
+        <div className="me-cuts">
+          <button type="button" onClick={split}>✂ Split</button>
+          <button type="button" onClick={remove}>🗑 Delete</button>
+          <button type="button" disabled={!o.cuts.length} onClick={() => set({ cuts: [], removed: [] })}>↺ Reset</button>
+        </div>
+        <div className="tl">
+          <div className="tl-scroll" ref={strip} onScroll={e => {
+            if (playing || !source) return;
+            const t = Math.min(duration, e.currentTarget.scrollLeft / PX);
+            if (Math.abs(t - source.currentTime) > 0.04) { source.currentTime = t; setNow(t); }
+          }}>
+            <div className="tl-clip" style={{ width: duration * PX }}>
+              {thumbs.map((src, i) => <img key={i} src={src} alt="" draggable="false" />)}
+              <i className="tl-cut" style={{ left: 0, width: o.from * PX }} />
+              <i className="tl-cut" style={{ right: 0, width: (duration - o.to) * PX }} />
+              {o.removed.map(([a, b]) => <i key={a} className="tl-cut" style={{ left: a * PX, width: (b - a) * PX }} />)}
+              {o.cuts.map(t => <i key={t} className="tl-split" style={{ left: t * PX }} />)}
+              {duration > 0 && ['from', 'to'].map(side => <span key={side} role="slider" aria-label={side === 'from' ? 'Trim start' : 'Trim end'} aria-valuenow={o[side]} className={`tl-handle is-${side}`} style={{ left: o[side] * PX }}
+                onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); trim.current = { x: e.clientX, value: o[side] }; setPlaying(false); }}
+                onPointerMove={e => {
+                  if (!trim.current) return;
+                  const raw = trim.current.value + (e.clientX - trim.current.x) / PX;
+                  set({ [side]: side === 'from' ? Math.max(0, Math.min(raw, o.to - 0.5)) : Math.min(duration, Math.max(raw, o.from + 0.5)) });
+                }}
+                onPointerUp={() => { trim.current = null; }} />)}
+            </div>
+          </div>
+          <i className="tl-head" />
         </div>
         <label className="me-track">{o.music ? `♫ ${o.music.name}` : '+ Add audio'}<input type="file" accept="audio/*" hidden onChange={e => set({ music: e.target.files?.[0] || null })} /></label>
         <button type="button" className="me-track" onClick={() => setPanel('text')}>{o.text ? `T ${o.text}` : '+ Add text'}</button>
       </>}
       {panel && <div className="me-panel">
+        {panel === 'speed' && chips([0.5, 1, 1.5, 2].map(v => [`${v}x`, v]), o.speed, speed => set({ speed }))}
         {panel === 'filter' && chips(Object.keys(FILTERS).map(k => [k, k]), o.filter, filter => set({ filter }))}
         {panel === 'crop' && <>{chips(ASPECTS, o.aspect, aspect => set({ aspect }))}{slider('Zoom', o.zoom, 1, 3, zoom => set({ zoom }))}</>}
         {panel === 'text' && <>

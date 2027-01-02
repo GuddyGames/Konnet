@@ -13,7 +13,7 @@ const notifyListeners = () => {
   if (!channel) return;
   const state = channel.presenceState();
   listeners.forEach((callbacks, userId) => {
-    const online = Boolean(state[userId]?.length);
+    const online = Object.values(state).flat().some(entry => entry.user_id === userId);
     callbacks.forEach(callback => callback(online));
   });
 };

@@ -14,13 +14,20 @@ export default function Messages({ navigate }) {
   const [search, setSearch] = useState('');
   const [requests, setRequests] = useState([]);
   const [box, setBox] = useState('Chats');
+  const [version, setVersion] = useState(0);
+  // Refresh the list as soon as any message arrives.
+  useEffect(() => {
+    const channel = supabase.channel('chat-list')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => setVersion(v => v + 1)).subscribe();
+    return () => supabase.removeChannel(channel);
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
     const load = async () => {
       if (!currentUser?.id) { setLoading(false); return; }
-      setLoading(true); setError('');
+      setLoading(version === 0); setError('');
       try {
         const [rows, pending] = await Promise.all([getUserConversations(currentUser.id), supabase.rpc('my_message_requests')]);
         if (active) setRequests(pending.data || []);
@@ -32,7 +39,7 @@ export default function Messages({ navigate }) {
     };
     load();
     return () => { active = false; };
-  }, [currentUser?.id]);
+  }, [currentUser?.id, version]);
 
   const filtered = useMemo(() => convos.filter(convo => {
     const request = requests.find(r => r.conversation_id === convo.id);

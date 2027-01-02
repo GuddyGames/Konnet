@@ -98,9 +98,8 @@ export async function sendSupabaseMessage(conversationId, senderId, content) {
 }
 
 export async function markConversationRead(conversationId, userId) {
-  const { error } = await supabase.from('conversation_members')
-    .update({ last_read_at: new Date().toISOString() })
-    .eq('conversation_id', conversationId).eq('user_id', userId);
+  if (document.visibilityState !== 'visible') return;
+  const { error } = await supabase.rpc('mark_read', { chat: conversationId });
   if (error) throw error;
 }
 

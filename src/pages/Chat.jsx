@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { addNotification } from '../utils/supabaseNotifications';
 import { formatTime } from '../utils/helpers';
 import Avatar from '../components/common/Avatar';
+import { listenToUserPresence } from '../utils/supabasePresence';
 import PresenceDot from '../components/common/PresenceDot';
 import AudioCall from '../components/call/AudioCall';
 import RequestBar from '../components/common/RequestBar';
@@ -86,6 +87,8 @@ export default function Chat({ conversationId, navigate }) {
   const [remoteCameraOff, setRemoteCameraOff] = useState(false);
   const [remoteVideoReady, setRemoteVideoReady] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
+  const [receipt, setReceipt] = useState({});
+  const [online, setOnline] = useState(false);
   const [localStream, setLocalStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
   const [remoteMuted, setRemoteMuted] = useState(false);
@@ -353,6 +356,44 @@ export default function Chat({ conversationId, navigate }) {
     document.addEventListener('pointerup', play);
     return () => document.removeEventListener('pointerup', play);
   }, [remoteStream, speakerOn]);
+
+  useEffect(() => listenToUserPresence(other?.id, setOnline), [other?.id]);
+
+  // Live updates arrive instantly; the 4-second check covers dropped connections.
+  useEffect(() => {
+    if (!conversationId || !currentUser?.id) return undefined;
+    let active = true;
+    const sync = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const [rows, receipts] = await Promise.all([getConversation(conversationId), supabase.rpc('chat_receipts', { chat: conversationId })]);
+        if (!active) return;
+        setReceipt(receipts.data?.[0] || {});
+        setMessages(previous => {
+          const known = new Set(previous.map(m => m.id));
+          const fresh = rows.filter(m => !known.has(m.id));
+          if (!fresh.length) return previous;
+          if (fresh.some(m => m.fromId !== currentUser.id)) markConversationRead(conversationId, currentUser.id).catch(console.error);
+          return [...previous, ...fresh];
+        });
+      } catch (err) { console.warn('Could not refresh chat:', err); }
+    };
+    const seen = () => { if (document.visibilityState === 'visible') { markConversationRead(conversationId, currentUser.id).catch(console.error); sync(); } };
+    const channel = supabase.channel(`receipts-${conversationId}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'conversation_members', filter: `conversation_id=eq.${conversationId}` }, sync)
+      .subscribe();
+    sync();
+    const timer = setInterval(sync, 4000);
+    document.addEventListener('visibilitychange', seen);
+    return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', seen); supabase.removeChannel(channel); };
+  }, [conversationId, currentUser?.id]);
+
+  const tick = message => {
+    const sent = new Date(message.timestamp).getTime();
+    if (new Date(receipt.read_at || 0).getTime() >= sent) return <span className="wa-tick is-read" aria-label="Read">✓✓</span>;
+    if (online || new Date(receipt.delivered_at || 0).getTime() >= sent) return <span className="wa-tick" aria-label="Delivered">✓✓</span>;
+    return <span className="wa-tick" aria-label="Sent">✓</span>;
+  };
 
   const setupPeer = useCallback(async (session, stream, isCaller) => {
     const pc = new RTCPeerConnection({
@@ -648,7 +689,7 @@ export default function Chat({ conversationId, navigate }) {
         <button type="button" onClick={() => navigate('messages')} aria-label="Back to chats" className="konnet-chat-back">{icon(<path d="m15 18-6-6 6-6"/>)}</button>
         {other && <button type="button" onClick={() => navigate(`profile/${other.username}`)} className="konnet-chat-identity">
           <span className="konnet-chat-avatar"><Avatar user={other} size={52}/><PresenceDot userId={other.id}/></span>
-          <span className="konnet-chat-identity-copy"><strong>{other.name}</strong><small>On Konnet</small></span>
+          <span className="konnet-chat-identity-copy"><strong>{other.name}</strong><small>{online ? 'online' : 'offline'}</small></span>
         </button>}
         <div className="konnet-chat-menu-wrap">
           <button type="button" className="konnet-chat-menu-trigger" aria-label="Chat options" aria-haspopup="menu" aria-expanded={showChatMenu} onClick={() => setShowChatMenu(value => !value)}>
@@ -671,7 +712,7 @@ export default function Chat({ conversationId, navigate }) {
           return <div key={msg.id} className={`mb-3 flex ${isMe ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[84%] px-4 py-3 text-[14px] leading-5 shadow-sm ${isMe ? 'konnet-message-out' : 'konnet-message-in'}`}>
               {attachment ? renderAttachment(msg, isMe) : <p className="whitespace-pre-wrap break-words">{msg.text}</p>}
-              <p className={`mt-1 text-right text-[10px] ${isMe ? 'text-white/70' : 'text-slate-400'}`}>{formatTime(msg.timestamp)} {isMe ? '✓✓' : ''}</p>
+              <p className={`mt-1 text-right text-[10px] ${isMe ? 'text-white/70' : 'text-slate-400'}`}>{formatTime(msg.timestamp)} {isMe && tick(msg)}</p>
             </div>
           </div>;
         })}
